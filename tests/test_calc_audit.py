@@ -8,6 +8,7 @@ import inspect
 import keyword
 import types
 from collections.abc import Iterator
+from functools import cache
 from typing import Any
 
 import pytest
@@ -209,33 +210,82 @@ _OPERANDS = {
 }
 
 
+_RECEIVERS = [
+    "True",
+    "3",
+    "3.25",
+    "I",
+    "x",
+    "sin(x)",
+    "x+1",
+    "[1]",
+    "(1,)",
+    "{1}",
+    "{1:2}",
+    "Matrix([2])",
+    "ImmutableMatrix([2])",
+    "MatrixSymbol('A',2,2)",
+    "Array([2])",
+    "FiniteSet(2)",
+    "Interval(0,1)",
+    "Eq(x,2)",
+    "Poly(x+1)",
+    "Lambda(x,x+1)",
+    "Quaternion(1,2,3,4)",
+]
+
+
+@cache
+def _receiver(query: str) -> Any:
+    return calc.run(query)
+
+
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
-    if "entry" not in metafunc.fixturenames:
+    if "slot" not in metafunc.fixturenames:
         return
-    cases: list[tuple[str, int | str, str]] = []
+    methods = "method_slot" in metafunc.fixturenames
+    fields = (
+        ("receiver", "method_slot", "slot", "kind")
+        if methods
+        else ("entry", "slot", "kind")
+    )
+    cases: list[tuple[Any, ...]] = []
     if metafunc.config.getoption("markexpr") != "not calc_enumeration":
-        for name, obj in sorted(_entry_points().items()):
-            if callable(obj):
-                for slot in dict.fromkeys(_slots(name, obj)):
-                    cases.extend((name, slot, kind) for kind in _OPERANDS)
-    metafunc.parametrize(("entry", "slot", "kind"), cases)
+        if methods:
+            for query in _RECEIVERS:
+                value = _receiver(query)
+                for method in sorted(calc._METHODS):
+                    if inspect.isfunction(
+                        inspect.getattr_static(type(value), method, None)
+                    ):
+                        for slot in dict.fromkeys(
+                            _slots("." + method, getattr(value, method))
+                        ):
+                            cases.extend(
+                                (query, method, slot, kind) for kind in _OPERANDS
+                            )
+        else:
+            for name, obj in sorted(_entry_points().items()):
+                if callable(obj):
+                    for slot in dict.fromkeys(_slots(name, obj)):
+                        cases.extend((name, slot, kind) for kind in _OPERANDS)
+    metafunc.parametrize(fields, cases)
 
 
 def _unexpected_call(*args: Any, **kwargs: Any) -> Any:
     pytest.fail("a nonmathematical operand reached dispatch")
 
 
-@pytest.mark.calc_enumeration
-def test_argument_boundary(entry: str, slot: int | str, kind: str) -> None:
-    runner = calc._Run(
-        {
-            "class_operand": int,
-            "function_operand": _unexpected_call,
-            "module_operand": types,
-            "code_operand": _unexpected_call.__code__,
-        }
-    )
-    runner.names = {**runner.names, entry: _unexpected_call}
+_LOCALS = {
+    "class_operand": int,
+    "function_operand": _unexpected_call,
+    "module_operand": types,
+    "code_operand": _unexpected_call.__code__,
+}
+
+
+def _application(func: ast.expr, slot: int | str, kind: str) -> ast.Call:
+    entry = func.id if isinstance(func, ast.Name) else None
     args: list[ast.expr] = []
     keywords = []
     if isinstance(slot, int):
@@ -247,41 +297,39 @@ def test_argument_boundary(entry: str, slot: int | str, kind: str) -> None:
         if entry in ("Symbol", "symbols", "Dummy", "Wild", "MatrixSymbol"):
             args.append(ast.Constant(value="a"))
         keywords.append(ast.keyword(arg=slot, value=_OPERANDS[kind]))
-    node = ast.Call(func=ast.Name(id=entry), args=args, keywords=keywords)
+    return ast.Call(func=func, args=args, keywords=keywords)
+
+
+@pytest.mark.calc_enumeration
+def test_argument_boundary(entry: str, slot: int | str, kind: str) -> None:
+    runner = calc._Run(_LOCALS)
+    runner.names = {**runner.names, entry: _unexpected_call}
     with pytest.raises(BadInput):
-        runner.value(node)
+        runner.value(_application(ast.Name(id=entry), slot, kind))
+
+
+class _ObserveMethod(calc._Run):
+    def attribute(self, node: ast.Attribute, *, method: bool = False) -> Any:
+        found = super().attribute(node, method=method)
+        return _unexpected_call if method else found
+
+
+@pytest.mark.calc_enumeration
+def test_method_argument_boundary(
+    receiver: str, method_slot: str, slot: int | str, kind: str
+) -> None:
+    runner = _ObserveMethod({**_LOCALS, "fixture": lambda: _receiver(receiver)})
+    base = ast.Call(func=ast.Name(id="fixture"), args=[], keywords=[])
+    func = ast.Attribute(value=base, attr=method_slot)
+    with pytest.raises(BadInput):
+        runner.value(_application(func, slot, kind))
 
 
 # Include each Python collection kind and the distinct symbolic, array,
 # set, relation, matrix, polynomial and callable mathematical receivers.
 @pytest.mark.calc_enumeration
 @pytest.mark.parametrize("method", sorted(calc._METHODS))
-@pytest.mark.parametrize(
-    "receiver",
-    [
-        "True",
-        "3",
-        "3.25",
-        "I",
-        "x",
-        "sin(x)",
-        "x+1",
-        "[1]",
-        "(1,)",
-        "{1}",
-        "{1:2}",
-        "Matrix([2])",
-        "ImmutableMatrix([2])",
-        "MatrixSymbol('A',2,2)",
-        "Array([2])",
-        "FiniteSet(2)",
-        "Interval(0,1)",
-        "Eq(x,2)",
-        "Poly(x+1)",
-        "Lambda(x,x+1)",
-        "Quaternion(1,2,3,4)",
-    ],
-)
+@pytest.mark.parametrize("receiver", _RECEIVERS)
 def test_method_refuses_text_on_each_receiver(method: str, receiver: str) -> None:
     with pytest.raises(BadInput):
         calc.evaluate(f"({receiver}).{method}('a.label')")
@@ -359,3 +407,62 @@ def test_concurrent_calls_keep_their_own_names_and_restore_the_flag() -> None:
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert list(pool.map(calculate, (1, 2))) == [(4, False), (None, False)]
     assert calc.run("fixture+1").free_symbols == {sympy.Symbol("fixture")}
+
+
+@pytest.mark.parametrize(
+    ("q", "expected"),
+    [
+        ("Matrix([[2]]) @ Matrix([[3]])", sympy.Matrix([[6]])),
+        ("(x>2) & (x<4)", (sympy.Symbol("x") > 2) & (sympy.Symbol("x") < 4)),
+        ("(x>2) | (x<4)", (sympy.Symbol("x") > 2) | (sympy.Symbol("x") < 4)),
+        ("+[2,3][0]", 2),
+        ("[2,3,4][::-1]", [4, 3, 2]),
+    ],
+)
+def test_remaining_mathematical_operators(q: str, expected: Any) -> None:
+    assert calc._data(calc.run(q)) == expected
+
+
+@pytest.mark.parametrize(
+    ("operation", "key", "word"),
+    [
+        (op, key, word)
+        for (op, key), words in sorted(_OPTION_WORDS.items())
+        for word in sorted(words)
+    ],
+)
+def test_option_tokens_belong_to_their_operation(
+    operation: str, key: str, word: str
+) -> None:
+    node = ast.Call(
+        func=ast.Name(id="f"),
+        args=[],
+        keywords=[ast.keyword(arg=key, value=ast.Constant(value=word))],
+    )
+    runner = calc._Run({})
+    assert runner.options(node, operation) == {key: word}
+    with pytest.raises(BadInput):
+        runner.options(node, "Tuple")
+
+
+@pytest.mark.parametrize("key", sorted(calc._REFUSED_OPTIONS))
+def test_external_options_have_no_grant(key: str) -> None:
+    assert all(key not in keys for keys in _OPTIONS.values())
+    assert all(key != option for op, option in _OPTION_WORDS)
+
+
+@pytest.mark.parametrize(
+    ("literal", "direct"),
+    [
+        ("30^{\\circ}", "(30*angleunit_deg__)"),
+        ("1.5e+1 degrees", "(1.5e+1*angleunit_deg__)"),
+        (".25 rad", "(.25*angleunit_rad__)"),
+    ],
+)
+def test_angle_rewrite_has_the_direct_mathematical_meaning(
+    literal: str, direct: str
+) -> None:
+    assert calc._mark_angle_units(literal) == direct
+    assert (
+        calc.evaluate(literal).split(" = ")[1] == calc.evaluate(direct).split(" = ")[1]
+    )
