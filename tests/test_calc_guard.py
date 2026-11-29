@@ -1980,3 +1980,19 @@ def test_large_iterator_is_not_reported_as_a_complete_answer() -> None:
     with pytest.raises(BadInput, match="too many entries"):
         calc_module.evaluate("primerange(2, 7928)")
     assert len(calc_module.run("primerange(2, 7920)")) == 1000
+
+
+def test_shorthands_do_not_revisit_the_accumulated_expression(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sizes = []
+    original = sympy_parser._add_factorial_tokens
+
+    def counted(name: str, tokens: list[Any]) -> Any:
+        sizes.append(len(tokens))
+        return original(name, tokens)
+
+    monkeypatch.setattr(sympy_parser, "_add_factorial_tokens", counted)
+    assert calc_module.run("1! + 0.[3] + (2!)! + 1.1[6]") == sympy.Rational(9, 2)
+    assert not sizes
+    assert sympy_parser.repeated_decimals not in calc_module._TRANSFORMS

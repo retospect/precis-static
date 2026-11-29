@@ -22,6 +22,7 @@ from sympy.parsing import sympy_parser
 from precis_static._refuse import BadInput
 
 from ._hints import EVAL
+from ._notation import TRANSFORMS as _TRANSFORMS
 from .guard import _IN_CALC
 from .names import (
     _MATH_NAMES,
@@ -49,9 +50,6 @@ from .names import (
 # to be mathematics (:func:`_data`): a sympy object, a matrix, a number, or
 # a list, tuple, set or dict of those. A string, a class, a function or any
 # other object of Python ends the evaluation where it appears.
-
-
-_TRANSFORMS = (*sympy_parser.standard_transformations, sympy_parser.convert_xor)
 
 
 _SYMBOL_RE = re.compile(r"^[^\W\d_]\w*$")
