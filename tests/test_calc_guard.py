@@ -1925,3 +1925,9 @@ def test_separator_scans_only_the_keyword(pattern: Any, word: str) -> None:
     query = f"3 ft + 2 in {word.upper()} cm"
     matches = list(pattern.finditer(query))
     assert matches[-1].group() == word.upper()
+
+
+@pytest.mark.parametrize("q", ["sin(30 deg})", "sin(30 {deg)", "sin(30^{deg)"])
+def test_angle_markers_require_balanced_braces(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)
