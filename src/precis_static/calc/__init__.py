@@ -2,7 +2,7 @@
 
 Nothing is stored and nothing is fetched. ``calc/eval`` takes one expression:
 
-- Arithmetic and the whole of sympy: calculus, ``solve``, algebra, linear
+- Arithmetic and selected SymPy operations: calculus, ``solve``, algebra, linear
   algebra, number theory.
 - A ``to`` / ``in`` / ``->`` clause makes it a unit conversion
   (``3 ft to m``), which goes to pint before sympy sees it. pint keeps

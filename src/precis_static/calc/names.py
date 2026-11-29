@@ -77,6 +77,173 @@ _REFUSED_NAMES = frozenset(
         "DeferredVector",
     ]
 )
+# Public names are opt-in. Upgrading SymPy cannot publish another entry point.
+_MATH_NAMES = frozenset(
+    # sympy.algebras
+    """
+    Quaternion
+    """
+    # sympy.assumptions
+    """
+    ask refine
+    """
+    # sympy.calculus
+    """
+    AccumBounds apply_finite_diff differentiate_finite euler_equations
+    finite_diff_weights is_convex is_decreasing is_increasing is_monotonic
+    is_strictly_decreasing is_strictly_increasing maximum minimum not_empty_in
+    periodicity singularities stationary_points
+    """
+    # sympy.concrete
+    """
+    Product Sum product summation
+    """
+    # sympy.core
+    """
+    Add Catalan Derivative Dict E Eq Equality EulerGamma Float Ge GoldenRatio
+    GreaterThan Gt I Integer Lambda Le LessThan Lt Mod Mul N Ne Number Pow
+    Rational RealNumber Rel StrictGreaterThan StrictLessThan Subs
+    TribonacciConstant Tuple Unequality UnevaluatedExpr count_ops diff expand
+    expand_complex expand_func expand_log expand_mul expand_multinomial
+    expand_power_base expand_power_exp expand_trig factor_nc factor_terms
+    gcd_terms igcd ilcm integer_log integer_nthroot mod_inverse nan nfloat
+    num_digits oo pi prod trailing zoo
+    """
+    # sympy.discrete
+    """
+    convolution covering_product fft fwht ifft ifwht intersecting_product intt
+    inverse_mobius_transform mobius_transform ntt
+    """
+    # sympy.functions
+    """
+    Abs Chi Ci DiracDelta E1 Ei Eijk FallingFactorial Heaviside Id
+    KroneckerDelta LambertW LeviCivita Li Max Min Piecewise Rem RisingFactorial
+    Shi Si SingularityFunction Ynm Ynm_c Znm acos acosh acot acoth acsc acsch
+    adjoint airyai airyaiprime airybi airybiprime andre appellf1 arg asec asech
+    asin asinh assoc_laguerre assoc_legendre atan atan2 atanh bell bernoulli
+    besseli besselj besselk bessely beta betainc betainc_regularized binomial
+    bspline_basis bspline_basis_set carmichael catalan cbrt ceiling chebyshevt
+    chebyshevt_root chebyshevu chebyshevu_root conjugate cos cosh cot coth csc
+    csch digamma dirichlet_eta divisor_sigma elliptic_e elliptic_f elliptic_k
+    elliptic_pi erf erf2 erf2inv erfc erfcinv erfi erfinv euler exp exp_polar
+    expint factorial factorial2 ff fibonacci floor frac fresnelc fresnels gamma
+    gegenbauer genocchi hankel1 hankel2 harmonic hermite hermite_prob hn1 hn2
+    hyper im interpolating_spline jacobi jacobi_normalized jacobi_symbol jn
+    jn_zeros kronecker_symbol laguerre legendre legendre_symbol lerchphi li ln
+    log loggamma lowergamma lucas marcumq mathieuc mathieucprime mathieus
+    mathieusprime meijerg mobius motzkin multigamma partition periodic_argument
+    piecewise_exclusive piecewise_fold polar_lift polarify polygamma polylog
+    primenu primeomega primepi principal_branch re real_root reduced_totient rf
+    riemann_xi root sec sech sign sin sinc sinh sqrt stieltjes subfactorial tan
+    tanh totient transpose tribonacci trigamma unbranched_argument unpolarify
+    uppergamma yn zeta
+    """
+    # sympy.geometry
+    """
+    Circle Curve Ellipse Line Line2D Line3D Parabola Plane Point Point2D Point3D
+    Polygon Ray Ray2D Ray3D RegularPolygon Segment Segment2D Segment3D Triangle
+    are_similar centroid closest_points convex_hull deg farthest_points idiff
+    intersection rad
+    """
+    # sympy.integrals
+    """
+    CosineTransform FourierTransform HankelTransform Integral
+    InverseCosineTransform InverseFourierTransform InverseHankelTransform
+    InverseLaplaceTransform InverseMellinTransform InverseSineTransform
+    LaplaceTransform MellinTransform SineTransform cosine_transform
+    fourier_transform hankel_transform integrate inverse_cosine_transform
+    inverse_fourier_transform inverse_hankel_transform inverse_laplace_transform
+    inverse_mellin_transform inverse_sine_transform laplace_correspondence
+    laplace_initial_conds laplace_transform line_integrate mellin_transform
+    sine_transform singularityintegrate
+    """
+    # sympy.logic
+    """
+    And Equivalent ITE Implies Nand Nor Not Or POSform SOPform Xor bool_map
+    false simplify_logic to_cnf to_dnf to_nnf true
+    """
+    # sympy.matrices
+    """
+    Adjoint BlockDiagMatrix BlockMatrix Determinant DiagMatrix DiagonalMatrix
+    DiagonalOf DotProduct GramSchmidt HadamardPower HadamardProduct Identity
+    ImmutableDenseMatrix ImmutableMatrix ImmutableSparseMatrix Inverse
+    KroneckerProduct MatAdd MatMul MatPow Matrix MatrixPermute MatrixSlice
+    MutableDenseMatrix MutableMatrix MutableSparseMatrix OneMatrix Permanent
+    PermutationMatrix SparseMatrix Trace Transpose ZeroMatrix banded
+    block_collapse blockcut casoratian det diag diagonalize_vector eye
+    hadamard_product hessian jordan_cell kronecker_product
+    matrix_multiply_elementwise ones per rot_axis1 rot_axis2 rot_axis3
+    rot_ccw_axis1 rot_ccw_axis2 rot_ccw_axis3 rot_givens trace wronskian zeros
+    """
+    # sympy.ntheory
+    """
+    abundance binomial_coefficients binomial_coefficients_list composite
+    compositepi continued_fraction continued_fraction_convergents
+    continued_fraction_iterator continued_fraction_periodic
+    continued_fraction_reduce discrete_log divisor_count divisors
+    egyptian_fraction factorint factorrat is_abundant is_amicable is_carmichael
+    is_deficient is_mersenne_prime is_nthpow_residue is_perfect
+    is_primitive_root is_quad_residue isprime mersenne_prime_exponent
+    multinomial_coefficients multiplicity n_order nextprime nthroot_mod
+    perfect_power prevprime prime primefactors primerange primitive_root
+    primorial proper_divisor_count proper_divisors quadratic_congruence
+    quadratic_residues sqrt_mod sqrt_mod_iter
+    """
+    # sympy.polys
+    """
+    CRootOf ComplexRootOf GroebnerBasis LC LM LT Poly PurePoly RootOf RootSum
+    all_roots apart apart_list assemble_partfrac_list cancel chebyshevt_poly
+    chebyshevu_poly cofactors compose content count_roots cyclotomic_poly
+    decompose degree degree_list discriminant div exquo factor factor_list
+    field_isomorphism gcd gcd_list gcdex gff gff_list groebner ground_roots
+    half_gcdex hermite_poly hermite_prob_poly horner interpolate intervals
+    invert is_zero_dimensional itermonomials jacobi_poly laguerre_poly lcm
+    lcm_list legendre_poly minimal_polynomial minpoly monic nroots
+    nth_power_roots_poly pdiv pexquo poly pquo prem primitive primitive_element
+    quo rational_interpolate real_roots reduced refine_root rem resultant rootof
+    roots sqf sqf_list sqf_norm sqf_part sturm subresultants
+    swinnerton_dyer_poly symmetric_poly symmetrize terms_gcd together
+    total_degree trunc viete
+    """
+    # sympy.series
+    """
+    EmptySequence Limit O Order SeqAdd SeqFormula SeqMul SeqPer approximants
+    difference_delta fourier_series fps gruntz limit limit_seq residue sequence
+    series
+    """
+    # sympy.sets
+    """
+    Complement ComplexRegion Complexes ConditionSet Contains DisjointUnion
+    EmptySet FiniteSet ImageSet Integers Intersection Interval Naturals
+    Naturals0 OmegaPower Ordinal PowerSet ProductSet Range Rationals Reals
+    SymmetricDifference Union UniversalSet imageset ord0
+    """
+    # sympy.simplify
+    """
+    besselsimp collect collect_const combsimp denom exptrigsimp fraction fu
+    gammasimp hyperexpand hypersimilar hypersimp kroneckersimp logcombine
+    nsimplify numer posify powdenest powsimp radsimp ratsimp ratsimpmodprime
+    rcollect separatevars signsimp simplify sqrtdenest trigsimp
+    """
+    # sympy.solvers
+    """
+    checkodesol checkpdesol checksol decompogen det_quick diophantine dsolve
+    factor_system homogeneous_order inv_quick linear_eq_to_matrix linsolve
+    nonlinsolve nsolve ode_order pde_separate pde_separate_add pde_separate_mul
+    pdsolve reduce_abs_inequalities reduce_abs_inequality reduce_inequalities
+    rsolve rsolve_hyper rsolve_poly rsolve_ratio solve solve_linear
+    solve_linear_system solve_linear_system_LU solve_poly_inequality
+    solve_poly_system solve_rational_inequalities solve_triangulated
+    solve_undetermined_coeffs solve_univariate_inequality solveset
+    """
+    # sympy.tensor
+    """
+    Array ImmutableDenseNDimArray ImmutableSparseNDimArray derive_by_array
+    get_contraction_structure get_indices permutedims shape tensorcontraction
+    tensordiagonal tensorproduct
+    """.split()
+)
+
 #: Python's spellings of three functions sympy has under a capital letter
 _SPELLED = {"abs": "Abs", "max": "Max", "min": "Min"}
 #: the methods and properties an expression may use on a value

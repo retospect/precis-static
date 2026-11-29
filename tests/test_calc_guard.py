@@ -1813,3 +1813,28 @@ def test_a_second_copy_of_the_module_is_guarded_too(
 def test_constructors_accept_only_plain_names_and_numeric_symbol_ranges(q: str) -> None:
     with pytest.raises(BadInput):
         calc_module.run(q)
+
+
+def test_new_sympy_exports_do_not_extend_calc(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sympy, "__all__", [*sympy.__all__, "future_export"])
+    monkeypatch.setattr(sympy, "future_export", sympy.sin, raising=False)
+    calc_module._names.cache_clear()
+    try:
+        assert "future_export" not in calc_module._names()
+    finally:
+        calc_module._names.cache_clear()
+
+
+# Inspect membership without invoking APIs that own state or return metadata.
+@pytest.mark.parametrize(
+    "name",
+    "CC EX EXRAW QQ QQ_I RR ZZ ZZ_I lex grlex grevlex ilex igrlex igrevlex "
+    "Atom AtomicExpr Expr MatrixBase MatrixExpr NumberSymbol Set Predicate "
+    "AppliedPredicate epath sfield poly_from_expr parallel_poly_from_expr "
+    "classify_ode classify_pde prime_decomp prime_valuation round_two "
+    "galois_group substitution randprime randMatrix random_poly cycle_length "
+    "isolate npartitions AlgebraicNumber to_number_field interpolating_poly "
+    "FunctionMatrix matrix_symbols cse satisfiable pollard_pm1 pollard_rho".split(),
+)
+def test_only_calculation_entry_points_are_exposed(name: str) -> None:
+    assert name not in calc_module._names()

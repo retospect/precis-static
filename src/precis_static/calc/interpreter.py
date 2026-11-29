@@ -23,10 +23,8 @@ from precis_static._refuse import BadInput
 from ._hints import EVAL
 from .guard import _IN_CALC
 from .names import (
-    _CORE_FUNCTIONS,
-    _MATH_MODULES,
+    _MATH_NAMES,
     _METHODS,
-    _REFUSED_NAMES,
     _REFUSED_OPTIONS,
     _SPELLED,
     _TAKE_CLASSES,
@@ -108,20 +106,8 @@ def _number_of(value: Any) -> Any:
 def _names() -> dict[str, Any]:
     """What an expression may name: sympy's mathematical classes, the
     functions of its mathematical modules, and its constants."""
-    found: dict[str, Any] = {"S": _number_of}
-    for name in sympy.__all__:
-        obj = getattr(sympy, name)
-        if name.startswith("_") or name in _REFUSED_NAMES:
-            continue
-        home = getattr(obj, "__module__", "") or ""
-        if isinstance(obj, type):
-            if issubclass(obj, (sympy.Basic, sympy.MatrixBase)):
-                found[name] = obj
-        elif isinstance(obj, sympy.Basic):
-            found[name] = obj  # pi, oo, I, Reals, true
-        elif callable(obj) and not isinstance(obj, types.ModuleType):
-            if home.startswith(_MATH_MODULES) or name in _CORE_FUNCTIONS:
-                found[name] = obj
+    found = {name: getattr(sympy, name) for name in _MATH_NAMES}
+    found["S"] = _number_of
     found.update({ours: getattr(sympy, theirs) for ours, theirs in _SPELLED.items()})
     return found
 
