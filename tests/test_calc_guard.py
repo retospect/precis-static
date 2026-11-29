@@ -1796,3 +1796,271 @@ def test_a_second_copy_of_the_module_is_guarded_too(
         )
     finally:
         sympy_parser.parse_expr = before
+
+
+# Names that reach SymPy's printers must be individual Python identifiers.
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Symbol('a:3')",
+        "Dummy('q:r')",
+        "Wild('a:b')",
+        "MatrixSymbol('a:b', 2, 2)",
+        "symbols('a:b')",
+        r"Function('g\n')(1)",
+    ],
+)
+def test_constructors_accept_only_plain_names_and_numeric_symbol_ranges(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.run(q)
+
+
+def test_new_sympy_exports_do_not_extend_calc(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sympy, "__all__", [*sympy.__all__, "future_export"])
+    monkeypatch.setattr(sympy, "future_export", sympy.sin, raising=False)
+    calc_module._names.cache_clear()
+    try:
+        assert "future_export" not in calc_module._names()
+    finally:
+        calc_module._names.cache_clear()
+
+
+# Inspect membership without invoking APIs that own state or return metadata.
+@pytest.mark.parametrize(
+    "name",
+    [
+        "CC",
+        "EX",
+        "EXRAW",
+        "QQ",
+        "QQ_I",
+        "RR",
+        "ZZ",
+        "ZZ_I",
+        "lex",
+        "grlex",
+        "grevlex",
+        "ilex",
+        "igrlex",
+        "igrevlex",
+        "Atom",
+        "AtomicExpr",
+        "Expr",
+        "MatrixBase",
+        "MatrixExpr",
+        "NumberSymbol",
+        "Set",
+        "Predicate",
+        "AppliedPredicate",
+        "epath",
+        "sfield",
+        "poly_from_expr",
+        "parallel_poly_from_expr",
+        "classify_ode",
+        "classify_pde",
+        "prime_decomp",
+        "prime_valuation",
+        "round_two",
+        "galois_group",
+        "substitution",
+        "randprime",
+        "randMatrix",
+        "random_poly",
+        "cycle_length",
+        "isolate",
+        "npartitions",
+        "AlgebraicNumber",
+        "to_number_field",
+        "interpolating_poly",
+        "FunctionMatrix",
+        "matrix_symbols",
+        "cse",
+        "satisfiable",
+        "pollard_pm1",
+        "pollard_rho",
+    ],
+)
+def test_only_calculation_entry_points_are_exposed(name: str) -> None:
+    assert name not in calc_module._names()
+
+
+@pytest.mark.parametrize(
+    "q", ["Rational(4, 6, 1)", "Float((0, 1, 0, 1))", "RealNumber((0, 1, 0, 1))"]
+)
+def test_numeric_constructors_take_numbers_in_public_form(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "factorint(12, verbose=True)",
+        "factorint(12, 5, True, True, True, True, True)",
+        "primefactors(12, 5, True)",
+        "pi.evalf(verbose=True)",
+        "pi.n(6, {}, 10, False, False, False, True)",
+        "Symbol('t', auditflag=True)",
+        "Sum(x, (x, 1, 3), method='custom')",
+        "nsolve(x-1, x, 0, prec=18)",
+    ],
+)
+def test_only_mathematical_options_reach_the_library(
+    q: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)
+    assert capsys.readouterr().out == ""
+
+
+def test_conversion_arithmetic_errors_are_refusals() -> None:
+    with pytest.raises(BadInput, match="could not convert"):
+        calc_module.evaluate("1 m / 0 to cm")
+
+
+@pytest.mark.parametrize("stage", ["parse", "_Run", "_format_quantity"])
+def test_internal_diagnostics_stay_out_of_refusals(
+    stage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from precis_static.calc import _evaluate, units
+
+    def fails(*args: Any, **kwargs: Any) -> Any:
+        raise RecursionError("private diagnostic from library")
+
+    converting = stage == "_format_quantity"
+    monkeypatch.setattr(units if converting else _evaluate, stage, fails)
+    with pytest.raises(BadInput) as error:
+        calc_module.evaluate("1 m to cm" if converting else "2+2")
+    assert "private diagnostic" not in error.value.render()
+    assert error.value.hint
+    assert not calc_module._IN_CALC.get()
+
+
+@pytest.mark.parametrize("q", ["None", "[None]", "x.is_integer", "ask(x > 0)"])
+def test_unknown_or_missing_values_are_refused(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda leaf: sympy.Tuple(leaf),
+        lambda leaf: sympy.FiniteSet(leaf),
+        lambda leaf: sympy.ImmutableMatrix([[leaf]]),
+        lambda leaf: sympy.Matrix([[leaf]]),
+        lambda leaf: [sympy.Tuple(leaf)],
+    ],
+    ids=["tuple", "set", "immutable-matrix", "matrix", "list-of-tuples"],
+)
+def test_library_containers_cannot_carry_text(make: Any) -> None:
+    from sympy.core.symbol import Str
+
+    with pytest.raises(BadInput, match="text"):
+        calc_module._data(make(Str("label")))
+
+
+# A conversion separator is a single word. Matching either operand in the
+# separator regex made those scans reconsider overlapping operand prefixes.
+@pytest.mark.parametrize(
+    ("pattern", "word"), [(calc_module._TO_RE, "to"), (calc_module._IN_RE, "in")]
+)
+def test_separator_scans_only_the_keyword(pattern: Any, word: str) -> None:
+    query = f"3 ft + 2 in {word.upper()} cm"
+    matches = list(pattern.finditer(query))
+    assert matches[-1].group() == word.upper()
+
+
+@pytest.mark.parametrize("q", ["sin(30 deg})", "sin(30 {deg)", "sin(30^{deg)"])
+def test_angle_markers_require_balanced_braces(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)
+
+
+@pytest.mark.parametrize("destination", ["m", "kg"])
+def test_conversion_keeps_registry_definitions_and_caches_local(
+    destination: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import pint
+
+    from precis_static.calc import units
+
+    baseline = pint.UnitRegistry()
+    monkeypatch.setattr(units, "_UREG", baseline)
+    before = set(baseline._units)
+    factors = dict(baseline._cache.conversion_factor)
+    q = f"2 nanofurlong to {destination}"
+    if destination == "m":
+        assert calc_module.evaluate(q).endswith("4.02336e-07 m")
+    else:
+        with pytest.raises(BadInput):
+            calc_module.evaluate(q)
+    assert set(baseline._units) == before
+    assert baseline._cache.conversion_factor == factors
+
+
+def test_a_callable_mathematical_property_is_still_a_property() -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate("Eq(Lambda(x, x+1), y).lhs(2)")
+
+
+def test_function_inverse_is_rejected_before_class_lookup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    called = []
+
+    def traced(*args: Any) -> Any:
+        called.append(True)
+        return sympy.log
+
+    monkeypatch.setattr(sympy.exp, "inverse", traced)
+    with pytest.raises(BadInput):
+        calc_module.evaluate("exp(x).inverse()")
+    assert called == []
+
+
+def test_large_iterator_is_not_reported_as_a_complete_answer() -> None:
+    # There are 1001 primes below 7928.
+    with pytest.raises(BadInput, match="too many entries"):
+        calc_module.evaluate("primerange(2, 7928)")
+    assert len(calc_module.run("primerange(2, 7920)")) == 1000
+
+
+def test_shorthands_do_not_revisit_the_accumulated_expression(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sizes = []
+    original = sympy_parser._add_factorial_tokens
+
+    def counted(name: str, tokens: list[Any]) -> Any:
+        sizes.append(len(tokens))
+        return original(name, tokens)
+
+    monkeypatch.setattr(sympy_parser, "_add_factorial_tokens", counted)
+    assert calc_module.run("1! + 0.[3] + (2!)! + 1.1[6]") == sympy.Rational(9, 2)
+    assert not sizes
+    assert sympy_parser.repeated_decimals not in calc_module._TRANSFORMS
+
+
+@pytest.mark.parametrize("name", ["a + b", "a.b", "class", "len", "ｘ"])
+def test_library_generated_symbols_also_need_valid_labels(name: str) -> None:
+    result = sympy.Tuple(sympy.Symbol(name))
+    with pytest.raises(BadInput):
+        calc_module._data(result)
+
+
+def test_characteristic_polynomial_variable_must_itself_be_a_symbol() -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate("Matrix([1]).charpoly(x+y)")
+
+
+def test_library_generated_undefined_functions_follow_the_same_name_rule() -> None:
+    value = sympy.Function("sample")(sympy.Symbol("x"))
+    with pytest.raises(BadInput):
+        calc_module._data(value)
+
+
+def test_class_selectors_resolve_only_reviewed_sympy_names() -> None:
+    assert calc_module.evaluate("sin(x).has(sin)").endswith(" = True")
+    with pytest.raises(BadInput):
+        calc_module.run("x.has(extra)", {"extra": sympy.Integer})

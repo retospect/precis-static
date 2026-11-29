@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import inspect
 import itertools
 import keyword
 import operator
@@ -15,23 +16,24 @@ from typing import Any
 
 import mpmath
 import sympy
+from sympy.core.function import AppliedUndef
 from sympy.core.symbol import Str
 from sympy.parsing import sympy_parser
 
 from precis_static._refuse import BadInput
 
 from ._hints import EVAL
+from ._notation import _TRANSFORMS
+from .angles import _DEG_MARK, _RAD_MARK
 from .guard import _IN_CALC
 from .names import (
-    _CORE_FUNCTIONS,
-    _MATH_MODULES,
+    _MATH_NAMES,
     _METHODS,
-    _REFUSED_NAMES,
-    _REFUSED_OPTIONS,
+    _OPTION_WORDS,
+    _OPTIONS,
+    _POSITIONAL_LIMITS,
     _SPELLED,
     _TAKE_CLASSES,
-    _WORD_OPTIONS,
-    _WORD_RE,
     _WRITTEN,
 )
 
@@ -50,9 +52,6 @@ from .names import (
 # to be mathematics (:func:`_data`): a sympy object, a matrix, a number, or
 # a list, tuple, set or dict of those. A string, a class, a function or any
 # other object of Python ends the evaluation where it appears.
-
-
-_TRANSFORMS = (*sympy_parser.standard_transformations, sympy_parser.convert_xor)
 
 
 _SYMBOL_RE = re.compile(r"^[^\W\d_]\w*$")
@@ -90,12 +89,17 @@ def _plain_name(text: str) -> bool:
     word of Python, so that it stays a name wherever sympy prints it."""
     folded = unicodedata.normalize("NFKC", text)
     return bool(
-        _SYMBOL_RE.match(text)
+        _SYMBOL_RE.fullmatch(text)
+        and text.isidentifier()
         and folded == text
         and "__" not in text
         and not keyword.iskeyword(text)
         and not hasattr(builtins, text)
     )
+
+
+def _function_name(name: str) -> bool:
+    return bool(_FUNCTION_RE.fullmatch(name)) and _plain_name(name)
 
 
 def _number_of(value: Any) -> Any:
@@ -107,32 +111,60 @@ def _number_of(value: Any) -> Any:
 def _names() -> dict[str, Any]:
     """What an expression may name: sympy's mathematical classes, the
     functions of its mathematical modules, and its constants."""
-    found: dict[str, Any] = {"S": _number_of}
-    for name in sympy.__all__:
-        obj = getattr(sympy, name)
-        if name.startswith("_") or name in _REFUSED_NAMES:
-            continue
-        home = getattr(obj, "__module__", "") or ""
-        if isinstance(obj, type):
-            if issubclass(obj, (sympy.Basic, sympy.MatrixBase)):
-                found[name] = obj
-        elif isinstance(obj, sympy.Basic):
-            found[name] = obj  # pi, oo, I, Reals, true
-        elif callable(obj) and not isinstance(obj, types.ModuleType):
-            if home.startswith(_MATH_MODULES) or name in _CORE_FUNCTIONS:
-                found[name] = obj
+    found = {name: getattr(sympy, name) for name in _MATH_NAMES}
+    found["S"] = _number_of
     found.update({ours: getattr(sympy, theirs) for ours, theirs in _SPELLED.items()})
     return found
+
+
+def _check_expression(root: Any) -> None:
+    """Check each distinct subexpression once, including matrix entries."""
+    pending = [root]
+    seen: dict[int, Any] = {}
+    while pending:
+        value = pending.pop()
+        if id(value) in seen:
+            continue
+        seen[id(value)] = value
+        if isinstance(value, Str):
+            raise _refuse("a text is not a value calc works with")
+        if isinstance(value, sympy.MatrixBase):
+            pending.extend(value.iter_values())
+        elif isinstance(value, sympy.MatrixSymbol):
+            # The label is metadata in SymPy's representation. Reading .args
+            # separately still subjects the Str itself to the ordinary check.
+            if not _plain_name(value.name):
+                raise _refuse("a matrix symbol needs a plain name")
+            pending.extend(value.shape)
+        elif isinstance(value, sympy.Symbol):
+            # Fixed internal labels used by charpoly, Limit and our angle
+            # markers. The user's symbol constructors still require _plain_name.
+            if value.name not in {
+                "lambda",
+                "+",
+                "-",
+                "+-",
+                _DEG_MARK,
+                _RAD_MARK,
+            } and not _plain_name(value.name):
+                raise _refuse("a symbol has a label that calc cannot use")
+        elif isinstance(value, sympy.Basic):
+            if isinstance(value, AppliedUndef) and not _function_name(
+                value.func.__name__
+            ):
+                raise _refuse("an undefined function needs a one-letter name")
+            pending.extend(value.args)
+        elif type(value) not in (bool, int, float, complex):
+            raise _refuse(f"a {type(value).__name__} is not a value calc works with")
 
 
 def _data(value: Any, depth: int = 0) -> Any:
     """``value`` if it is mathematics, else a refusal. A generator is read
     into a list; a number of mpmath becomes sympy's."""
-    if value is None or isinstance(value, (bool, int, float, complex)):
+    if type(value) in (bool, int, float, complex):
         return value
     if isinstance(value, (sympy.Basic, sympy.MatrixBase)):
-        if isinstance(value, Str):
-            raise _refuse("a text is not a value calc works with")
+        _check_expression(value)
         return value
     if isinstance(value, (mpmath.mpf, mpmath.mpc)):
         return sympy.sympify(value)
@@ -149,7 +181,10 @@ def _data(value: Any, depth: int = 0) -> Any:
     if isinstance(value, (types.GeneratorType, range)) or (
         hasattr(value, "__next__") and hasattr(value, "__iter__")
     ):
-        return [_data(v, depth + 1) for v in itertools.islice(value, 1000)]
+        items = list(itertools.islice(value, 1001))
+        if len(items) > 1000:
+            raise _refuse("the value has too many entries")
+        return [_data(v, depth + 1) for v in items]
     raise _refuse(f"a {type(value).__name__} is not a value calc works with")
 
 
@@ -178,7 +213,7 @@ class _Run:
                 )
             if isinstance(node.value, (bytes, type(...))):
                 raise _refuse(f"{node.value!r} is not part of an expression")
-            return node.value
+            return _data(node.value)
         if isinstance(node, ast.Name):
             found = self.named(node.id)
             if isinstance(found, type) or callable(found):
@@ -188,7 +223,7 @@ class _Run:
             return self.call(node)
         if isinstance(node, ast.Attribute):
             found = self.attribute(node)
-            if callable(found):
+            if inspect.isroutine(found):
                 raise _refuse(f"`.{node.attr}` is a method: call it")
             return _data(found)
         if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
@@ -249,10 +284,20 @@ class _Run:
             return self.names[name]
         raise _refuse(f"{name!r} is not a name calc knows")
 
-    def attribute(self, node: ast.Attribute) -> Any:
+    def attribute(self, node: ast.Attribute, *, method: bool = False) -> Any:
         if node.attr not in _METHODS:
             raise _refuse(f"`.{node.attr}` is not a method calc knows")
-        return getattr(self.value(node.value), node.attr)
+        base = self.value(node.value)
+        if node.attr == "inverse" and not isinstance(
+            base, (sympy.MatrixExpr, sympy.Quaternion)
+        ):
+            raise _refuse("inverse needs a matrix expression or a quaternion")
+        if method and not (
+            isinstance(base, (sympy.Basic, sympy.MatrixBase))
+            and inspect.isfunction(inspect.getattr_static(type(base), node.attr, None))
+        ):
+            raise _refuse(f"`.{node.attr}` is not a mathematical method on this value")
+        return getattr(base, node.attr)
 
     # --- calls
 
@@ -261,21 +306,33 @@ class _Run:
         named = func.id if isinstance(func, ast.Name) else None
         if named in ("Symbol", "Dummy", "Wild", "symbols", "MatrixSymbol"):
             return self.symbol(named, node)
-        if named in ("Integer", "Float", "Rational"):
-            # the tokenizer writes a number's digits as text
-            digits = [
-                text if (text := _text(arg)) is not None and _DIGITS_RE.match(text)
-                else self.value(arg)
-                for arg in node.args
-            ]  # fmt: skip
-            return _data(getattr(sympy, named)(*digits, **self.options(node)))
+        if named in ("Integer", "Float", "RealNumber", "Rational"):
+            # SymPy also accepts private constructor forms used for pickling.
+            # Expose the numeric argument(s) and optional precision only.
+            if len(node.args) > (1 if named == "Integer" else 2):
+                raise _refuse(f"{named} takes numeric arguments")
+            numbers: list[Any] = []
+            for index, arg in enumerate(node.args):
+                text = _text(arg)
+                if (
+                    text is not None
+                    and (index == 0 or named == "Rational")
+                    and _DIGITS_RE.fullmatch(text)
+                ):
+                    numbers.append(text)
+                    continue
+                value = self.value(arg)
+                if not isinstance(value, (int, float, complex, sympy.Expr)):
+                    raise _refuse(f"{named} takes numeric arguments")
+                numbers.append(value)
+            return _data(getattr(sympy, named)(*numbers, **self.options(node, named)))
         classes = False
         if named == "Function":
             raise _refuse("a function of your own is written f(x), with one letter")
         if named is not None:
             fn = self.named(named)
         elif isinstance(func, ast.Attribute):
-            fn = self.attribute(func)
+            fn = self.attribute(func, method=True)
             classes = func.attr in _TAKE_CLASSES
         elif (
             isinstance(func, ast.Call)
@@ -292,8 +349,14 @@ class _Run:
             raise _refuse("only a function or a method is called")
         if not callable(fn):
             raise _refuse("only a function or a method is called")
+        operation = "." + func.attr if isinstance(func, ast.Attribute) else named or ""
+        if len(node.args) > _POSITIONAL_LIMITS.get(operation, len(node.args)):
+            raise _refuse(f"too many positional arguments for {operation}")
+        options = self.options(node, operation)
         args = [self.argument(arg, classes) for arg in node.args]
-        return _data(fn(*args, **self.options(node)))
+        if operation == ".charpoly" and args and not isinstance(args[0], sympy.Symbol):
+            raise _refuse("charpoly takes a symbol for its variable")
+        return _data(fn(*args, **options))
 
     def unknown_function(self, node: ast.Call) -> Any:
         """``f`` in ``f(x)``: the tokenizer writes a name sympy does not
@@ -301,7 +364,7 @@ class _Run:
         name = _text(node.args[0]) if len(node.args) == 1 else None
         if name is None or node.keywords:
             raise _refuse("a function of your own is written f(x), with one letter")
-        if not _FUNCTION_RE.match(name) or name != unicodedata.normalize("NFKC", name):
+        if not _function_name(name):
             raise BadInput(
                 f"unknown function in expression: {name!r}. calc is sympy: "
                 "integrate, diff, solve, simplify, factor, expand, limit, Sum, "
@@ -317,40 +380,46 @@ class _Run:
         name = _text(node.args[0]) if node.args else None
         if name is None:
             raise _refuse(f"{kind} takes a name in quotes")
-        parts = re.split(r"[ ,]+", name.strip()) if kind == "symbols" else [name]
+        parts = re.split(r"[ ,]+", name.strip(" ,")) if kind == "symbols" else [name]
         for part in parts:
-            if not _plain_name(part.split(":")[0]) or not re.fullmatch(r"[\w:]+", part):
+            prefix, colon, stop = part.partition(":")
+            if not _plain_name(prefix) or (
+                colon and (kind != "symbols" or not re.fullmatch("[0-9]+", stop))
+            ):
                 raise _refuse(f"{part!r} is not a name calc can use for a symbol")
         rest = [self.value(arg) for arg in node.args[1:]]
         if rest and kind != "MatrixSymbol":
             raise _refuse(f"{kind} takes one name")
-        flags = self.options(node)
-        if not all(isinstance(flag, bool) or flag is None for flag in flags.values()):
+        flags = self.options(node, kind)
+        if not all(isinstance(flag, bool) for flag in flags.values()):
             raise _refuse(f"an assumption of {kind} is true or false")
         return _data(getattr(sympy, kind)(name, *rest, **flags))
 
     def argument(self, node: ast.AST, classes: bool) -> Any:
         if classes and isinstance(node, ast.Name):
-            found = self.named(node.id)
+            found = self.names.get(node.id)
             if isinstance(found, type) and issubclass(found, sympy.Basic):
                 return found
         if isinstance(node, ast.Starred):
             raise _refuse("`*` before an argument is not part of an expression")
         return self.value(node)
 
-    def options(self, node: ast.Call) -> dict[str, Any]:
+    def options(self, node: ast.Call, operation: str) -> dict[str, Any]:
         found: dict[str, Any] = {}
         for option in node.keywords:
             name = option.arg
-            if name is None or name.startswith("_") or name in _REFUSED_OPTIONS:
-                raise _refuse(f"`{name or '**'}=` is not an option calc takes")
-            word = _text(option.value)
-            if word is not None:
-                if name not in _WORD_OPTIONS or not _WORD_RE.match(word):
-                    raise _refuse(f"`{name}={word[:40]!r}` is not an option calc takes")
+            if name is None or name in found:
+                raise _refuse("options must have distinct names")
+            words = _OPTION_WORDS.get((operation, name))
+            if words is not None:
+                word = _text(option.value)
+                if word not in words:
+                    raise _refuse(f"`{name}=` needs one of {', '.join(sorted(words))}")
                 found[name] = word
-            else:
+            elif name in _OPTIONS.get(operation, ()):
                 found[name] = self.value(option.value)
+            else:
+                raise _refuse(f"`{name}=` is not an option calc takes for {operation}")
         return found
 
 

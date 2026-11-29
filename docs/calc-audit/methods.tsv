@@ -1,0 +1,1021 @@
+member	declaring receiver (inherited unless overridden)	descriptor	signature	locked source	direct source observations	calculator boundary
+H	sympy.matrices.matrixbase.MatrixBase	property	(self)	sympy/matrices/matrixbase.py:2171	—	read and validate data. calling refused
+LUdecomposition	sympy.matrices.expressions.blockmatrix.BlockMatrix	function	(self)	sympy/matrices/expressions/blockmatrix.py:456	—	positional math only
+LUdecomposition	sympy.matrices.matrixbase.MatrixBase	function	(self, iszerofunc=<function _iszero>, simpfunc=None, rankcheck=False)	sympy/matrices/matrixbase.py:5140	—	positional math only
+QRdecomposition	sympy.matrices.matrixbase.MatrixBase	function	(self)	sympy/matrices/matrixbase.py:5156	—	positional math only
+T	sympy.matrices.expressions.matexpr.MatrixExpr	property	(self)	sympy/matrices/expressions/matexpr.py:265	—	read and validate data. calling refused
+T	sympy.matrices.matrixbase.MatrixBase	property	(self)	sympy/matrices/matrixbase.py:2544	—	read and validate data. calling refused
+adjugate	sympy.matrices.matrixbase.MatrixBase	function	(self, method='berkowitz')	sympy/matrices/matrixbase.py:3065	—	positional math only
+all_coeffs	sympy.polys.polytools.Poly	function	(f)	sympy/polys/polytools.py:935	—	positional math only
+apart	sympy.core.expr.Expr	function	(self, x=None, **args)	sympy/core/expr.py:3770	—	positional math only
+args	sympy.core.basic.Basic	property	(self) -> 'tuple[Basic, ...]'	sympy/core/basic.py:906	—	read and validate data. calling refused
+args	sympy.geometry.polygon.RegularPolygon	property	(self)	sympy/geometry/polygon.py:1507	—	read and validate data. calling refused
+args	sympy.logic.boolalg.Equivalent	property	(self)	sympy/logic/boolalg.py:1351	—	read and validate data. calling refused
+args	sympy.logic.boolalg.Xor	property	(self)	sympy/logic/boolalg.py:1062	—	read and validate data. calling refused
+args	sympy.polys.polytools.GroebnerBasis	property	(self)	sympy/polys/polytools.py:7588	—	read and validate data. calling refused
+args	sympy.polys.polytools.Poly	property	(self)	sympy/polys/polytools.py:220	—	read and validate data. calling refused
+args	sympy.polys.rootoftools.ComplexRootOf	property	(self)	sympy/polys/rootoftools.py:387	—	read and validate data. calling refused
+args	sympy.polys.rootoftools.RootSum	property	(self)	sympy/polys/rootoftools.py:1264	—	read and validate data. calling refused
+args	sympy.sets.sets.Intersection	property	(self)	sympy/sets/sets.py:1550	—	read and validate data. calling refused
+args	sympy.sets.sets.Union	property	(self)	sympy/sets/sets.py:1373	—	read and validate data. calling refused
+args	sympy.simplify.hyperexpand.G_Function	property	(self)	sympy/simplify/hyperexpand.py:619	—	read and validate data. calling refused
+args	sympy.simplify.hyperexpand.Hyper_Function	property	(self)	sympy/simplify/hyperexpand.py:485	—	read and validate data. calling refused
+as_coefficients_dict	sympy.core.expr.Expr	function	(self, *syms)	sympy/core/expr.py:1999	—	positional math only
+as_expr	sympy.core.expr.Expr	function	(self, *gens)	sympy/core/expr.py:1670	—	positional math only
+as_expr	sympy.core.numbers.AlgebraicNumber	function	(self, x=None)	sympy/core/numbers.py:2518	—	positional math only
+as_expr	sympy.polys.polytools.Poly	function	(f, *gens)	sympy/polys/polytools.py:1066	—	positional math only
+as_independent	sympy.core.expr.Expr	function	(self, *deps, **hint) -> 'tuple[Expr, Expr]'	sympy/core/expr.py:1760	—	positional math only
+as_numer_denom	sympy.core.add.Add	function	(self) -> 'tuple[Expr, Expr]'	sympy/core/add.py:566	—	positional math only
+as_numer_denom	sympy.core.expr.Expr	function	(self) -> 'tuple[Expr, Expr]'	sympy/core/expr.py:2211	—	positional math only
+as_numer_denom	sympy.core.mul.Mul	function	(self)	sympy/core/mul.py:1249	—	positional math only
+as_numer_denom	sympy.core.numbers.Integer	function	(self)	sympy/core/numbers.py:2143	—	positional math only
+as_numer_denom	sympy.core.numbers.Rational	function	(self)	sympy/core/numbers.py:1738	—	positional math only
+as_numer_denom	sympy.core.power.Pow	function	(self)	sympy/core/power.py:1393	—	positional math only
+as_numer_denom	sympy.functions.elementary.exponential.ExpBase	function	(self)	sympy/functions/elementary/exponential.py:50	—	positional math only
+as_ordered_factors	sympy.core.expr.Expr	function	(self, order=None)	sympy/core/expr.py:1119	—	positional math only
+as_ordered_factors	sympy.core.mul.Mul	function	(self, order=None)	sympy/core/mul.py:2091	—	positional math only
+as_ordered_terms	sympy.core.expr.Expr	function	(self, order=None, data=False)	sympy/core/expr.py:1157	—	positional math only
+as_poly	sympy.core.expr.Expr	function	(self, *gens, **args)	sympy/core/expr.py:1123	—	positional math only
+as_poly	sympy.core.numbers.AlgebraicNumber	function	(self, x=None)	sympy/core/numbers.py:2506	—	positional math only
+as_poly	sympy.core.relational.Equality	function	(self, *gens, **kwargs)	sympy/core/relational.py:735	—	positional math only
+as_poly	sympy.polys.polytools.Poly	function	(self, *gens, **args)	sympy/polys/polytools.py:1104	—	positional math only
+as_real_imag	sympy.core.add.Add	function	(self, deep=True, **hints)	sympy/core/add.py:988	—	positional math only
+as_real_imag	sympy.core.expr.Expr	function	(self, deep=True, **hints) -> 'tuple[Expr, Expr]'	sympy/core/expr.py:1951	—	positional math only
+as_real_imag	sympy.core.mul.Mul	function	(self, deep=True, **hints)	sympy/core/mul.py:860	—	positional math only
+as_real_imag	sympy.core.power.Pow	function	(self, deep=True, **hints)	sympy/core/power.py:1136	constructs symbols	positional math only
+as_real_imag	sympy.core.symbol.Symbol	function	(self, deep=True, **hints)	sympy/core/symbol.py:434	—	positional math only
+as_real_imag	sympy.functions.elementary.complexes.im	function	(self, deep=True, **hints)	sympy/functions/elementary/complexes.py:230	—	positional math only
+as_real_imag	sympy.functions.elementary.complexes.re	function	(self, deep=True, **hints)	sympy/functions/elementary/complexes.py:109	—	positional math only
+as_real_imag	sympy.functions.elementary.exponential.exp	function	(self, deep=True, **hints)	sympy/functions/elementary/exponential.py:405	—	positional math only
+as_real_imag	sympy.functions.elementary.exponential.log	function	(self, deep=True, **hints)	sympy/functions/elementary/exponential.py:872	—	positional math only
+as_real_imag	sympy.functions.elementary.hyperbolic.ReciprocalHyperbolicFunction	function	(self, deep=True, **hints)	sympy/functions/elementary/hyperbolic.py:1047	—	positional math only
+as_real_imag	sympy.functions.elementary.hyperbolic.cosh	function	(self, deep=True, **hints)	sympy/functions/elementary/hyperbolic.py:456	—	positional math only
+as_real_imag	sympy.functions.elementary.hyperbolic.coth	function	(self, deep=True, **hints)	sympy/functions/elementary/hyperbolic.py:927	—	positional math only
+as_real_imag	sympy.functions.elementary.hyperbolic.sinh	function	(self, deep=True, **hints)	sympy/functions/elementary/hyperbolic.py:257	—	positional math only
+as_real_imag	sympy.functions.elementary.hyperbolic.tanh	function	(self, deep=True, **hints)	sympy/functions/elementary/hyperbolic.py:714	—	positional math only
+as_real_imag	sympy.functions.elementary.trigonometric.ReciprocalTrigonometricFunction	function	(self, deep=True, **hints)	sympy/functions/elementary/trigonometric.py:1672	—	positional math only
+as_real_imag	sympy.functions.elementary.trigonometric.cos	function	(self, deep=True, **hints)	sympy/functions/elementary/trigonometric.py:858	—	positional math only
+as_real_imag	sympy.functions.elementary.trigonometric.cot	function	(self, deep=True, **hints)	sympy/functions/elementary/trigonometric.py:1437	—	positional math only
+as_real_imag	sympy.functions.elementary.trigonometric.sin	function	(self, deep=True, **hints)	sympy/functions/elementary/trigonometric.py:489	—	positional math only
+as_real_imag	sympy.functions.elementary.trigonometric.tan	function	(self, deep=True, **hints)	sympy/functions/elementary/trigonometric.py:1128	—	positional math only
+as_real_imag	sympy.functions.special.bessel.AiryBase	function	(self, deep=True, **hints)	sympy/functions/special/bessel.py:1361	—	positional math only
+as_real_imag	sympy.functions.special.error_functions.FresnelIntegral	function	(self, deep=True, **hints)	sympy/functions/special/error_functions.py:28	—	positional math only
+as_real_imag	sympy.functions.special.error_functions.erf	function	(self, deep=True, **hints)	sympy/functions/special/error_functions.py:28	—	positional math only
+as_real_imag	sympy.functions.special.error_functions.erfc	function	(self, deep=True, **hints)	sympy/functions/special/error_functions.py:28	—	positional math only
+as_real_imag	sympy.functions.special.error_functions.erfi	function	(self, deep=True, **hints)	sympy/functions/special/error_functions.py:28	—	positional math only
+as_real_imag	sympy.functions.special.spherical_harmonics.Ynm	function	(self, deep=True, **hints)	sympy/functions/special/spherical_harmonics.py:201	—	positional math only
+as_real_imag	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self, deep=True, **hints)	sympy/matrices/expressions/matexpr.py:187	—	positional math only
+as_real_imag	sympy.matrices.matrixbase.MatrixBase	function	(self, deep=True, **hints)	sympy/matrices/matrixbase.py:2110	—	positional math only
+atoms	sympy.combinatorics.permutations.Permutation	function	(self)	sympy/combinatorics/permutations.py:1669	—	positional math only. named Basic class selector
+atoms	sympy.core.basic.Basic	function	(self, *types: 'Tbasic | type[Tbasic]') -> 'set[Basic] | set[Tbasic]'	sympy/core/basic.py:601	—	positional math only. named Basic class selector
+atoms	sympy.matrices.matrixbase.MatrixBase	function	(self, *types)	sympy/matrices/matrixbase.py:1375	—	positional math only. named Basic class selector
+boundary	sympy.sets.sets.Set	property	(self)	sympy/sets/sets.py:688	—	read and validate data. calling refused
+cancel	sympy.core.expr.Expr	function	(self, *gens, **args)	sympy/core/expr.py:3810	—	positional math only
+cancel	sympy.polys.polytools.Poly	function	(f, g, include=False)	sympy/polys/polytools.py:4019	—	positional math only
+charpoly	sympy.matrices.matrixbase.MatrixBase	function	(self, x='lambda', simplify=<function _simplify>)	sympy/matrices/matrixbase.py:3068	—	positional math only. optional symbol variable
+cholesky	sympy.matrices.dense.DenseMatrix	function	(self, hermitian=True)	sympy/matrices/dense.py:83	—	positional math only
+cholesky	sympy.matrices.matrixbase.MatrixBase	function	(self, hermitian=True)	sympy/matrices/matrixbase.py:5134	—	positional math only
+cholesky	sympy.matrices.sparse.SparseRepMatrix	function	(self, hermitian=True)	sympy/matrices/sparse.py:442	—	positional math only
+coeff	sympy.core.expr.Expr	function	(self, x: 'Expr', n=1, right=False, _first=True)	sympy/core/expr.py:1386	sympifies arguments	positional math only
+coeff	sympy.polys.polytools.Poly	function	(f, x, n=1, right=False)	sympy/polys/polytools.py:2133	—	positional math only
+coeff	sympy.series.sequences.SeqBase	function	(self, pt)	sympy/series/sequences.py:99	—	positional math only
+coeff	sympy.tensor.tensor.TensAdd	property	(self)	sympy/tensor/tensor.py:2470	—	read and validate data. calling refused
+coeff	sympy.tensor.tensor.TensExpr	property	(self)	sympy/tensor/tensor.py:2093	—	read and validate data. calling refused
+coeff	sympy.tensor.tensor.TensMul	property	(self)	sympy/tensor/tensor.py:3716	—	read and validate data. calling refused
+coeff	sympy.tensor.tensor.Tensor	property	(self)	sympy/tensor/tensor.py:2915	—	read and validate data. calling refused
+coeff	sympy.tensor.tensor.TensorElement	property	(self)	sympy/tensor/tensor.py:4551	—	read and validate data. calling refused
+coeffs	sympy.core.numbers.AlgebraicNumber	function	(self)	sympy/core/numbers.py:2522	—	positional math only
+coeffs	sympy.polys.polytools.Poly	function	(f, order=None)	sympy/polys/polytools.py:873	—	positional math only
+cofactor_matrix	sympy.matrices.matrixbase.MatrixBase	function	(self, method='berkowitz')	sympy/matrices/matrixbase.py:3074	—	positional math only
+col	sympy.matrices.matrixbase.MatrixBase	function	(self, j)	sympy/matrices/matrixbase.py:356	—	positional math only
+collect	sympy.core.expr.Expr	function	(self, syms, func=None, evaluate=True, exact=False, distribute_order_term=True)	sympy/core/expr.py:3760	—	at most 2 positional
+cols	sympy.matrices.expressions.matexpr.MatrixExpr	property	(self)	sympy/matrices/expressions/matexpr.py:170	—	read and validate data. calling refused
+cols	sympy.matrices.expressions.special.GenericIdentity	property	(self)	sympy/matrices/expressions/special.py:190	—	read and validate data. calling refused
+cols	sympy.matrices.expressions.special.GenericZeroMatrix	property	(self)	sympy/matrices/expressions/special.py:84	—	read and validate data. calling refused
+cols	sympy.matrices.expressions.special.Identity	property	(self)	sympy/matrices/expressions/special.py:129	—	read and validate data. calling refused
+cols	sympy.matrices.immutable.ImmutableRepMatrix	property	(self)	sympy/matrices/immutable.py:50	—	read and validate data. calling refused
+columnspace	sympy.matrices.matrixbase.MatrixBase	function	(self, simplify=False)	sympy/matrices/matrixbase.py:3308	—	positional math only
+complement	sympy.sets.sets.Set	function	(self, universe)	sympy/sets/sets.py:219	—	positional math only
+compose	sympy.polys.polytools.Poly	function	(f, g)	sympy/polys/polytools.py:3047	—	positional math only
+compose	sympy.series.formal.FormalPowerSeries	function	(self, other, x=None, n=6)	sympy/series/formal.py:1293	sympifies arguments	positional math only
+conjugate	builtins.complex	method_descriptor	(self, /)	native or generated	—	read and validate data. calling refused
+conjugate	builtins.float	method_descriptor	(self, /)	native or generated	—	read and validate data. calling refused
+conjugate	builtins.int	method_descriptor	(self, /)	native or generated	—	read and validate data. calling refused
+conjugate	mpmath.ctx_mp_python._mpc	function	(s)	ctx_mp_python.py:420	—	read and validate data. calling refused
+conjugate	mpmath.ctx_mp_python._mpf	function	(self)	ctx_mp_python.py:131	—	read and validate data. calling refused
+conjugate	sympy.combinatorics.partitions.IntegerPartition	property	(self)	sympy/combinatorics/partitions.py:506	—	read and validate data. calling refused
+conjugate	sympy.core.expr.Expr	function	(self)	sympy/core/expr.py:1032	—	positional math only
+conjugate	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self)	sympy/matrices/expressions/matexpr.py:258	—	positional math only
+conjugate	sympy.matrices.matrixbase.MatrixBase	function	(self)	sympy/matrices/matrixbase.py:2115	—	positional math only
+conjugate	sympy.tensor.array.ndim_array.NDimArray	function	(self)	sympy/tensor/array/ndim_array.py:542	—	positional math only
+contains	sympy.combinatorics.perm_groups.PermutationGroup	function	(self, g, strict=True)	sympy/combinatorics/perm_groups.py:1692	—	positional math only
+contains	sympy.geometry.line.Line	function	(self, other)	sympy/geometry/line.py:1238	—	positional math only
+contains	sympy.geometry.line.LinearEntity	function	(self, other)	sympy/geometry/line.py:350	—	positional math only
+contains	sympy.geometry.line.Ray	function	(self, other)	sympy/geometry/line.py:1429	—	positional math only
+contains	sympy.geometry.line.Segment	function	(self, other)	sympy/geometry/line.py:1644	—	positional math only
+contains	sympy.polys.polytools.GroebnerBasis	function	(self, poly)	sympy/polys/polytools.py:7822	—	positional math only
+contains	sympy.series.order.Order	function	(self, expr)	sympy/series/order.py:374	sympifies arguments	positional math only
+contains	sympy.sets.sets.Set	function	(self, other)	sympy/sets/sets.py:341	sympifies arguments	positional math only
+count_ops	sympy.core.basic.Basic	function	(self, visual=False)	sympy/core/basic.py:1922	—	positional math only
+count_ops	sympy.core.expr.Expr	function	(self, visual=False)	sympy/core/expr.py:1319	—	positional math only
+cross	sympy.matrices.matrixbase.MatrixBase	function	(self, b)	sympy/matrices/matrixbase.py:4139	—	positional math only
+degree	sympy.combinatorics.perm_groups.PermutationGroup	property	(self)	sympy/combinatorics/perm_groups.py:1339	—	read and validate data. calling refused
+degree	sympy.combinatorics.perm_groups.SymmetricPermutationGroup	property	(self)	sympy/combinatorics/perm_groups.py:5309	—	read and validate data. calling refused
+degree	sympy.polys.polytools.Poly	function	(f, gen=0)	sympy/polys/polytools.py:1869	—	positional math only
+degree	sympy.sets.ordinals.Ordinal	property	(self)	sympy/sets/ordinals.py:118	—	read and validate data. calling refused
+denominator	builtins.int	getset_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+denominator	sympy.core.numbers.Rational	property	(self)	sympy/core/numbers.py:1716	—	read and validate data. calling refused
+det	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self)	sympy/matrices/expressions/matexpr.py:278	—	method in {bareiss,berkowitz,lu}
+det	sympy.matrices.matrixbase.MatrixBase	function	(self, method='bareiss', iszerofunc=None)	sympy/matrices/matrixbase.py:3077	—	method in {bareiss,berkowitz,lu}
+diagonalize	sympy.matrices.matrixbase.MatrixBase	function	(self, reals_only=False, sort=False, normalize=False)	sympy/matrices/matrixbase.py:3340	—	positional math only
+diff	sympy.algebras.quaternion.Quaternion	function	(self, *symbols, **kwargs)	sympy/algebras/quaternion.py:697	—	positional math only
+diff	sympy.core.expr.Expr	function	(self, *symbols, **assumptions)	sympy/core/expr.py:3604	—	positional math only
+diff	sympy.logic.boolalg.BooleanFunction	function	(self, *symbols, **assumptions)	sympy/logic/boolalg.py:553	—	positional math only
+diff	sympy.matrices.matrixbase.MatrixBase	function	(self, *args, evaluate=True, **kwargs)	sympy/matrices/matrixbase.py:3394	—	positional math only
+diff	sympy.polys.polytools.Poly	function	(f, *specs, **kwargs)	sympy/polys/polytools.py:2379	—	positional math only
+diff	sympy.tensor.array.ndim_array.NDimArray	function	(self, *args, **kwargs)	sympy/tensor/array/ndim_array.py:309	—	positional math only
+doit	sympy.concrete.products.Product	function	(self, **hints)	sympy/concrete/products.py:251	—	positional math only
+doit	sympy.concrete.summations.Sum	function	(self, **hints)	sympy/concrete/summations.py:213	—	positional math only
+doit	sympy.core.basic.Atom	function	(self, **hints)	sympy/core/basic.py:2257	—	positional math only
+doit	sympy.core.basic.Basic	function	(self, **hints)	sympy/core/basic.py:1927	—	positional math only
+doit	sympy.core.expr.UnevaluatedExpr	function	(self, **hints)	sympy/core/expr.py:4097	—	positional math only
+doit	sympy.core.function.Derivative	function	(self, **hints)	sympy/core/function.py:1631	—	positional math only
+doit	sympy.core.function.Subs	function	(self, **hints)	sympy/core/function.py:2251	—	positional math only
+doit	sympy.core.operations.AssocOp	function	(self, **hints)	sympy/core/operations.py:476	—	positional math only
+doit	sympy.functions.elementary.complexes.sign	function	(self, **hints)	sympy/functions/elementary/complexes.py:323	—	positional math only
+doit	sympy.functions.elementary.piecewise.Piecewise	function	(self, **hints)	sympy/functions/elementary/piecewise.py:206	—	positional math only
+doit	sympy.functions.special.beta_functions.beta	function	(self, **hints)	sympy/functions/special/beta_functions.py:127	—	positional math only
+doit	sympy.functions.special.tensor_functions.LeviCivita	function	(self, **hints)	sympy/functions/special/tensor_functions.py:86	—	positional math only
+doit	sympy.integrals.integrals.Integral	function	(self, **hints)	sympy/integrals/integrals.py:383	—	positional math only
+doit	sympy.integrals.laplace.InverseLaplaceTransform	function	(self, **hints)	sympy/integrals/laplace.py:2240	—	positional math only
+doit	sympy.integrals.laplace.LaplaceTransform	function	(self, **hints)	sympy/integrals/laplace.py:1291	—	positional math only
+doit	sympy.integrals.transforms.HankelTypeTransform	function	(self, **hints)	sympy/integrals/transforms.py:1433	—	positional math only
+doit	sympy.integrals.transforms.IntegralTransform	function	(self, **hints)	sympy/integrals/transforms.py:136	—	positional math only
+doit	sympy.matrices.expressions.adjoint.Adjoint	function	(self, **hints)	sympy/matrices/expressions/adjoint.py:31	—	positional math only
+doit	sympy.matrices.expressions.determinant.Determinant	function	(self, **hints)	sympy/matrices/expressions/determinant.py:44	—	positional math only
+doit	sympy.matrices.expressions.determinant.Permanent	function	(self, expand=False, **hints)	sympy/matrices/expressions/determinant.py:99	—	positional math only
+doit	sympy.matrices.expressions.diagonal.DiagMatrix	function	(self, **hints)	sympy/matrices/expressions/diagonal.py:194	—	positional math only
+doit	sympy.matrices.expressions.dotproduct.DotProduct	function	(self, expand=False, **hints)	sympy/matrices/expressions/dotproduct.py:43	—	positional math only
+doit	sympy.matrices.expressions.hadamard.HadamardProduct	function	(self, **hints)	sympy/matrices/expressions/hadamard.py:99	—	positional math only
+doit	sympy.matrices.expressions.inverse.Inverse	function	(self, **hints)	sympy/matrices/expressions/inverse.py:70	—	positional math only
+doit	sympy.matrices.expressions.kronecker.KroneckerProduct	function	(self, **hints)	sympy/matrices/expressions/kronecker.py:226	—	positional math only
+doit	sympy.matrices.expressions.matadd.MatAdd	function	(self, **hints)	sympy/matrices/expressions/matadd.py:95	—	positional math only
+doit	sympy.matrices.expressions.matexpr.MatrixElement	function	(self, **hints)	sympy/matrices/expressions/matexpr.py:627	—	positional math only
+doit	sympy.matrices.expressions.matmul.MatMul	function	(self, **hints)	sympy/matrices/expressions/matmul.py:189	—	positional math only
+doit	sympy.matrices.expressions.matpow.MatPow	function	(self, **hints)	sympy/matrices/expressions/matpow.py:60	attribute selection	positional math only
+doit	sympy.matrices.expressions.permutation.MatrixPermute	function	(self, deep=True, **hints)	sympy/matrices/expressions/permutation.py:254	—	positional math only
+doit	sympy.matrices.expressions.permutation.PermutationMatrix	function	(self, **hints)	sympy/matrices/expressions/permutation.py:78	—	positional math only
+doit	sympy.matrices.expressions.special.OneMatrix	function	(self, **hints)	sympy/matrices/expressions/special.py:242	—	positional math only
+doit	sympy.matrices.expressions.trace.Trace	function	(self, **hints)	sympy/matrices/expressions/trace.py:105	—	positional math only
+doit	sympy.matrices.expressions.transpose.Transpose	function	(self, **hints)	sympy/matrices/expressions/transpose.py:31	attribute selection	positional math only
+doit	sympy.matrices.matrixbase.MatrixBase	function	(self, **hints)	sympy/matrices/matrixbase.py:2143	—	positional math only
+doit	sympy.polys.rootoftools.RootSum	function	(self, **hints)	sympy/polys/rootoftools.py:1276	—	positional math only
+doit	sympy.series.limits.Limit	function	(self, **hints)	sympy/series/limits.py:201	text conversion	positional math only
+doit	sympy.sets.fancysets.ImageSet	function	(self, **hints)	sympy/sets/fancysets.py:504	—	positional math only
+doit	sympy.tensor.array.array_comprehension.ArrayComprehension	function	(self, **hints)	sympy/tensor/array/array_comprehension.py:263	—	positional math only
+doit	sympy.tensor.tensor.TensAdd	function	(self, **hints) -> 'Expr'	sympy/tensor/tensor.py:2506	—	positional math only
+doit	sympy.tensor.tensor.TensMul	function	(self, **hints)	sympy/tensor/tensor.py:3611	—	positional math only
+doit	sympy.tensor.tensor.Tensor	function	(self, **hints)	sympy/tensor/tensor.py:2958	—	positional math only
+dot	sympy.geometry.point.Point	function	(self, p)	sympy/geometry/point.py:439	—	positional math only
+dot	sympy.matrices.matrixbase.MatrixBase	function	(self, b, hermitian=None, conjugate_convention=None)	sympy/matrices/matrixbase.py:4352	—	positional math only
+eigenvals	sympy.matrices.matrixbase.MatrixBase	function	(self, error_when_incomplete=True, **flags)	sympy/matrices/matrixbase.py:3330	—	positional math only
+eigenvects	sympy.matrices.matrixbase.MatrixBase	function	(self, error_when_incomplete=True, iszerofunc=<function _iszero>, **flags)	sympy/matrices/matrixbase.py:3333	—	positional math only
+end	sympy.sets.fancysets.Reals	property	(self)	sympy/sets/fancysets.py:272	—	read and validate data. calling refused
+end	sympy.sets.sets.Interval	property	(self)	sympy/sets/sets.py:1136	—	read and validate data. calling refused
+equals	sympy.combinatorics.perm_groups.PermutationGroup	function	(self, other)	sympy/combinatorics/perm_groups.py:207	—	positional math only
+equals	sympy.core.expr.Expr	function	(self, other, failing_expression=False)	sympy/core/expr.py:750	sympifies arguments	positional math only
+equals	sympy.core.relational.Relational	function	(self, other, failing_expression=False)	sympy/core/relational.py:372	—	positional math only
+equals	sympy.geometry.entity.GeometryEntity	function	(self, o)	sympy/geometry/entity.py:319	—	positional math only
+equals	sympy.geometry.line.Line	function	(self, other)	sympy/geometry/line.py:1306	—	positional math only
+equals	sympy.geometry.line.Ray	function	(self, other)	sympy/geometry/line.py:1517	—	positional math only
+equals	sympy.geometry.line.Segment	function	(self, other)	sympy/geometry/line.py:1699	—	positional math only
+equals	sympy.geometry.plane.Plane	function	(self, o)	sympy/geometry/plane.py:310	—	positional math only
+equals	sympy.geometry.point.Point	function	(self, other)	sympy/geometry/point.py:445	—	positional math only
+equals	sympy.logic.boolalg.Boolean	function	(self, other)	sympy/logic/boolalg.py:134	—	positional math only
+equals	sympy.matrices.expressions.blockmatrix.BlockMatrix	function	(self, other)	sympy/matrices/expressions/blockmatrix.py:552	—	positional math only
+equals	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self, other)	sympy/matrices/expressions/matexpr.py:401	—	positional math only
+equals	sympy.matrices.repmatrix.RepMatrix	function	(self, other, failing_expression=False)	sympy/matrices/repmatrix.py:378	attribute selection	positional math only
+equals	sympy.tensor.tensor.TensAdd	function	(self, other)	sympy/tensor/tensor.py:2634	sympifies arguments	positional math only
+equals	sympy.tensor.tensor.TensMul	function	(self, other)	sympy/tensor/tensor.py:3731	sympifies arguments	positional math only
+equals	sympy.tensor.tensor.Tensor	function	(self, other)	sympy/tensor/tensor.py:3289	sympifies arguments	positional math only
+evalf	sympy.core.evalf.EvalfMixin	function	(self, n=15, subs=None, maxn=100, chop=False, strict=False, quad=None, verbose=False)	sympy/core/evalf.py:1565	—	chop, maxn, strict, subs, at most 2 positional
+evalf	sympy.core.function.Subs	function	(self, prec=None, **options)	sympy/core/function.py:2311	—	chop, maxn, strict, subs, at most 2 positional
+evalf	sympy.core.numbers.Infinity	function	(self, prec=None, **options)	sympy/core/numbers.py:3051	—	chop, maxn, strict, subs, at most 2 positional
+evalf	sympy.core.numbers.NegativeInfinity	function	(self, prec=None, **options)	sympy/core/numbers.py:3212	—	chop, maxn, strict, subs, at most 2 positional
+evalf	sympy.functions.elementary.miscellaneous.MinMaxBase	function	(self, n=15, **options)	sympy/functions/elementary/miscellaneous.py:649	—	chop, maxn, strict, subs, at most 2 positional
+evalf	sympy.matrices.matrixbase.MatrixBase	function	(self, n=15, subs=None, maxn=100, chop=False, strict=False, quad=None, verbose=False)	sympy/matrices/matrixbase.py:2146	—	chop, maxn, strict, subs, at most 2 positional
+expand	sympy.core.expr.Expr	function	(self, deep=True, modulus=None, power_base=True, power_exp=True, mul=True, log=True, multinomial=True, basic=True, **hints)	sympy/core/expr.py:3649	sympifies arguments	positional math only
+expand	sympy.core.relational.Relational	function	(self, **kwargs)	sympy/core/relational.py:514	—	positional math only
+expand	sympy.logic.boolalg.BooleanAtom	function	(self, *a, **kw)	sympy/logic/boolalg.py:241	—	positional math only
+expand	sympy.matrices.expressions.matadd.MatAdd	function	(self, **kwargs)	sympy/matrices/expressions/matadd.py:78	—	positional math only
+expand	sympy.matrices.expressions.matmul.MatMul	function	(self, **kwargs)	sympy/matrices/expressions/matmul.py:138	—	positional math only
+expand	sympy.matrices.matrixbase.MatrixBase	function	(self, deep=True, modulus=None, power_base=True, power_exp=True, mul=True, log=True, multinomial=True, basic=True, **hints)	sympy/matrices/matrixbase.py:2152	—	positional math only
+expand	sympy.series.sequences.SeqFormula	function	(self, *args, **kwargs)	sympy/series/sequences.py:723	—	positional math only
+factor	sympy.core.expr.Expr	function	(self, *gens, **args)	sympy/core/expr.py:3805	—	positional math only
+free_symbols	sympy.codegen.ast.CodeBlock	property	(self)	sympy/codegen/ast.py:661	—	read and validate data. calling refused
+free_symbols	sympy.concrete.expr_with_limits.ExprWithLimits	property	(self)	sympy/concrete/expr_with_limits.py:305	—	read and validate data. calling refused
+free_symbols	sympy.core.basic.Basic	property	(self) -> 'set[Basic]'	sympy/core/basic.py:677	—	read and validate data. calling refused
+free_symbols	sympy.core.function.Derivative	property	(self)	sympy/core/function.py:1694	—	read and validate data. calling refused
+free_symbols	sympy.core.function.Lambda	property	(self)	sympy/core/function.py:2050	—	read and validate data. calling refused
+free_symbols	sympy.core.function.Subs	property	(self)	sympy/core/function.py:2333	—	read and validate data. calling refused
+free_symbols	sympy.core.numbers.AlgebraicNumber	set	—	data or native descriptor	—	read and validate data. calling refused
+free_symbols	sympy.core.symbol.Symbol	property	(self)	sympy/core/symbol.py:446	—	read and validate data. calling refused
+free_symbols	sympy.geometry.curve.Curve	property	(self)	sympy/geometry/curve.py:155	—	read and validate data. calling refused
+free_symbols	sympy.integrals.integrals.Integral	property	(self)	sympy/integrals/integrals.py:103	—	read and validate data. calling refused
+free_symbols	sympy.integrals.transforms.IntegralTransform	property	(self)	sympy/integrals/transforms.py:98	—	read and validate data. calling refused
+free_symbols	sympy.matrices.expressions.matexpr.MatrixSymbol	property	(self)	sympy/matrices/expressions/matexpr.py:709	—	read and validate data. calling refused
+free_symbols	sympy.matrices.matrixbase.MatrixBase	property	(self)	sympy/matrices/matrixbase.py:1400	—	read and validate data. calling refused
+free_symbols	sympy.physics.units.quantities.Quantity	property	(self)	sympy/physics/units/quantities.py:139	—	read and validate data. calling refused
+free_symbols	sympy.polys.polytools.Poly	property	(self)	sympy/polys/polytools.py:335	—	read and validate data. calling refused
+free_symbols	sympy.polys.polytools.PurePoly	property	(self)	sympy/polys/polytools.py:4553	—	read and validate data. calling refused
+free_symbols	sympy.polys.rootoftools.ComplexRootOf	property	(self)	sympy/polys/rootoftools.py:391	—	read and validate data. calling refused
+free_symbols	sympy.polys.rootoftools.RootSum	property	(self)	sympy/polys/rootoftools.py:1268	—	read and validate data. calling refused
+free_symbols	sympy.series.limits.Limit	property	(self)	sympy/series/limits.py:174	—	read and validate data. calling refused
+free_symbols	sympy.series.order.Order	property	(self)	sympy/series/order.py:339	—	read and validate data. calling refused
+free_symbols	sympy.series.sequences.SeqBase	property	(self)	sympy/series/sequences.py:82	—	read and validate data. calling refused
+free_symbols	sympy.series.series_class.SeriesBase	property	(self)	sympy/series/series_class.py:39	—	read and validate data. calling refused
+free_symbols	sympy.sets.conditionset.ConditionSet	property	(self)	sympy/sets/conditionset.py:181	—	read and validate data. calling refused
+free_symbols	sympy.tensor.array.array_comprehension.ArrayComprehension	property	(self)	sympy/tensor/array/array_comprehension.py:82	—	read and validate data. calling refused
+free_symbols	sympy.tensor.indexed.Idx	property	(self)	sympy/tensor/indexed.py:752	—	read and validate data. calling refused
+free_symbols	sympy.tensor.indexed.Indexed	property	(self)	sympy/tensor/indexed.py:339	—	read and validate data. calling refused
+gcd	sympy.core.numbers.Number	function	(self, other)	sympy/core/numbers.py:578	—	positional math only
+gcd	sympy.core.numbers.Rational	function	(self, other)	sympy/core/numbers.py:1720	—	positional math only
+gcd	sympy.polys.polytools.Poly	function	(f, g)	sympy/polys/polytools.py:2907	—	positional math only
+has	sympy.core.basic.Basic	function	(self, *patterns)	sympy/core/basic.py:1386	—	positional math only. named Basic class selector
+has	sympy.matrices.matrixbase.MatrixBase	function	(self, *patterns)	sympy/matrices/matrixbase.py:1414	—	positional math only. named Basic class selector
+imag	builtins.complex	member_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+imag	builtins.float	getset_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+imag	builtins.int	getset_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+imag	mpmath.ctx_mp_python._mpc	property	(self)	ctx_mp_python.py:381	—	read and validate data. calling refused
+imag	mpmath.ctx_mp_python._mpf	property	(self)	ctx_mp_python.py:129	—	read and validate data. calling refused
+inf	sympy.sets.sets.Set	property	(self)	sympy/sets/sets.py:299	—	read and validate data. calling refused
+integrate	sympy.algebras.quaternion.Quaternion	function	(self, *args)	sympy/algebras/quaternion.py:1069	—	positional math only
+integrate	sympy.core.expr.Expr	function	(self, *args, **kwargs)	sympy/core/expr.py:3745	—	positional math only
+integrate	sympy.core.relational.Equality	function	(self, *args, **kwargs)	sympy/core/relational.py:730	—	positional math only
+integrate	sympy.matrices.matrixbase.MatrixBase	function	(self, *args, **kwargs)	sympy/matrices/matrixbase.py:3425	—	positional math only
+integrate	sympy.polys.polytools.Poly	function	(self, *specs, **args)	sympy/polys/polytools.py:2339	—	positional math only
+integrate	sympy.series.formal.FiniteFormalPowerSeries	function	(self, x)	sympy/series/formal.py:1539	—	positional math only
+integrate	sympy.series.formal.FormalPowerSeries	function	(self, x=None, **kwargs)	sympy/series/formal.py:1165	—	positional math only
+intersect	sympy.sets.sets.Set	function	(self, other)	sympy/sets/sets.py:166	—	positional math only
+inv	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self)	sympy/matrices/expressions/matexpr.py:275	—	method in {ADJ,CH,GE,LDL,LU,QR}
+inv	sympy.matrices.matrixbase.MatrixBase	function	(self, method=None, iszerofunc=<function _iszero>, try_block_diag=False)	sympy/matrices/matrixbase.py:5222	—	method in {ADJ,CH,GE,LDL,LU,QR}
+inverse	sympy.algebras.quaternion.Quaternion	function	(self)	sympy/algebras/quaternion.py:892	—	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.core.power.Pow	function	(self, argindex=1)	sympy/core/power.py:235	—	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.complexes.conjugate	function	(self)	sympy/functions/elementary/complexes.py:872	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.exponential.ExpBase	function	(self, argindex=1)	sympy/functions/elementary/exponential.py:44	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.exponential.log	function	(self, argindex=1)	sympy/functions/elementary/exponential.py:654	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.acosh	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:1555	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.acoth	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:1871	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.acsch	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:2254	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.asech	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:2048	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.asinh	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:1368	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.atanh	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:1730	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.coth	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:850	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.sinh	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:182	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.hyperbolic.tanh	function	(self, argindex=1)	sympy/functions/elementary/hyperbolic.py:637	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.acos	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:2560	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.acot	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:2992	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.acsc	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:3340	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.asec	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:3130	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.asin	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:2336	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.atan	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:2775	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.cot	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:1302	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.elementary.trigonometric.tan	function	(self, argindex=1)	sympy/functions/elementary/trigonometric.py:962	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.special.error_functions.erf	function	(self, argindex=1)	sympy/functions/special/error_functions.py:135	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.special.error_functions.erfc	function	(self, argindex=1)	sympy/functions/special/error_functions.py:373	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.special.error_functions.erfcinv	function	(self, argindex=1)	sympy/functions/special/error_functions.py:963	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.functions.special.error_functions.erfinv	function	(self, argindex=1)	sympy/functions/special/error_functions.py:876	class return	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self)	sympy/matrices/expressions/matexpr.py:270	—	positional math only. MatrixExpr or Quaternion receiver
+inverse	sympy.series.formal.FormalPowerSeries	function	(self, x=None, n=6)	sympy/series/formal.py:1367	—	positional math only. MatrixExpr or Quaternion receiver
+is_constant	sympy.core.expr.Expr	function	(self, *wrt, **flags)	sympy/core/expr.py:596	—	positional math only
+is_constant	sympy.core.numbers.Number	function	(self, *wrt, **flags)	sympy/core/numbers.py:549	—	positional math only
+is_constant	sympy.core.power.Pow	function	(self, *wrt, **flags)	sympy/core/power.py:1812	—	positional math only
+is_constant	sympy.core.symbol.Symbol	function	(self, *wrt, **flags)	sympy/core/symbol.py:441	—	positional math only
+is_finite	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.AlgebraicNumber	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Catalan	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.EulerGamma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Float	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Integer	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.IntegerConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.NegativeOne	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.NumberSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.RationalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.jacobi_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.kronecker_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.legendre_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.mobius	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.partition	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.primenu	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.primeomega	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.primepi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.elementary.complexes.arg	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.elementary.complexes.sign	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.special.delta_functions.DiracDelta	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.special.delta_functions.Heaviside	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.special.singularity_functions.SingularityFunction	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.special.tensor_functions.KroneckerDelta	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.functions.special.tensor_functions.LeviCivita	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.physics.units.dimensions.Dimension	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.physics.units.quantities.PhysicalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.physics.units.quantities.Quantity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.polys.rootoftools.ComplexRootOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_finite	sympy.tensor.indexed.Idx	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	builtins.float	method_descriptor	(self, /)	native or generated	—	read and validate data. calling refused
+is_integer	builtins.int	method_descriptor	(self, /)	native or generated	—	read and validate data. calling refused
+is_integer	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Integer	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.IntegerConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.NegativeOne	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.RationalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.jacobi_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.kronecker_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.legendre_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.mobius	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.partition	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.primenu	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.primeomega	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.primepi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.special.tensor_functions.KroneckerDelta	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.functions.special.tensor_functions.LeviCivita	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.indexed.Idx	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_integer	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.Catalan	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.EulerGamma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.partition	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.primenu	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.primeomega	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.primepi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.functions.elementary.complexes.Abs	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.physics.units.dimensions.Dimension	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_negative	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.calculus.accumulationbounds.AccumulationBounds	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.concrete.expr_with_limits.ExprWithLimits	property	(self)	sympy/concrete/expr_with_limits.py:343	—	read and validate data. calling refused
+is_number	sympy.core.basic.Basic	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.expr.AtomicExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.expr.Expr	property	(self)	sympy/core/expr.py:432	—	read and validate data. calling refused
+is_number	sympy.core.function.AppliedUndef	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.AlgebraicNumber	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Catalan	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.EulerGamma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Float	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Integer	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.NaN	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.NegativeOne	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Number	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.NumberSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.functions.special.hyper.meijerg	property	(self)	sympy/functions/special/hyper.py:790	—	read and validate data. calling refused
+is_number	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.physics.units.dimensions.Dimension	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.physics.units.quantities.Quantity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.polys.rootoftools.ComplexRootOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.sets.sets.Set	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_number	sympy.tensor.functions.TensorProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_polynomial	sympy.core.expr.Expr	function	(self, *syms)	sympy/core/expr.py:2621	—	positional math only
+is_positive	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.Catalan	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.EulerGamma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.physics.units.dimensions.Dimension	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_positive	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Integer	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.RationalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.functions.combinatorial.numbers.carmichael	staticmethod	(n)	sympy/functions/combinatorial/numbers.py:133	deprecation warning	read and validate data. calling refused
+is_prime	sympy.functions.combinatorial.numbers.jacobi_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.functions.combinatorial.numbers.kronecker_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.functions.combinatorial.numbers.legendre_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.functions.combinatorial.numbers.mobius	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_prime	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Float	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Integer	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.IntegerConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.NegativeOne	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.RationalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.jacobi_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.kronecker_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.legendre_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.mobius	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.partition	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.primenu	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.primeomega	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.primepi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.special.tensor_functions.KroneckerDelta	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.functions.special.tensor_functions.LeviCivita	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.indexed.Idx	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_rational	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Catalan	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.EulerGamma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Float	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Integer	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.IntegerConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.NegativeOne	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.RationalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.jacobi_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.kronecker_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.legendre_symbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.mobius	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.partition	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.primenu	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.primeomega	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.primepi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.elementary.complexes.arg	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.special.delta_functions.DiracDelta	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.special.delta_functions.Heaviside	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.special.singularity_functions.SingularityFunction	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.special.tensor_functions.KroneckerDelta	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.functions.special.tensor_functions.LeviCivita	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.physics.units.dimensions.Dimension	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.physics.units.quantities.PhysicalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.physics.units.quantities.Quantity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.indexed.Idx	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_real	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_square	sympy.matrices.expressions.matexpr.MatrixExpr	property	(self) -> 'bool | None'	sympy/matrices/expressions/matexpr.py:174	—	read and validate data. calling refused
+is_square	sympy.matrices.expressions.special.GenericIdentity	property	(self)	sympy/matrices/expressions/special.py:198	—	read and validate data. calling refused
+is_square	sympy.matrices.expressions.special.Identity	property	(self)	sympy/matrices/expressions/special.py:137	—	read and validate data. calling refused
+is_square	sympy.matrices.matrixbase.MatrixBase	property	(self)	sympy/matrices/matrixbase.py:1767	—	read and validate data. calling refused
+is_subset	sympy.sets.sets.Set	function	(self, other)	sympy/sets/sets.py:419	—	positional math only
+is_subset	sympy.sets.sets.Union	function	(self, other)	sympy/sets/sets.py:1468	—	positional math only
+is_superset	sympy.sets.sets.Set	function	(self, other)	sympy/sets/sets.py:502	—	positional math only
+is_symmetric	sympy.assumptions.relation.binrel.BinaryRelation	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.assumptions.relation.equality.EqualityPredicate	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.assumptions.relation.equality.GreaterThanPredicate	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.assumptions.relation.equality.LessThanPredicate	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.assumptions.relation.equality.StrictGreaterThanPredicate	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.assumptions.relation.equality.StrictLessThanPredicate	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.assumptions.relation.equality.UnequalityPredicate	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_symmetric	sympy.combinatorics.perm_groups.PermutationGroup	property	(self)	sympy/combinatorics/perm_groups.py:3003	—	read and validate data. calling refused
+is_symmetric	sympy.matrices.matrixbase.MatrixBase	function	(self, simplify=True)	sympy/matrices/matrixbase.py:1806	—	positional math only
+is_zero	sympy.algebras.quaternion.Quaternion	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.basic.Basic	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Catalan	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.ComplexInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.EulerGamma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Exp1	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.GoldenRatio	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Half	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.ImaginaryUnit	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Infinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Integer	property	(self)	sympy/core/assumptions.py:497	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.NaN	NoneType	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.NegativeInfinity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.One	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Pi	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Rational	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.RationalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.TribonacciConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.core.numbers.Zero	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.functions.combinatorial.numbers.divisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.functions.combinatorial.numbers.reduced_totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.functions.combinatorial.numbers.totient	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.functions.combinatorial.numbers.udivisor_sigma	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.geometry.point.Point	property	(self)	sympy/geometry/point.py:647	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.adjoint.Adjoint	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.blockmatrix.BlockMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.companion.CompanionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.diagonal.DiagMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.diagonal.DiagonalMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.diagonal.DiagonalOf	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.funcmatrix.FunctionMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.hadamard.HadamardPower	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.hadamard.HadamardProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.inverse.Inverse	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.kronecker.KroneckerProduct	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.matadd.MatAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.matexpr.MatrixExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.matexpr.MatrixSymbol	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.matmul.MatMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.matpow.MatPow	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.permutation.MatrixPermute	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.permutation.PermutationMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.slice.MatrixSlice	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.special.GenericIdentity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.special.GenericZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.special.Identity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.special.OneMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.special.ZeroMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.expressions.transpose.Transpose	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.immutable.ImmutableDenseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.immutable.ImmutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.immutable.ImmutableSparseMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.matrices.repmatrix.MutableRepMatrix	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.physics.units.dimensions.Dimension	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.physics.units.quantities.PhysicalConstant	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.physics.units.quantities.Quantity	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.polys.polytools.Poly	property	(f)	sympy/polys/polytools.py:4149	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.TensAdd	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.TensExpr	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.TensMul	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.Tensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.TensorElement	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.TensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.TensorType	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.WildTensor	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.WildTensorHead	bool	—	data or native descriptor	—	read and validate data. calling refused
+is_zero	sympy.tensor.tensor.deprecated.<locals>.deprecated_decorator.<locals>.wrapper	bool	—	data or native descriptor	—	read and validate data. calling refused
+jacobian	sympy.matrices.matrixbase.MatrixBase	function	(self, X)	sympy/matrices/matrixbase.py:3452	—	positional math only
+lcm	sympy.core.numbers.Number	function	(self, other)	sympy/core/numbers.py:583	—	positional math only
+lcm	sympy.core.numbers.Rational	function	(self, other)	sympy/core/numbers.py:1730	—	positional math only
+lcm	sympy.polys.polytools.Poly	function	(f, g)	sympy/polys/polytools.py:2930	—	positional math only
+lhs	sympy.assumptions.relation.binrel.AppliedBinaryRelation	property	(self)	sympy/assumptions/relation/binrel.py:142	—	read and validate data. calling refused
+lhs	sympy.codegen.ast.AssignmentBase	property	(self)	sympy/codegen/ast.py:422	—	read and validate data. calling refused
+lhs	sympy.core.relational.Relational	property	(self)	sympy/core/relational.py:184	—	read and validate data. calling refused
+limit	sympy.core.expr.Expr	function	(self, x, xlim, dir='+')	sympy/core/expr.py:3484	—	dir in {+,+-,-}
+limit	sympy.functions.special.hyper.TupleArg	function	(self, x, xlim, dir='+')	sympy/functions/special/hyper.py:40	—	dir in {+,+-,-}
+limit	sympy.matrices.matrixbase.MatrixBase	function	(self, *args)	sympy/matrices/matrixbase.py:3510	—	dir in {+,+-,-}
+lseries	sympy.core.expr.Expr	function	(self, x=None, x0=0, dir='+', logx=None, cdir=0)	sympy/core/expr.py:3352	—	positional math only
+measure	sympy.sets.sets.FiniteSet	property	(self)	sympy/sets/sets.py:2105	—	read and validate data. calling refused
+measure	sympy.sets.sets.Set	property	(self)	sympy/sets/sets.py:586	—	read and validate data. calling refused
+n	sympy.combinatorics.graycode.GrayCode	property	(self)	sympy/combinatorics/graycode.py:135	—	read and validate data. calling refused
+n	sympy.core.evalf.EvalfMixin	function	(self, n=15, subs=None, maxn=100, chop=False, strict=False, quad=None, verbose=False)	sympy/core/evalf.py:1565	—	chop, maxn, strict, subs, at most 2 positional
+n	sympy.core.function.Subs	function	(self, prec=None, **options)	sympy/core/function.py:2311	—	chop, maxn, strict, subs, at most 2 positional
+n	sympy.functions.elementary.miscellaneous.MinMaxBase	function	(self, *args, **kwargs)	sympy/functions/elementary/miscellaneous.py:652	—	chop, maxn, strict, subs, at most 2 positional
+n	sympy.matrices.matrixbase.MatrixBase	function	(self, *args, **kwargs)	sympy/matrices/matrixbase.py:2554	—	chop, maxn, strict, subs, at most 2 positional
+n	sympy.series.sequences.RecursiveSeq	property	(self)	sympy/series/sequences.py:876	—	read and validate data. calling refused
+norm	sympy.algebras.quaternion.Quaternion	function	(self)	sympy/algebras/quaternion.py:877	—	positional math only
+norm	sympy.matrices.matrixbase.MatrixBase	function	(self, ord=None)	sympy/matrices/matrixbase.py:4902	—	positional math only
+norm	sympy.polys.polytools.Poly	function	(f)	sympy/polys/polytools.py:3209	—	positional math only
+nroots	sympy.polys.polytools.Poly	function	(f, n=15, maxsteps=50, cleanup=True)	sympy/polys/polytools.py:3671	—	positional math only
+nseries	sympy.core.expr.Expr	function	(self, x=None, x0=0, n=6, dir='+', logx=None, cdir=0)	sympy/core/expr.py:3401	—	positional math only
+nsimplify	sympy.core.expr.Expr	function	(self, constants=(), tolerance=None, full=False)	sympy/core/expr.py:3750	—	positional math only
+nullspace	sympy.matrices.matrixbase.MatrixBase	function	(self, simplify=False, iszerofunc=<function _iszero>)	sympy/matrices/matrixbase.py:3311	—	positional math only
+numerator	builtins.int	getset_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+numerator	sympy.core.numbers.Rational	property	(self)	sympy/core/numbers.py:1712	—	read and validate data. calling refused
+p	sympy.core.numbers.Half	int	—	data or native descriptor	—	read and validate data. calling refused
+p	sympy.core.numbers.NegativeOne	int	—	data or native descriptor	—	read and validate data. calling refused
+p	sympy.core.numbers.One	int	—	data or native descriptor	—	read and validate data. calling refused
+p	sympy.core.numbers.Rational	member_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+p	sympy.core.numbers.Zero	int	—	data or native descriptor	—	read and validate data. calling refused
+powsimp	sympy.core.expr.Expr	function	(self, *args, **kwargs)	sympy/core/expr.py:3790	—	at most 1 positional
+q	sympy.core.numbers.Half	int	—	data or native descriptor	—	read and validate data. calling refused
+q	sympy.core.numbers.Integer	int	—	data or native descriptor	—	read and validate data. calling refused
+q	sympy.core.numbers.NegativeOne	int	—	data or native descriptor	—	read and validate data. calling refused
+q	sympy.core.numbers.One	int	—	data or native descriptor	—	read and validate data. calling refused
+q	sympy.core.numbers.Rational	member_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+q	sympy.core.numbers.Zero	int	—	data or native descriptor	—	read and validate data. calling refused
+radsimp	sympy.core.expr.Expr	function	(self, **kwargs)	sympy/core/expr.py:3785	—	positional math only
+rank	sympy.combinatorics.graycode.GrayCode	property	(self)	sympy/combinatorics/graycode.py:232	—	read and validate data. calling refused
+rank	sympy.combinatorics.partitions.Partition	property	(self)	sympy/combinatorics/partitions.py:216	—	read and validate data. calling refused
+rank	sympy.combinatorics.permutations.Permutation	function	(self)	sympy/combinatorics/permutations.py:1873	—	positional math only
+rank	sympy.combinatorics.prufer.Prufer	property	(self)	sympy/combinatorics/prufer.py:98	—	read and validate data. calling refused
+rank	sympy.matrices.matrixbase.MatrixBase	function	(self, iszerofunc=<function _iszero>, simplify=False)	sympy/matrices/matrixbase.py:3114	—	positional math only
+rank	sympy.tensor.array.array_comprehension.ArrayComprehension	function	(self)	sympy/tensor/array/array_comprehension.py:187	—	positional math only
+rank	sympy.tensor.array.ndim_array.NDimArray	function	(self)	sympy/tensor/array/ndim_array.py:294	—	positional math only
+rank	sympy.tensor.functions.TensorProduct	function	(self)	sympy/tensor/functions.py:51	—	positional math only
+rank	sympy.tensor.indexed.Indexed	property	(self)	sympy/tensor/indexed.py:245	—	read and validate data. calling refused
+rank	sympy.tensor.tensor.TensAdd	property	(self)	sympy/tensor/tensor.py:2485	—	read and validate data. calling refused
+rank	sympy.tensor.tensor.TensMul	property	(self)	sympy/tensor/tensor.py:3488	—	read and validate data. calling refused
+rank	sympy.tensor.tensor.Tensor	property	(self)	sympy/tensor/tensor.py:2947	—	read and validate data. calling refused
+rank	sympy.tensor.tensor.TensorHead	property	(self)	sympy/tensor/tensor.py:1841	—	read and validate data. calling refused
+rank	sympy.tensor.tensor.TensorSymmetry	property	(self)	sympy/tensor/tensor.py:1463	—	read and validate data. calling refused
+ratsimp	sympy.core.expr.Expr	function	(self)	sympy/core/expr.py:3775	—	positional math only
+real	builtins.complex	member_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+real	builtins.float	getset_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+real	builtins.int	getset_descriptor	—	data or native descriptor	—	read and validate data. calling refused
+real	mpmath.ctx_mp_python._mpc	property	(self)	ctx_mp_python.py:380	—	read and validate data. calling refused
+real	mpmath.ctx_mp_python._mpf	property	(self)	ctx_mp_python.py:128	—	read and validate data. calling refused
+removeO	sympy.core.add.Add	function	(self)	sympy/core/add.py:941	—	positional math only
+removeO	sympy.core.expr.Expr	function	(self) -> 'Expr'	sympy/core/expr.py:1265	—	positional math only
+removeO	sympy.series.order.Order	function	(self)	sympy/series/order.py:368	—	positional math only
+rewrite	sympy.core.basic.Basic	function	(self, *args, deep=True, **hints)	sympy/core/basic.py:1984	—	positional math only. named Basic class selector
+rhs	sympy.assumptions.relation.binrel.AppliedBinaryRelation	property	(self)	sympy/assumptions/relation/binrel.py:147	—	read and validate data. calling refused
+rhs	sympy.codegen.ast.AssignmentBase	property	(self)	sympy/codegen/ast.py:426	—	read and validate data. calling refused
+rhs	sympy.core.relational.Relational	property	(self)	sympy/core/relational.py:189	—	read and validate data. calling refused
+round	sympy.core.expr.Expr	function	(self, n=None)	sympy/core/expr.py:3828	text conversion	positional math only
+row	sympy.matrices.matrixbase.MatrixBase	function	(self, i)	sympy/matrices/matrixbase.py:645	—	positional math only
+rows	sympy.matrices.expressions.matexpr.MatrixExpr	property	(self)	sympy/matrices/expressions/matexpr.py:166	—	read and validate data. calling refused
+rows	sympy.matrices.expressions.special.GenericIdentity	property	(self)	sympy/matrices/expressions/special.py:186	—	read and validate data. calling refused
+rows	sympy.matrices.expressions.special.GenericZeroMatrix	property	(self)	sympy/matrices/expressions/special.py:80	—	read and validate data. calling refused
+rows	sympy.matrices.expressions.special.Identity	property	(self)	sympy/matrices/expressions/special.py:125	—	read and validate data. calling refused
+rows	sympy.matrices.immutable.ImmutableRepMatrix	property	(self)	sympy/matrices/immutable.py:54	—	read and validate data. calling refused
+rref	sympy.matrices.matrixbase.MatrixBase	function	(self, iszerofunc=<function _iszero>, simplify=False, pivots=True, normalize_last=True)	sympy/matrices/matrixbase.py:3137	—	positional math only
+series	sympy.core.expr.Expr	function	(self, x=None, x0=0, n=6, dir='+', logx=None, cdir=0)	sympy/core/expr.py:2905	sympifies arguments, text conversion	n, x0, dir in {+,+-,-}
+shape	sympy.matrices.expressions.adjoint.Adjoint	property	(self)	sympy/matrices/expressions/adjoint.py:42	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.blockmatrix.BlockDiagMatrix	property	(self)	sympy/matrices/expressions/blockmatrix.py:602	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.blockmatrix.BlockMatrix	property	(self)	sympy/matrices/expressions/blockmatrix.py:132	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.companion.CompanionMatrix	property	(self)	sympy/matrices/expressions/companion.py:39	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.diagonal.DiagMatrix	property	(self)	sympy/matrices/expressions/diagonal.py:174	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.diagonal.DiagonalMatrix	property	(self)	sympy/matrices/expressions/diagonal.py:52	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.diagonal.DiagonalOf	property	(self)	sympy/matrices/expressions/diagonal.py:131	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.funcmatrix.FunctionMatrix	property	(self)	sympy/matrices/expressions/funcmatrix.py:101	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.hadamard.HadamardPower	property	(self)	sympy/matrices/expressions/hadamard.py:391	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.hadamard.HadamardProduct	property	(self)	sympy/matrices/expressions/hadamard.py:88	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.inverse.Inverse	property	(self)	sympy/matrices/expressions/inverse.py:50	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.kronecker.KroneckerProduct	property	(self)	sympy/matrices/expressions/kronecker.py:120	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.matadd.MatAdd	property	(self)	sympy/matrices/expressions/matadd.py:71	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.matexpr.MatrixExpr	property	(self) -> 'tuple[Expr, Expr]'	sympy/matrices/expressions/matexpr.py:87	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.matexpr.MatrixSymbol	property	(self)	sympy/matrices/expressions/matexpr.py:698	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.matmul.MatMul	property	(self)	sympy/matrices/expressions/matmul.py:78	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.matpow.MatPow	property	(self)	sympy/matrices/expressions/matpow.py:37	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.permutation.MatrixPermute	property	(self)	sympy/matrices/expressions/permutation.py:278	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.permutation.PermutationMatrix	property	(self)	sympy/matrices/expressions/permutation.py:69	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.sets.MatrixSet	property	(self)	sympy/matrices/expressions/sets.py:39	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.slice.MatrixSlice	property	(self)	sympy/matrices/expressions/slice.py:70	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.special.GenericIdentity	property	(self)	sympy/matrices/expressions/special.py:194	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.special.GenericZeroMatrix	property	(self)	sympy/matrices/expressions/special.py:88	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.special.Identity	property	(self)	sympy/matrices/expressions/special.py:133	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.special.OneMatrix	property	(self)	sympy/matrices/expressions/special.py:230	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.special.ZeroMatrix	property	(self)	sympy/matrices/expressions/special.py:33	—	read and validate data. calling refused
+shape	sympy.matrices.expressions.transpose.Transpose	property	(self)	sympy/matrices/expressions/transpose.py:46	—	read and validate data. calling refused
+shape	sympy.matrices.immutable.ImmutableRepMatrix	property	(self)	sympy/matrices/immutable.py:58	—	read and validate data. calling refused
+shape	sympy.matrices.matrixbase.MatrixBase	property	(self)	sympy/matrices/matrixbase.py:136	—	read and validate data. calling refused
+shape	sympy.tensor.array.array_comprehension.ArrayComprehension	property	(self)	sympy/tensor/array/array_comprehension.py:137	—	read and validate data. calling refused
+shape	sympy.tensor.array.ndim_array.NDimArray	property	(self)	sympy/tensor/array/ndim_array.py:278	—	read and validate data. calling refused
+shape	sympy.tensor.functions.TensorProduct	property	(self)	sympy/tensor/functions.py:58	—	read and validate data. calling refused
+shape	sympy.tensor.indexed.Indexed	property	(self)	sympy/tensor/indexed.py:266	attribute selection	read and validate data. calling refused
+shape	sympy.tensor.indexed.IndexedBase	property	(self)	sympy/tensor/indexed.py:495	—	read and validate data. calling refused
+simplify	sympy.core.basic.Basic	function	(self, **kwargs) -> 'Basic'	sympy/core/basic.py:1953	—	at most 2 positional
+simplify	sympy.logic.boolalg.BooleanAtom	function	(self, *a, **kw)	sympy/logic/boolalg.py:238	—	at most 2 positional
+simplify	sympy.logic.boolalg.BooleanFunction	function	(self, **kwargs)	sympy/logic/boolalg.py:497	—	at most 2 positional
+simplify	sympy.matrices.dense.MutableDenseMatrix	function	(self, **kwargs)	sympy/matrices/dense.py:117	—	at most 2 positional
+simplify	sympy.matrices.matrixbase.MatrixBase	function	(self, **kwargs)	sympy/matrices/matrixbase.py:2455	—	at most 2 positional
+start	sympy.series.formal.FormalPowerSeries	property	(self)	sympy/series/formal.py:1029	—	read and validate data. calling refused
+start	sympy.series.fourier.FourierSeries	property	(self)	sympy/series/fourier.py:176	—	read and validate data. calling refused
+start	sympy.series.sequences.RecursiveSeq	property	(self)	sympy/series/sequences.py:886	—	read and validate data. calling refused
+start	sympy.series.sequences.SeqBase	property	(self)	sympy/series/sequences.py:62	—	read and validate data. calling refused
+start	sympy.series.sequences.SeqExpr	property	(self)	sympy/series/sequences.py:449	—	read and validate data. calling refused
+start	sympy.series.sequences.SeqExprOp	property	(self)	sympy/series/sequences.py:1002	—	read and validate data. calling refused
+start	sympy.series.series_class.SeriesBase	property	(self)	sympy/series/series_class.py:19	—	read and validate data. calling refused
+start	sympy.sets.fancysets.Range	property	(self)	sympy/sets/fancysets.py:681	—	read and validate data. calling refused
+start	sympy.sets.fancysets.Reals	property	(self)	sympy/sets/fancysets.py:268	—	read and validate data. calling refused
+start	sympy.sets.sets.Interval	property	(self)	sympy/sets/sets.py:1119	—	read and validate data. calling refused
+subs	sympy.core.basic.Basic	function	(self, arg1: 'Mapping[Basic | complex, Basic | complex] | Iterable[tuple[Basic | complex, Basic | complex]] | Basic | complex', arg2: 'Basic | complex | None' = None, **kwargs: 'Any') -> 'Basic'	sympy/core/basic.py:965	—	simultaneous
+subs	sympy.matrices.matrixbase.MatrixBase	function	(self, *args, **kwargs)	sympy/matrices/matrixbase.py:2470	—	simultaneous
+sup	sympy.sets.sets.Set	property	(self)	sympy/sets/sets.py:320	—	read and validate data. calling refused
+together	sympy.core.expr.Expr	function	(self, *args, **kwargs)	sympy/core/expr.py:3765	—	positional math only
+tolist	sympy.matrices.matrixbase.MatrixBase	function	(self)	sympy/matrices/matrixbase.py:696	—	positional math only
+tolist	sympy.tensor.array.array_comprehension.ArrayComprehension	function	(self)	sympy/tensor/array/array_comprehension.py:284	—	positional math only
+tolist	sympy.tensor.array.ndim_array.NDimArray	function	(self)	sympy/tensor/array/ndim_array.py:369	—	positional math only
+trace	sympy.matrices.matrixbase.MatrixBase	function	(self)	sympy/matrices/matrixbase.py:2491	—	positional math only
+transpose	sympy.core.expr.Expr	function	(self)	sympy/core/expr.py:1069	—	positional math only
+transpose	sympy.matrices.expressions.blockmatrix.BlockMatrix	function	(self)	sympy/matrices/expressions/blockmatrix.py:222	—	positional math only
+transpose	sympy.matrices.expressions.matexpr.MatrixExpr	function	(self)	sympy/matrices/expressions/matexpr.py:261	—	positional math only
+transpose	sympy.matrices.matrixbase.MatrixBase	function	(self)	sympy/matrices/matrixbase.py:2509	—	positional math only
+transpose	sympy.tensor.array.ndim_array.NDimArray	function	(self)	sympy/tensor/array/ndim_array.py:534	—	positional math only
+trigsimp	sympy.core.expr.Expr	function	(self, **args)	sympy/core/expr.py:3780	—	positional math only
+union	builtins.frozenset	method_descriptor	(self, /, *others)	native or generated	—	read and validate data. calling refused
+union	builtins.set	method_descriptor	(self, /, *others)	native or generated	—	read and validate data. calling refused
+union	sympy.calculus.accumulationbounds.AccumulationBounds	function	(self, other)	sympy/calculus/accumulationbounds.py:687	—	positional math only
+union	sympy.sets.sets.Set	function	(self, other)	sympy/sets/sets.py:139	—	positional math only
+xreplace	sympy.core.basic.Atom	function	(self, rule, hack2=False)	sympy/core/basic.py:2254	—	positional math only
+xreplace	sympy.core.basic.Basic	function	(self, rule)	sympy/core/basic.py:1299	—	positional math only
+xreplace	sympy.matrices.matrixbase.MatrixBase	function	(self, rule)	sympy/matrices/matrixbase.py:2558	—	positional math only

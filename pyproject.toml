@@ -91,3 +91,5 @@ disallow_incomplete_defs = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 timeout = 60
+markers = ["calc_enumeration: full calculator argument and receiver contract matrix"]
+addopts = "-m 'not calc_enumeration'"

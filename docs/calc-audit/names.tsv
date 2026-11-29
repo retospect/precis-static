@@ -1,0 +1,721 @@
+name	disposition	locked signature	implementation in locked source	direct source observations	calculator arguments and decision
+Abs	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:522	—	positional math only
+AccumBounds	callable	(min, max) -> sympy.core.expr.Expr	sympy/calculus/accumulationbounds.py:187	sympifies arguments	positional math only
+Add	callable	(*args, evaluate=None, _sympify=True)	sympy/core/operations.py:62	deprecation warning	positional math only
+Adjoint	callable	(*args, **kwargs)	sympy/matrices/expressions/matexpr.py:81	—	positional math only
+AlgebraicNumber	removed	(expr, coeffs=None, alias=None, **args)	sympy/core/numbers.py:2263	constructs symbol, sympifies arguments	name or alias construction
+And	callable	(*args)	sympy/core/operations.py:528	sympifies arguments	positional math only
+AppliedPredicate	removed	(predicate, *args)	sympy/assumptions/assume.py:111	—	predicate factory or predicate metadata
+Array	callable	(iterable, shape=None, **kwargs)	sympy/tensor/array/dense_ndim_array.py:133	—	positional math only
+Atom	removed	(*args)	sympy/core/basic.py:288	—	base type without a concrete calculator constructor contract
+AtomicExpr	removed	(*args)	sympy/core/basic.py:288	—	base type without a concrete calculator constructor contract
+BlockDiagMatrix	callable	(*mats)	sympy/matrices/expressions/blockmatrix.py:586	sympifies arguments	positional math only
+BlockMatrix	callable	(*args, **kwargs)	sympy/matrices/expressions/blockmatrix.py:80	—	positional math only
+CC	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+CRootOf	callable	(f, x, index=None, radicals=False, expand=True)	sympy/polys/rootoftools.py:304	sympifies arguments	positional math only
+Catalan	constant	—	sympy.core.numbers.Catalan	—	validated on lookup
+Chi	callable	(z)	sympy/core/function.py:821	—	positional math only
+Ci	callable	(z)	sympy/core/function.py:821	—	positional math only
+Circle	callable	(*args, **kwargs)	sympy/geometry/ellipse.py:1541	—	positional math only
+Complement	callable	(a, b, evaluate=True)	sympy/sets/sets.py:1753	—	positional math only
+ComplexRegion	callable	(sets, polar=False)	sympy/sets/fancysets.py:1190	—	positional math only
+ComplexRootOf	callable	(f, x, index=None, radicals=False, expand=True)	sympy/polys/rootoftools.py:304	sympifies arguments	positional math only
+Complexes	constant	—	sympy.sets.fancysets.Complexes	—	validated on lookup
+ConditionSet	callable	(sym, condition, base_set=UniversalSet)	sympy/sets/conditionset.py:88	attribute selection, deprecation warning, sympifies arguments	positional math only
+Contains	callable	(x, s, evaluate=None)	sympy/sets/contains.py:31	sympifies arguments	positional math only
+CosineTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+Curve	callable	(function, limits)	sympy/geometry/curve.py:76	text conversion	positional math only
+Derivative	callable	(expr, *variables, **kwargs)	sympy/core/function.py:1260	attribute selection, sympifies arguments	positional math only
+Determinant	callable	(mat)	sympy/matrices/expressions/determinant.py:26	sympifies arguments, text conversion	positional math only
+DiagMatrix	callable	(vector)	sympy/matrices/expressions/diagonal.py:161	sympifies arguments	positional math only
+DiagonalMatrix	callable	(*args, **kwargs)	sympy/matrices/expressions/matexpr.py:81	—	positional math only
+DiagonalOf	callable	(*args, **kwargs)	sympy/matrices/expressions/matexpr.py:81	—	positional math only
+Dict	callable	(*args)	sympy/core/containers.py:260	—	positional math only
+DiracDelta	callable	(arg, k=0)	sympy/core/function.py:821, sympy/functions/special/delta_functions.py:151	text conversion	positional math only
+DisjointUnion	callable	(*sets)	sympy/sets/sets.py:2287	—	positional math only
+DotProduct	callable	(arg1, arg2)	sympy/matrices/expressions/dotproduct.py:26	sympifies arguments	positional math only
+Dummy	constructor syntax	(name=None, dummy_index=None, **assumptions)	sympy/core/symbol.py:494	text conversion	one validated label. algebraic, antihermitian, commutative, complex, composite, even, finite, hermitian, imaginary, infinite, integer, irrational, negative, noninteger, nonnegative, nonpositive, nonzero, odd, positive, prime, rational, real, transcendental, zero
+E	constant	—	sympy.core.numbers.Exp1	—	validated on lookup
+E1	callable	(z)	sympy/functions/special/error_functions.py:1467	—	positional math only
+EX	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+EXRAW	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+Ei	callable	(z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:1180	—	positional math only
+Eijk	callable	(*args, **kwargs)	sympy/functions/special/tensor_functions.py:18	—	positional math only
+Ellipse	callable	(center=None, hradius=None, vradius=None, eccentricity=None, **kwargs)	sympy/geometry/ellipse.py:124	sympifies arguments	positional math only
+EmptySequence	constant	—	sympy.series.sequences.EmptySequence	—	validated on lookup
+EmptySet	constant	—	sympy.sets.sets.EmptySet	—	validated on lookup
+Eq	callable	(lhs, rhs, **options)	sympy/core/relational.py:625	sympifies arguments	positional math only
+Equality	callable	(lhs, rhs, **options)	sympy/core/relational.py:625	sympifies arguments	positional math only
+Equivalent	callable	(*args)	sympy/logic/boolalg.py:1310	sympifies arguments	positional math only
+EulerGamma	constant	—	sympy.core.numbers.EulerGamma	—	validated on lookup
+Expr	removed	(*args)	sympy/core/basic.py:288	—	base type without a concrete calculator constructor contract
+FallingFactorial	callable	(x, k)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:727	sympifies arguments	positional math only
+FiniteSet	callable	(*args, **kwargs)	sympy/sets/sets.py:1982	—	positional math only
+Float	constructor syntax	(num, dps=None, precision=None)	sympy/core/numbers.py:780	text conversion	numeric input and precision. dps, precision
+FourierTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+Function	constructor syntax	(*args)	sympy/core/function.py:444	—	one validated letter with optional digits, applied to math. positional math only
+FunctionMatrix	removed	(rows, cols, lamda)	sympy/matrices/expressions/funcmatrix.py:80	calls parameter lamda, sympifies arguments	function-valued matrix or symbol factory
+Ge	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+GoldenRatio	constant	—	sympy.core.numbers.GoldenRatio	—	validated on lookup
+GramSchmidt	callable	(vlist, orthonormal=False)	sympy/matrices/dense.py:797	—	positional math only
+GreaterThan	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+GroebnerBasis	callable	(F, *gens, **args)	sympy/polys/polytools.py:7560	—	positional math only
+Gt	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+HadamardPower	callable	(base, exp)	sympy/matrices/expressions/hadamard.py:370	sympifies arguments	positional math only
+HadamardProduct	callable	(*args, evaluate=False, check=None)	sympy/matrices/expressions/hadamard.py:65	deprecation warning	positional math only
+HankelTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+Heaviside	callable	(arg, H0=1/2)	sympy/functions/special/delta_functions.py:482, sympy/functions/special/delta_functions.py:495	text conversion	positional math only
+I	constant	—	sympy.core.numbers.ImaginaryUnit	—	validated on lookup
+ITE	callable	(*args)	sympy/logic/boolalg.py:1406	—	positional math only
+Id	callable	(*args)	sympy/core/function.py:2054	—	positional math only
+Identity	callable	(n)	sympy/matrices/expressions/special.py:119	sympifies arguments	positional math only
+ImageSet	callable	(flambda, *sets)	sympy/sets/fancysets.py:347	sympifies arguments	positional math only
+ImmutableDenseMatrix	callable	(*args, **kwargs)	sympy/matrices/immutable.py:42	—	positional math only
+ImmutableDenseNDimArray	callable	(iterable, shape=None, **kwargs)	sympy/tensor/array/dense_ndim_array.py:133	—	positional math only
+ImmutableMatrix	callable	(*args, **kwargs)	sympy/matrices/immutable.py:42	—	positional math only
+ImmutableSparseMatrix	callable	(*args, **kwargs)	sympy/matrices/immutable.py:42	—	positional math only
+ImmutableSparseNDimArray	callable	(iterable=None, shape=None, **kwargs)	sympy/tensor/array/sparse_ndim_array.py:106	sympifies arguments	positional math only
+Implies	callable	(*args)	sympy/core/function.py:294	attribute selection	positional math only
+Integer	constructor syntax	(i)	sympy/core/numbers.py:1811	—	integral input. positional math only
+Integers	constant	—	sympy.sets.fancysets.Integers	—	validated on lookup
+Integral	callable	(function, *symbols, **assumptions) -> 'Integral'	sympy/integrals/integrals.py:42	deprecation warning	positional math only
+Intersection	callable	(*args, evaluate=None)	sympy/sets/sets.py:1532	sympifies arguments	positional math only
+Interval	callable	(start, end, left_open=False, right_open=False)	sympy/sets/sets.py:1079	sympifies arguments	positional math only
+Inverse	callable	(mat, exp=-1)	sympy/matrices/expressions/inverse.py:35	sympifies arguments	positional math only
+InverseCosineTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+InverseFourierTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+InverseHankelTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+InverseLaplaceTransform	callable	(*args)	sympy/integrals/laplace.py:2217	—	positional math only
+InverseMellinTransform	callable	(*args)	sympy/integrals/transforms.py:835	—	positional math only
+InverseSineTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+KroneckerDelta	callable	(i, j, delta_range=None)	sympy/core/function.py:821, sympy/functions/special/tensor_functions.py:146	—	positional math only
+KroneckerProduct	callable	(*args, check=True)	sympy/matrices/expressions/kronecker.py:107	—	positional math only
+LC	callable	(f, *gens, **args)	sympy/polys/polytools.py:4933	—	positional math only
+LM	callable	(f, *gens, **args)	sympy/polys/polytools.py:4958	—	positional math only
+LT	callable	(f, *gens, **args)	sympy/polys/polytools.py:4984	—	positional math only
+Lambda	callable	(signature, expr) -> 'Lambda'	sympy/core/function.py:1981	deprecation warning, sympifies arguments	positional math only
+LambertW	callable	(x, k=None)	sympy/core/function.py:821, sympy/functions/elementary/exponential.py:1145	—	positional math only
+LaplaceTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+Le	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+LessThan	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+LeviCivita	callable	(*args)	sympy/core/function.py:821, sympy/functions/special/tensor_functions.py:79	—	positional math only
+Li	callable	(z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:1734	—	positional math only
+Limit	callable	(e, z, z0, dir='+')	sympy/series/limits.py:147	constructs symbol, sympifies arguments, text conversion	dir in {+,+-,-}
+Line	callable	(*args, **kwargs)	sympy/geometry/line.py:1181	—	positional math only
+Line2D	callable	(p1, pt=None, slope=None, **kwargs)	sympy/geometry/line.py:2030	sympifies arguments	positional math only
+Line3D	callable	(p1, pt=None, direction_ratio=(), **kwargs)	sympy/geometry/line.py:2534	—	positional math only
+Lt	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+MatAdd	callable	(*args, evaluate=False, check=None, _sympify=True)	sympy/matrices/expressions/matadd.py:38	deprecation warning	positional math only
+MatMul	callable	(*args, evaluate=False, check=None, _sympify=True)	sympy/matrices/expressions/matmul.py:42	deprecation warning	positional math only
+MatPow	callable	(base, exp, evaluate=False, **options)	sympy/matrices/expressions/matpow.py:13	sympifies arguments	positional math only
+Matrix	callable	(*args, **kwargs)	sympy/matrices/repmatrix.py:566	—	positional math only
+MatrixBase	removed	()	native or generated	—	base type without a concrete calculator constructor contract
+MatrixExpr	removed	(*args, **kwargs)	sympy/matrices/expressions/matexpr.py:81	—	base type without a concrete calculator constructor contract
+MatrixPermute	callable	(mat, perm, axis=0)	sympy/matrices/expressions/permutation.py:220	sympifies arguments	positional math only
+MatrixSlice	callable	(parent, rowslice, colslice)	sympy/matrices/expressions/slice.py:56	—	positional math only
+MatrixSymbol	constructor syntax	(name, n, m)	sympy/matrices/expressions/matexpr.py:687	sympifies arguments	one validated label and dimensions. positional math only
+Max	callable	(*args)	sympy/functions/elementary/miscellaneous.py:380	sympifies arguments	positional math only
+MellinTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+Min	callable	(*args)	sympy/functions/elementary/miscellaneous.py:380	sympifies arguments	positional math only
+Mod	callable	(p, q)	sympy/core/function.py:821, sympy/core/mod.py:55	—	positional math only
+Mul	callable	(*args, evaluate=None, _sympify=True)	sympy/core/operations.py:62	deprecation warning	positional math only
+MutableDenseMatrix	callable	(*args, **kwargs)	sympy/matrices/repmatrix.py:566	—	positional math only
+MutableMatrix	callable	(*args, **kwargs)	sympy/matrices/repmatrix.py:566	—	positional math only
+MutableSparseMatrix	callable	(*args, **kwargs)	sympy/matrices/repmatrix.py:566	—	positional math only
+N	callable	(x, n=15, **options)	sympy/core/evalf.py:1733	sympifies arguments	chop, maxn, strict, subs
+Nand	callable	(*args)	sympy/core/function.py:294	attribute selection	positional math only
+Naturals	constant	—	sympy.sets.fancysets.Naturals	—	validated on lookup
+Naturals0	constant	—	sympy.sets.fancysets.Naturals0	—	validated on lookup
+Ne	callable	(lhs, rhs, **options)	sympy/core/relational.py:789	sympifies arguments	positional math only
+Nor	callable	(*args)	sympy/core/function.py:294	attribute selection	positional math only
+Not	callable	(arg)	sympy/core/function.py:294	attribute selection	positional math only
+Number	callable	(*obj)	sympy/core/numbers.py:320	sympifies arguments	positional math only
+NumberSymbol	removed	()	sympy/core/numbers.py:3557	—	base type without a concrete calculator constructor contract
+O	callable	(expr, *args, **kwargs)	sympy/series/order.py:130	sympifies arguments	positional math only
+OmegaPower	callable	(a, b)	sympy/sets/ordinals.py:11	—	positional math only
+OneMatrix	callable	(m, n, evaluate=False)	sympy/matrices/expressions/special.py:217	sympifies arguments	positional math only
+Or	callable	(*args)	sympy/core/operations.py:528	sympifies arguments	positional math only
+Order	callable	(expr, *args, **kwargs)	sympy/series/order.py:130	sympifies arguments	positional math only
+Ordinal	callable	(*terms)	sympy/sets/ordinals.py:81	—	positional math only
+POSform	callable	(variables, minterms, dontcares=None)	sympy/logic/boolalg.py:2454	—	positional math only
+Parabola	callable	(focus=None, directrix=None, **kwargs)	sympy/geometry/parabola.py:65	—	positional math only
+Permanent	callable	(mat)	sympy/matrices/expressions/determinant.py:88	sympifies arguments, text conversion	positional math only
+PermutationMatrix	callable	(perm)	sympy/matrices/expressions/permutation.py:59	sympifies arguments	positional math only
+Piecewise	callable	(*_args)	sympy/functions/elementary/piecewise.py:131, sympy/functions/elementary/piecewise.py:156	attribute selection	positional math only
+Plane	callable	(p1, a=None, b=None, **kwargs)	sympy/geometry/plane.py:57	—	positional math only
+Point	callable	(*args, **kwargs)	sympy/geometry/point.py:109	—	positional math only
+Point2D	callable	(*args, _nocheck=False, **kwargs)	sympy/geometry/point.py:913	—	positional math only
+Point3D	callable	(*args, _nocheck=False, **kwargs)	sympy/geometry/point.py:1121	—	positional math only
+Poly	callable	(rep, *gens, **args) -> 'Poly'	sympy/polys/polytools.py:170	sympifies arguments	extension, modulus
+Polygon	callable	(*args, n=0, **kwargs)	sympy/geometry/polygon.py:122	—	positional math only
+Pow	callable	(b: 'Expr | complex', e: 'Expr | complex', evaluate=None) -> 'Expr'	sympy/core/power.py:136	deprecation warning, sympifies arguments	positional math only
+PowerSet	callable	(arg, evaluate=None)	sympy/sets/powerset.py:69	sympifies arguments	positional math only
+Predicate	removed	(*args, **kwargs)	sympy/assumptions/assume.py:305	—	predicate factory or predicate metadata
+Product	callable	(function, *symbols, **assumptions)	sympy/concrete/products.py:196	—	positional math only
+ProductSet	callable	(*sets, **assumptions)	sympy/sets/sets.py:903	deprecation warning, sympifies arguments	positional math only
+PurePoly	callable	(rep, *gens, **args) -> 'Poly'	sympy/polys/polytools.py:170	sympifies arguments	positional math only
+QQ	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+QQ_I	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+Quaternion	callable	(a=0, b=0, c=0, d=0, real_field=True, norm=None)	sympy/algebras/quaternion.py:111	—	positional math only
+RR	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+Range	callable	(*args)	sympy/sets/fancysets.py:602	sympifies arguments	positional math only
+Rational	constructor syntax	(p, q=None, gcd=None)	sympy/core/numbers.py:1306	deprecation warning, sympifies arguments	numeric numerator and optional denominator. positional math only
+Rationals	constant	—	sympy.sets.fancysets.Rationals	—	validated on lookup
+Ray	callable	(p1, p2=None, **kwargs)	sympy/geometry/line.py:1396	—	positional math only
+Ray2D	callable	(p1, pt=None, angle=None, **kwargs)	sympy/geometry/line.py:2207	sympifies arguments	positional math only
+Ray3D	callable	(p1, pt=None, direction_ratio=(), **kwargs)	sympy/geometry/line.py:2716	—	positional math only
+RealNumber	constructor syntax	(num, dps=None, precision=None)	sympy/core/numbers.py:780	text conversion	Float alias. dps, precision
+Reals	constant	—	sympy.sets.fancysets.Reals	—	validated on lookup
+RegularPolygon	callable	(c, r, n, rot=0, **kwargs)	sympy/geometry/polygon.py:1484	—	positional math only
+Rel	callable	(lhs, rhs, rop=None, **assumptions)	sympy/core/relational.py:156	—	positional math only
+Rem	callable	(p, q)	sympy/core/function.py:821, sympy/functions/elementary/miscellaneous.py:900	—	positional math only
+RisingFactorial	callable	(x, k)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:565	sympifies arguments	positional math only
+RootOf	callable	(f, x, index=None, radicals=True, expand=True)	sympy/polys/rootoftools.py:162	—	positional math only
+RootSum	callable	(expr, func=None, x=None, auto=True, quadratic=False)	sympy/polys/rootoftools.py:1107	attribute selection, calls parameter func	at most 1 positional
+S	callable	(value: 'Any') -> 'Any'	interpreter.py:105	sympifies arguments	positional math only
+SOPform	callable	(variables, minterms, dontcares=None)	sympy/logic/boolalg.py:2373	—	positional math only
+Segment	callable	(p1, p2, **kwargs)	sympy/geometry/line.py:1634	—	positional math only
+Segment2D	callable	(p1, p2, **kwargs)	sympy/geometry/line.py:2400	—	positional math only
+Segment3D	callable	(p1, p2, **kwargs)	sympy/geometry/line.py:2870	—	positional math only
+SeqAdd	callable	(*args, **kwargs)	sympy/series/sequences.py:1049	—	positional math only
+SeqFormula	callable	(formula, limits=None)	sympy/series/sequences.py:652	sympifies arguments, text conversion	positional math only
+SeqMul	callable	(*args, **kwargs)	sympy/series/sequences.py:1161	—	positional math only
+SeqPer	callable	(periodical, limits=None)	sympy/series/sequences.py:515	sympifies arguments, text conversion	positional math only
+Set	removed	(*args)	sympy/core/basic.py:288	—	base type without a concrete calculator constructor contract
+Shi	callable	(z)	sympy/core/function.py:821	—	positional math only
+Si	callable	(z)	sympy/core/function.py:821	—	positional math only
+SineTransform	callable	(*args)	sympy/core/function.py:444	—	positional math only
+SingularityFunction	callable	(variable, offset, exponent)	sympy/core/function.py:821, sympy/functions/special/singularity_functions.py:113	—	positional math only
+SparseMatrix	callable	(*args, **kwargs)	sympy/matrices/repmatrix.py:566	—	positional math only
+StrictGreaterThan	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+StrictLessThan	callable	(lhs, rhs, **options)	sympy/core/relational.py:836	sympifies arguments	positional math only
+Subs	callable	(expr, variables, point, **assumptions)	sympy/core/function.py:2186	constructs symbol, sympifies arguments, text conversion	positional math only
+Sum	callable	(function, *symbols, **assumptions)	sympy/concrete/summations.py:179	—	positional math only
+Symbol	constructor syntax	(name, **assumptions)	sympy/core/symbol.py:325	—	one validated label. algebraic, antihermitian, commutative, complex, composite, even, finite, hermitian, imaginary, infinite, integer, irrational, negative, noninteger, nonnegative, nonpositive, nonzero, odd, positive, prime, rational, real, transcendental, zero
+SymmetricDifference	callable	(a, b, evaluate=True)	sympy/sets/sets.py:2216	—	positional math only
+Trace	callable	(mat)	sympy/matrices/expressions/trace.py:34	sympifies arguments, text conversion	positional math only
+Transpose	callable	(*args, **kwargs)	sympy/matrices/expressions/matexpr.py:81	—	positional math only
+Triangle	callable	(*args, **kwargs)	sympy/geometry/polygon.py:2111	—	positional math only
+TribonacciConstant	constant	—	sympy.core.numbers.TribonacciConstant	—	validated on lookup
+Tuple	callable	(*args, **kwargs)	sympy/core/containers.py:54	sympifies arguments	positional math only
+Unequality	callable	(lhs, rhs, **options)	sympy/core/relational.py:789	sympifies arguments	positional math only
+UnevaluatedExpr	callable	(arg, **kwargs)	sympy/core/expr.py:4092	sympifies arguments	positional math only
+Union	callable	(*args, **kwargs)	sympy/sets/sets.py:1356	sympifies arguments	positional math only
+UniversalSet	constant	—	sympy.sets.sets.UniversalSet	—	validated on lookup
+Wild	constructor syntax	(name, exclude=(), properties=(), **assumptions)	sympy/core/symbol.py:617	sympifies arguments	one validated label. algebraic, antihermitian, commutative, complex, composite, even, finite, hermitian, imaginary, infinite, integer, irrational, negative, noninteger, nonnegative, nonpositive, nonzero, odd, positive, prime, rational, real, transcendental, zero
+Xor	callable	(*args)	sympy/logic/boolalg.py:1012	—	positional math only
+Ynm	callable	(n, m, theta, phi)	sympy/core/function.py:821, sympy/functions/special/spherical_harmonics.py:137	—	positional math only
+Ynm_c	callable	(n, m, theta, phi)	sympy/functions/special/spherical_harmonics.py:224	—	positional math only
+ZZ	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+ZZ_I	removed	(*args)	sympy/polys/domains/domain.py:379	—	domain object and native domain elements
+ZeroMatrix	callable	(m, n)	sympy/matrices/expressions/special.py:26	sympifies arguments	positional math only
+Znm	callable	(n, m, theta, phi)	sympy/core/function.py:821, sympy/functions/special/spherical_harmonics.py:325	—	positional math only
+abs	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:522	—	positional math only. alias of Abs
+abundance	callable	(n)	sympy/ntheory/factor_.py:2612	—	positional math only
+acos	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:2401	—	positional math only. angle adapter
+acosh	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:1413	—	positional math only
+acot	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:2865	—	positional math only. angle adapter
+acoth	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:1763	—	positional math only
+acsc	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:3289	—	positional math only. angle adapter
+acsch	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:2125	—	positional math only
+adjoint	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:981	—	positional math only
+airyai	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/bessel.py:1466	—	positional math only
+airyaiprime	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/bessel.py:1808	—	positional math only
+airybi	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/bessel.py:1640	—	positional math only
+airybiprime	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/bessel.py:1967	—	positional math only
+all_roots	callable	(f, multiple=True, radicals=True, extension=False)	sympy/polys/polytools.py:6861	—	positional math only
+andre	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1548	—	positional math only
+apart	callable	(f, x=None, full=False, **options)	sympy/polys/partfrac.py:13	sympifies arguments	positional math only
+apart_list	callable	(f, x=None, dummies=None, **options)	sympy/polys/partfrac.py:211	calls parameter dummies, sympifies arguments	positional math only
+appellf1	callable	(a, b1, b2, c, x, y)	sympy/core/function.py:821, sympy/functions/special/hyper.py:1164	—	positional math only
+apply_finite_diff	callable	(order, x_list, y_list, x0=0)	sympy/calculus/finite_diff.py:196	—	positional math only
+approximants	callable	(l, X=x, simplify=False)	sympy/series/approximants.py:6	iterator	positional math only
+are_similar	callable	(e1, e2)	sympy/geometry/util.py:148	attribute selection	positional math only
+arg	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:749	—	positional math only
+asec	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:3075	—	positional math only. angle adapter
+asech	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:1929	—	positional math only
+asin	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:2173	—	positional math only. angle adapter
+asinh	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:1234	—	positional math only
+ask	callable	(proposition, assumptions=True, context=AssumptionsContext())	sympy/assumptions/ask.py:367	sympifies arguments	at most 2 positional
+assemble_partfrac_list	callable	(partial_list)	sympy/polys/partfrac.py:419	—	positional math only
+assoc_laguerre	callable	(n, alpha, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:1391	—	positional math only
+assoc_legendre	callable	(n, m, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:953	—	positional math only
+atan	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:2653	—	positional math only. angle adapter
+atan2	callable	(y, x)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:3551	—	positional math only. angle adapter
+atanh	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:1598	—	positional math only
+banded	callable	(*args, **kwargs)	sympy/matrices/sparsetools.py:66	—	positional math only
+bell	callable	(n, k_sym=None, symbols=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:723	—	positional math only
+bernoulli	callable	(n, x=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:543	—	positional math only
+besseli	callable	(nu, z)	sympy/core/function.py:821, sympy/functions/special/bessel.py:481	—	positional math only
+besselj	callable	(nu, z)	sympy/core/function.py:821, sympy/functions/special/bessel.py:178	—	positional math only
+besselk	callable	(nu, z)	sympy/core/function.py:821, sympy/functions/special/bessel.py:648	—	positional math only
+besselsimp	callable	(expr)	sympy/simplify/simplify.py:1220	—	positional math only
+bessely	callable	(nu, z)	sympy/core/function.py:821, sympy/functions/special/bessel.py:326	—	positional math only
+beta	callable	(x, y=None)	sympy/core/function.py:821, sympy/functions/special/beta_functions.py:120	—	positional math only
+betainc	callable	(*args)	sympy/core/function.py:821	—	positional math only
+betainc_regularized	callable	(*args)	sympy/functions/special/beta_functions.py:355	—	positional math only
+binomial	callable	(n, k)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:968	—	positional math only
+binomial_coefficients	callable	(n)	sympy/ntheory/multinomial.py:4	—	positional math only
+binomial_coefficients_list	callable	(n)	sympy/ntheory/multinomial.py:30	—	positional math only
+block_collapse	callable	(expr)	sympy/matrices/expressions/blockmatrix.py:683	attribute selection	positional math only
+blockcut	callable	(expr, rowsizes, colsizes)	sympy/matrices/expressions/blockmatrix.py:959	—	positional math only
+bool_map	callable	(bool1, bool2)	sympy/logic/boolalg.py:2997	—	positional math only
+bspline_basis	callable	(d, knots, n, x)	sympy/functions/special/bsplines.py:84	sympifies arguments	positional math only
+bspline_basis_set	callable	(d, knots, x)	sympy/functions/special/bsplines.py:204	—	positional math only
+cancel	callable	(f, *gens, _signsimp=True, **args)	sympy/polys/polytools.py:7324	sympifies arguments	positional math only
+carmichael	callable	(*args)	sympy/core/function.py:821	—	positional math only
+casoratian	callable	(seqs, n, zero=True)	sympy/matrices/dense.py:703	—	positional math only
+catalan	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1284	—	positional math only
+cbrt	callable	(arg, evaluate=None)	sympy/functions/elementary/miscellaneous.py:155	—	positional math only
+ceiling	callable	(arg)	sympy/core/function.py:821	—	positional math only
+centroid	callable	(*args)	sympy/geometry/util.py:208	—	positional math only
+chebyshevt	callable	(n, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:513	—	positional math only
+chebyshevt_poly	callable	(n, x=None, polys=False)	sympy/polys/orthopolys.py:150	—	positional math only
+chebyshevt_root	callable	(n, k)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:720	—	positional math only
+chebyshevu	callable	(n, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:631	—	positional math only
+chebyshevu_poly	callable	(n, x=None, polys=False)	sympy/polys/orthopolys.py:166	—	positional math only
+chebyshevu_root	callable	(n, k)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:761	—	positional math only
+checkodesol	callable	(ode, sol, func=None, order='auto', solve_for_func=True)	sympy/solvers/ode/subscheck.py:48	text conversion	positional math only
+checkpdesol	callable	(pde, sol, func=None, solve_for_func=True)	sympy/solvers/pde.py:366	—	positional math only
+checksol	callable	(f, symbol, sol=None, **flags)	sympy/solvers/solvers.py:186	sympifies arguments	positional math only
+classify_ode	removed	(eq, func=None, dict=False, ics=None, *, prep=True, xi=None, eta=None, n=None, **kwargs)	sympy/solvers/ode/ode.py:819	constructs symbol, sympifies arguments, text conversion	returns solver hint names
+classify_pde	removed	(eq, func=None, dict=False, *, prep=True, **kwargs)	sympy/solvers/pde.py:225	—	returns solver hint names
+closest_points	callable	(*args)	sympy/geometry/util.py:284	—	positional math only
+cofactors	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5498	—	positional math only
+collect	callable	(expr, syms, func=None, evaluate=None, exact=False, distribute_order_term=True)	sympy/simplify/radsimp.py:22	calls parameter func, sympifies arguments	at most 2 positional
+collect_const	callable	(expr, *vars, Numbers=True)	sympy/simplify/radsimp.py:630	sympifies arguments	positional math only
+combsimp	callable	(expr)	sympy/simplify/combsimp.py:11	—	positional math only
+compose	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:6054	—	positional math only
+composite	callable	(nth)	sympy/ntheory/generate.py:1067	—	positional math only
+compositepi	callable	(n)	sympy/ntheory/generate.py:1132	—	positional math only
+conjugate	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:866	—	positional math only
+content	callable	(f, *gens, **args)	sympy/polys/polytools.py:5983	—	positional math only
+continued_fraction	callable	(a) -> 'list'	sympy/ntheory/continued_fraction.py:11	sympifies arguments	positional math only
+continued_fraction_convergents	callable	(cf)	sympy/ntheory/continued_fraction.py:304	iterator	positional math only
+continued_fraction_iterator	callable	(x)	sympy/ntheory/continued_fraction.py:260	iterator	positional math only
+continued_fraction_periodic	callable	(p, q, d=0, s=1) -> 'list'	sympy/ntheory/continued_fraction.py:76	—	positional math only
+continued_fraction_reduce	callable	(cf)	sympy/ntheory/continued_fraction.py:185	—	positional math only
+convex_hull	callable	(*args, polygon=True)	sympy/geometry/util.py:360	text conversion	positional math only
+convolution	callable	(a, b, cycle=0, dps=None, prime=None, dyadic=None, subset=None)	sympy/discrete/convolutions.py:16	—	positional math only
+cos	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:606	—	positional math only. angle adapter
+cosh	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:391	—	positional math only
+cosine_transform	callable	(f, x, k, **hints)	sympy/integrals/transforms.py:1304	—	positional math only
+cot	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:1308	—	positional math only. angle adapter
+coth	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:856	—	positional math only
+count_ops	callable	(expr, visual=False)	sympy/core/function.py:3119	constructs symbol, sympifies arguments	positional math only
+count_roots	callable	(f, inf=None, sup=None)	sympy/polys/polytools.py:6828	—	positional math only
+covering_product	callable	(a, b)	sympy/discrete/convolutions.py:381	—	positional math only
+csc	callable	(arg)	sympy/core/function.py:821	—	positional math only. angle adapter
+csch	callable	(arg)	sympy/core/function.py:821	—	positional math only
+cse	removed	(exprs, symbols=None, optimizations=None, postprocess=None, order='canonical', ignore=(), list=True)	sympy/simplify/cse_main.py:728	calls parameter postprocess, sympifies arguments	callback or postprocessor interface
+cycle_length	removed	(f, x0, nmax=None, values=False)	sympy/ntheory/generate.py:979	calls parameter f, iterator	callback or postprocessor interface
+cyclotomic_poly	callable	(n, x=None, polys=False)	sympy/polys/specialpolys.py:65	—	positional math only
+decompogen	callable	(f, symbol)	sympy/solvers/decompogen.py:9	sympifies arguments	positional math only
+decompose	callable	(f, *gens, **args)	sympy/polys/polytools.py:6084	—	positional math only
+deg	callable	(r)	sympy/geometry/polygon.py:2858	—	positional math only
+degree	callable	(f, gen=0)	sympy/polys/polytools.py:4794	sympifies arguments	positional math only
+degree_list	callable	(f, *gens, **args)	sympy/polys/polytools.py:4906	—	positional math only
+denom	callable	(expr, exact=False)	sympy/simplify/radsimp.py:1145	—	positional math only
+derive_by_array	callable	(expr, dx)	sympy/tensor/array/arrayop.py:298	sympifies arguments	positional math only
+det	callable	(matexpr)	sympy/matrices/expressions/determinant.py:56	—	positional math only
+det_quick	callable	(M, method=None)	sympy/solvers/solvers.py:2580	—	positional math only
+diag	callable	(*values, strict=True, unpack=False, **kwargs)	sympy/matrices/dense.py:760	—	positional math only
+diagonalize_vector	callable	(vector)	sympy/matrices/expressions/diagonal.py:219	—	positional math only
+diff	callable	(f, *symbols, **kwargs)	sympy/core/function.py:2446	—	positional math only
+difference_delta	callable	(expr, n=None, step=1)	sympy/series/limitseq.py:19	sympifies arguments	positional math only
+differentiate_finite	callable	(expr, *symbols, points=1, x0=None, wrt=None, evaluate=False)	sympy/calculus/finite_diff.py:407	deprecation warning	positional math only
+digamma	callable	(z)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:1134	—	positional math only
+diophantine	callable	(eq, param=t, syms=None, permute=False)	sympy/solvers/diophantine/diophantine.py:1252	sympifies arguments	positional math only
+dirichlet_eta	callable	(s, a=None)	sympy/core/function.py:821, sympy/functions/special/zeta_functions.py:631	—	positional math only
+discrete_log	callable	(n, a, b, order=None, prime_order=None)	sympy/ntheory/residue_ntheory.py:1595	—	positional math only
+discriminant	callable	(f, *gens, **args)	sympy/polys/polytools.py:5468	—	positional math only
+div	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5140	—	positional math only
+divisor_count	callable	(n, modulus=1, proper=False)	sympy/ntheory/factor_.py:1844	—	positional math only
+divisor_sigma	callable	(n, k=1)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1706	—	positional math only
+divisors	callable	(n, generator=False, proper=False)	sympy/ntheory/factor_.py:1808	—	positional math only
+dsolve	callable	(eq, func=None, hint='default', simplify=True, ics=None, xi=None, eta=None, x0=0, n=6, **kwargs)	sympy/solvers/ode/ode.py:356	—	ics, hint in {1st_linear,default,separable}
+egyptian_fraction	callable	(r, algorithm='Greedy')	sympy/ntheory/egyptian_fraction.py:9	—	positional math only
+elliptic_e	callable	(m, z=None)	sympy/core/function.py:821, sympy/functions/special/elliptic_integrals.py:236	—	positional math only
+elliptic_f	callable	(z, m)	sympy/core/function.py:821, sympy/functions/special/elliptic_integrals.py:145	—	positional math only
+elliptic_k	callable	(m)	sympy/core/function.py:821, sympy/functions/special/elliptic_integrals.py:58	—	positional math only
+elliptic_pi	callable	(n, m, z=None)	sympy/core/function.py:821, sympy/functions/special/elliptic_integrals.py:355	—	positional math only
+epath	removed	(path, expr=None, func=None, args=None, kwargs=None)	sympy/simplify/epathtools.py:277	—	expression path language and callback
+erf	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:142	—	positional math only
+erf2	callable	(x, y)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:753	—	positional math only
+erf2inv	callable	(x, y)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:1056	—	positional math only
+erfc	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:380	—	positional math only
+erfcinv	callable	(z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:970	—	positional math only
+erfi	callable	(z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:564	—	positional math only
+erfinv	callable	(z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:883	—	positional math only
+euler	callable	(n, x=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1119	—	positional math only
+euler_equations	callable	(L, funcs=(), vars=())	sympy/calculus/euler.py:14	sympifies arguments	positional math only
+exp	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/exponential.py:275	—	positional math only
+exp_polar	callable	(*args)	sympy/core/function.py:821	—	positional math only
+expand	callable	(e, deep=True, modulus=None, power_base=True, power_exp=True, mul=True, log=True, multinomial=True, basic=True, **hints)	sympy/core/function.py:2516	sympifies arguments	positional math only
+expand_complex	callable	(expr, deep=True)	sympy/core/function.py:2983	sympifies arguments	positional math only
+expand_func	callable	(expr, deep=True)	sympy/core/function.py:2947	sympifies arguments	positional math only
+expand_log	callable	(expr, deep=True, force=False, factor=False)	sympy/core/function.py:2902	sympifies arguments	positional math only
+expand_mul	callable	(expr, deep=True)	sympy/core/function.py:2866	sympifies arguments	positional math only
+expand_multinomial	callable	(expr, deep=True)	sympy/core/function.py:2884	sympifies arguments	positional math only
+expand_power_base	callable	(expr, deep=True, force=False)	sympy/core/function.py:3007	sympifies arguments	positional math only
+expand_power_exp	callable	(expr, deep=True)	sympy/core/function.py:3092	sympifies arguments	positional math only
+expand_trig	callable	(expr, deep=True)	sympy/core/function.py:2965	sympifies arguments	positional math only
+expint	callable	(nu, z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:1379	—	positional math only
+exptrigsimp	callable	(expr)	sympy/simplify/trigsimp.py:571	—	positional math only
+exquo	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5236	—	positional math only
+eye	callable	(*args, **kwargs)	sympy/matrices/dense.py:746	—	positional math only
+factor	callable	(f, *gens, deep=False, **args)	sympy/polys/polytools.py:6644	sympifies arguments	extension, modulus
+factor_list	callable	(f, *gens, **args)	sympy/polys/polytools.py:6626	—	extension, modulus
+factor_nc	callable	(expr)	sympy/core/exprtools.py:1398	sympifies arguments	positional math only
+factor_system	callable	(eqs: 'Sequence[Expr | complex]', gens: 'Sequence[Expr]' = (), **kwargs: 'Any') -> 'list[list[Expr]]'	sympy/solvers/polysys.py:477	—	positional math only
+factor_terms	callable	(expr: 'Expr | complex', radical=False, clear=False, fraction=False, sign=True) -> 'Expr'	sympy/core/exprtools.py:1160	sympifies arguments	positional math only
+factorial	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:138	sympifies arguments	positional math only
+factorial2	callable	(arg)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:421	—	positional math only
+factorint	callable	(n, limit=None, use_trial=True, use_rho=True, use_pm1=True, use_ecm=True, verbose=False, visual=None, multiple=False)	sympy/ntheory/factor_.py:1220	diagnostic output, text conversion	limit, multiple, visual, at most 2 positional
+factorrat	callable	(rat, limit=None, use_trial=True, use_rho=True, use_pm1=True, verbose=False, visual=None, multiple=False)	sympy/ntheory/factor_.py:1653	—	limit, multiple, visual, at most 2 positional
+false	constant	—	sympy.logic.boolalg.BooleanFalse	—	validated on lookup
+farthest_points	callable	(*args)	sympy/geometry/util.py:474	—	positional math only
+ff	callable	(x, k)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:727	sympifies arguments	positional math only
+fft	callable	(seq, dps=None)	sympy/discrete/transforms.py:70	—	positional math only
+fibonacci	callable	(n, sym=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:240	—	positional math only
+field_isomorphism	callable	(a, b, *, fast=True)	sympy/polys/numberfields/subfield.py:162	sympifies arguments	positional math only
+finite_diff_weights	callable	(order, x_list, x0=1)	sympy/calculus/finite_diff.py:29	—	positional math only
+floor	callable	(arg)	sympy/core/function.py:821	—	positional math only
+fourier_series	callable	(f, limits=None, finite=True)	sympy/series/fourier.py:618	sympifies arguments	positional math only
+fourier_transform	callable	(f, x, k, **hints)	sympy/integrals/transforms.py:1005	—	positional math only
+fps	callable	(f, x=None, x0=0, dir=1, hyper=True, order=4, rational=True, full=False)	sympy/series/formal.py:1781	sympifies arguments	positional math only
+frac	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/integers.py:545	—	positional math only
+fraction	callable	(expr, exact=False)	sympy/simplify/radsimp.py:1050	sympifies arguments	positional math only
+fresnelc	callable	(z)	sympy/core/function.py:821	—	positional math only
+fresnels	callable	(z)	sympy/core/function.py:821	—	positional math only
+fu	callable	(rv, measure=<function <lambda>>)	sympy/simplify/fu.py:1578	calls parameter measure, sympifies arguments	at most 1 positional
+fwht	callable	(seq)	sympy/discrete/transforms.py:275	—	positional math only
+galois_group	removed	(f, *gens, by_name=False, max_tries=30, randomize=False, **args)	sympy/polys/numberfields/galoisgroups.py:516	—	algebraic domain, group or module objects in interface
+gamma	callable	(arg)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:120	—	positional math only
+gammasimp	callable	(expr)	sympy/simplify/gammasimp.py:10	—	positional math only
+gcd	callable	(f, g=None, *gens, **args)	sympy/polys/polytools.py:5624	—	positional math only
+gcd_list	callable	(seq, *gens, **args)	sympy/polys/polytools.py:5539	sympifies arguments	positional math only
+gcd_terms	callable	(terms, isprimitive=False, clear=True, fraction=True)	sympy/core/exprtools.py:984	sympifies arguments	positional math only
+gcdex	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5310	—	positional math only
+gegenbauer	callable	(n, a, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:359	—	positional math only
+genocchi	callable	(n, x=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1401	—	positional math only
+get_contraction_structure	callable	(expr)	sympy/tensor/index_methods.py:298	—	positional math only
+get_indices	callable	(expr)	sympy/tensor/index_methods.py:202	—	positional math only
+gff	callable	(f, *gens, **args)	sympy/polys/polytools.py:6191	—	positional math only
+gff_list	callable	(f, *gens, **args)	sympy/polys/polytools.py:6144	—	positional math only
+grevlex	removed	(monomial)	sympy/polys/orderings.py:60	—	ordering strategy object
+grlex	removed	(monomial)	sympy/polys/orderings.py:51	—	ordering strategy object
+groebner	callable	(F, *gens, **args)	sympy/polys/polytools.py:7484	—	order in {grevlex,grlex,lex}
+ground_roots	callable	(f, *gens, **args)	sympy/polys/polytools.py:7250	—	positional math only
+gruntz	callable	(e, z, z0, dir='+')	sympy/series/gruntz.py:661	text conversion	positional math only
+hadamard_product	callable	(*matrices)	sympy/matrices/expressions/hadamard.py:17	—	positional math only
+half_gcdex	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5271	—	positional math only
+hankel1	callable	(nu, z)	sympy/core/function.py:821	—	positional math only
+hankel2	callable	(nu, z)	sympy/core/function.py:821	—	positional math only
+hankel_transform	callable	(f, r, k, nu, **hints)	sympy/integrals/transforms.py:1467	—	positional math only
+harmonic	callable	(n, m=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:897	—	positional math only
+hermite	callable	(n, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:1062	—	positional math only
+hermite_poly	callable	(n, x=None, polys=False)	sympy/polys/orthopolys.py:204	—	positional math only
+hermite_prob	callable	(n, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:1168	—	positional math only
+hermite_prob_poly	callable	(n, x=None, polys=False)	sympy/polys/orthopolys.py:219	—	positional math only
+hessian	callable	(f, varlist, constraints=())	sympy/matrices/dense.py:838	attribute selection	positional math only
+hn1	callable	(nu, z)	sympy/core/function.py:821	—	positional math only
+hn2	callable	(nu, z)	sympy/core/function.py:821	—	positional math only
+homogeneous_order	callable	(eq, *symbols)	sympy/solvers/ode/ode.py:2196	attribute selection, sympifies arguments	positional math only
+horner	callable	(f, *gens, **args)	sympy/polys/polyfuncs.py:87	—	positional math only
+hyper	callable	(ap, bq, z)	sympy/functions/special/hyper.py:209, sympy/functions/special/hyper.py:225	—	positional math only
+hyperexpand	callable	(f, allow_hyper=False, rewrite='default', place=None)	sympy/simplify/hyperexpand.py:2455	sympifies arguments	positional math only
+hypersimilar	callable	(f, g, k)	sympy/simplify/simplify.py:333	—	positional math only
+hypersimp	callable	(f, k)	sympy/simplify/simplify.py:286	sympifies arguments	positional math only
+idiff	callable	(eq, y, x, n=1)	sympy/geometry/util.py:562	constructs function	positional math only
+ifft	callable	(seq, dps=None)	sympy/discrete/transforms.py:119	—	positional math only
+ifwht	callable	(seq)	sympy/discrete/transforms.py:314	—	positional math only
+igcd	callable	(*args)	sympy/core/intfunc.py:162	—	positional math only
+igrevlex	removed	(monomial)	sympy/polys/orderings.py:162	—	ordering strategy object
+igrlex	removed	(monomial)	sympy/polys/orderings.py:162	—	ordering strategy object
+ilcm	callable	(*args)	sympy/core/intfunc.py:342	—	positional math only
+ilex	removed	(monomial)	sympy/polys/orderings.py:162	—	ordering strategy object
+im	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:190	—	positional math only
+imageset	callable	(*args)	sympy/sets/sets.py:2416	attribute selection, constructs symbol, sympifies arguments	positional math only
+integer_log	callable	(n, b)	sympy/core/intfunc.py:58	—	positional math only
+integer_nthroot	callable	(y, n)	sympy/core/intfunc.py:502	—	positional math only
+integrate	callable	(*args, meijerg=None, conds='piecewise', risch=None, heurisch=None, manual=None, **kwargs)	sympy/integrals/integrals.py:1406	—	heurisch, manual, meijerg, risch
+interpolate	callable	(data, x)	sympy/polys/polyfuncs.py:141	—	positional math only
+interpolating_poly	removed	(n, x, X='x', Y='y')	sympy/polys/specialpolys.py:143	attribute selection, constructs symbols	name or alias construction
+interpolating_spline	callable	(d, x, X, Y)	sympy/functions/special/bsplines.py:256	constructs symbols, sympifies arguments	positional math only
+intersecting_product	callable	(a, b)	sympy/discrete/convolutions.py:451	—	positional math only
+intersection	callable	(*entities, pairwise=False, **kwargs)	sympy/geometry/util.py:635	—	positional math only
+intervals	callable	(F, all=False, eps=None, inf=None, sup=None, strict=False, fast=False, sqf=False)	sympy/polys/polytools.py:6743	—	positional math only
+intt	callable	(seq, prime)	sympy/discrete/transforms.py:232	—	positional math only
+inv_quick	callable	(M)	sympy/solvers/solvers.py:2602	—	positional math only
+inverse_cosine_transform	callable	(F, k, x, **hints)	sympy/integrals/transforms.py:1363	—	positional math only
+inverse_fourier_transform	callable	(F, k, x, **hints)	sympy/integrals/transforms.py:1066	—	positional math only
+inverse_hankel_transform	callable	(F, k, r, nu, **hints)	sympy/integrals/transforms.py:1529	—	positional math only
+inverse_laplace_transform	callable	(F, s, t, plane=None, **hints)	sympy/integrals/laplace.py:2274	—	positional math only
+inverse_mellin_transform	callable	(F, s, x, strip, **hints)	sympy/integrals/transforms.py:873	—	positional math only
+inverse_mobius_transform	callable	(seq, subset=True)	sympy/discrete/transforms.py:422	—	positional math only
+inverse_sine_transform	callable	(F, k, x, **hints)	sympy/integrals/transforms.py:1244	—	positional math only
+invert	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5349	—	positional math only
+is_abundant	callable	(n)	sympy/ntheory/factor_.py:2632	—	positional math only
+is_amicable	callable	(m, n)	sympy/ntheory/factor_.py:2684	—	positional math only
+is_carmichael	callable	(n)	sympy/ntheory/factor_.py:2709	—	positional math only
+is_convex	callable	(f, *syms, domain=Reals)	sympy/calculus/util.py:679	sympifies arguments	positional math only
+is_decreasing	callable	(expression, interval=Reals, symbol=None)	sympy/calculus/singularities.py:255	—	positional math only
+is_deficient	callable	(n)	sympy/ntheory/factor_.py:2658	—	positional math only
+is_increasing	callable	(expression, interval=Reals, symbol=None)	sympy/calculus/singularities.py:169	—	positional math only
+is_mersenne_prime	callable	(n)	sympy/ntheory/primetest.py:558	—	positional math only
+is_monotonic	callable	(expression, interval=Reals, symbol=None)	sympy/calculus/singularities.py:345	constructs symbol, sympifies arguments	positional math only
+is_nthpow_residue	callable	(a, n, m)	sympy/ntheory/residue_ntheory.py:781	—	positional math only
+is_perfect	callable	(n)	sympy/ntheory/factor_.py:2553	—	positional math only
+is_primitive_root	callable	(a, p)	sympy/ntheory/residue_ntheory.py:335	—	positional math only
+is_quad_residue	callable	(a, p)	sympy/ntheory/residue_ntheory.py:690	—	positional math only
+is_strictly_decreasing	callable	(expression, interval=Reals, symbol=None)	sympy/calculus/singularities.py:302	—	positional math only
+is_strictly_increasing	callable	(expression, interval=Reals, symbol=None)	sympy/calculus/singularities.py:212	—	positional math only
+is_zero_dimensional	callable	(F, *gens, **args)	sympy/polys/polytools.py:7538	—	positional math only
+isolate	removed	(alg, eps=None, fast=False)	sympy/polys/numberfields/utilities.py:404	numeric code generation, sympifies arguments	compiles a numeric helper
+isprime	callable	(n)	sympy/ntheory/primetest.py:627	—	positional math only
+itermonomials	callable	(variables, max_degrees, min_degrees=None)	sympy/polys/monomials.py:14	iterator	positional math only
+jacobi	callable	(n, a, b, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:126	—	positional math only
+jacobi_normalized	callable	(n, a, b, x)	sympy/functions/special/polynomials.py:212	—	positional math only
+jacobi_poly	callable	(n, a, b, x=None, polys=False)	sympy/polys/orthopolys.py:25	—	positional math only
+jacobi_symbol	callable	(m, n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1904	—	positional math only
+jn	callable	(nu, z)	sympy/core/function.py:821, sympy/functions/special/bessel.py:998	—	positional math only
+jn_zeros	callable	(n, k, method='sympy', dps=15)	sympy/functions/special/bessel.py:1263	optional library import	at most 2 positional
+jordan_cell	callable	(eigenval, n)	sympy/matrices/dense.py:915	—	positional math only
+kronecker_product	callable	(*matrices)	sympy/matrices/expressions/kronecker.py:22	—	positional math only
+kronecker_symbol	callable	(a, n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1947	—	positional math only
+kroneckersimp	callable	(expr)	sympy/simplify/simplify.py:1169	—	positional math only
+laguerre	callable	(n, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:1269	—	positional math only
+laguerre_poly	callable	(n, x=None, alpha=0, polys=False)	sympy/polys/orthopolys.py:270	—	positional math only
+laplace_correspondence	callable	(f, fdict, /)	sympy/integrals/laplace.py:1094	—	positional math only
+laplace_initial_conds	callable	(f, t, fdict, /)	sympy/integrals/laplace.py:1154	—	positional math only
+laplace_transform	callable	(f, t, s, legacy_matrix=True, **hints)	sympy/integrals/laplace.py:1323	deprecation warning	positional math only
+lcm	callable	(f, g=None, *gens, **args)	sympy/polys/polytools.py:5754	—	positional math only
+lcm_list	callable	(seq, *gens, **args)	sympy/polys/polytools.py:5676	sympifies arguments	positional math only
+legendre	callable	(n, x)	sympy/core/function.py:821, sympy/functions/special/polynomials.py:829	—	positional math only
+legendre_poly	callable	(n, x=None, polys=False)	sympy/polys/orthopolys.py:246	—	positional math only
+legendre_symbol	callable	(a, p)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1833	—	positional math only
+lerchphi	callable	(*args)	sympy/core/function.py:821	—	positional math only
+lex	removed	(monomial)	sympy/polys/orderings.py:42	—	ordering strategy object
+li	callable	(z)	sympy/core/function.py:821, sympy/functions/special/error_functions.py:1602	—	positional math only
+limit	callable	(e, z, z0, dir='+')	sympy/series/limits.py:15	—	dir in {+,+-,-}
+limit_seq	callable	(expr, n=None, trials=5)	sympy/series/limitseq.py:161	—	positional math only
+line_integrate	callable	(field, curve, vars)	sympy/integrals/integrals.py:1581	sympifies arguments	positional math only
+linear_eq_to_matrix	callable	(equations, *symbols)	sympy/solvers/solveset.py:2766	sympifies arguments, text conversion	positional math only
+linsolve	callable	(system, *symbols)	sympy/solvers/solveset.py:2896	sympifies arguments, text conversion	positional math only
+ln	callable	(arg, base=None)	sympy/core/function.py:821, sympy/functions/elementary/exponential.py:660	sympifies arguments	positional math only
+log	callable	(arg, base=None)	sympy/core/function.py:821, sympy/functions/elementary/exponential.py:660	sympifies arguments	positional math only
+logcombine	callable	(expr, force=False)	sympy/simplify/simplify.py:987	—	positional math only
+loggamma	callable	(z)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:975	—	positional math only
+lowergamma	callable	(a, x)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:291	—	positional math only
+lucas	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:309	—	positional math only
+marcumq	callable	(m, a, b)	sympy/core/function.py:821, sympy/functions/special/bessel.py:2093	—	positional math only
+mathieuc	callable	(a, q, z)	sympy/core/function.py:821, sympy/functions/special/mathieu_functions.py:139	—	positional math only
+mathieucprime	callable	(a, q, z)	sympy/core/function.py:821, sympy/functions/special/mathieu_functions.py:263	—	positional math only
+mathieus	callable	(a, q, z)	sympy/core/function.py:821, sympy/functions/special/mathieu_functions.py:77	—	positional math only
+mathieusprime	callable	(a, q, z)	sympy/core/function.py:821, sympy/functions/special/mathieu_functions.py:201	—	positional math only
+matrix_multiply_elementwise	callable	(A, B)	sympy/matrices/dense.py:935	—	positional math only
+matrix_symbols	removed	(expr)	sympy/matrices/expressions/matexpr.py:735	—	function-valued matrix or symbol factory
+max	callable	(*args)	sympy/functions/elementary/miscellaneous.py:380	sympifies arguments	positional math only. alias of Max
+maximum	callable	(f, symbol, domain=Reals)	sympy/calculus/util.py:804	—	positional math only
+meijerg	callable	(*args)	sympy/functions/special/hyper.py:522	—	positional math only
+mellin_transform	callable	(f, x, s, **hints)	sympy/integrals/transforms.py:364	—	positional math only
+mersenne_prime_exponent	callable	(nth)	sympy/ntheory/factor_.py:2532	—	positional math only
+min	callable	(*args)	sympy/functions/elementary/miscellaneous.py:380	sympifies arguments	positional math only. alias of Min
+minimal_polynomial	callable	(ex, x=None, compose=True, polys=False, domain=None)	sympy/polys/numberfields/minpoly.py:624	sympifies arguments	positional math only
+minimum	callable	(f, symbol, domain=Reals)	sympy/calculus/util.py:851	—	positional math only
+minpoly	callable	(ex, x=None, compose=True, polys=False, domain=None)	sympy/polys/numberfields/minpoly.py:879	—	positional math only
+mobius	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:2007	—	positional math only
+mobius_transform	callable	(seq, subset=True)	sympy/discrete/transforms.py:364	—	positional math only
+mod_inverse	callable	(a, m)	sympy/core/intfunc.py:385	sympifies arguments	positional math only
+monic	callable	(f, *gens, **args)	sympy/polys/polytools.py:5953	—	positional math only
+motzkin	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:3069	—	positional math only
+multigamma	callable	(x, p)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:1323	—	positional math only
+multinomial_coefficients	callable	(m, n)	sympy/ntheory/multinomial.py:55	—	positional math only
+multiplicity	callable	(p, n)	sympy/ntheory/factor_.py:161	—	positional math only
+n_order	callable	(a, n)	sympy/ntheory/residue_ntheory.py:21	—	positional math only
+nan	constant	—	sympy.core.numbers.NaN	—	validated on lookup
+nextprime	callable	(n, ith=1)	sympy/ntheory/generate.py:634	—	positional math only
+nfloat	callable	(expr, n=15, exponent=False, dkeys=False)	sympy/core/function.py:3335	sympifies arguments	positional math only
+nonlinsolve	callable	(system, *symbols)	sympy/solvers/solveset.py:3899	—	positional math only
+not_empty_in	callable	(finset_intersection, *syms)	sympy/calculus/util.py:288	—	positional math only
+npartitions	removed	(n, verbose=False)	sympy/ntheory/partitions_.py:243	—	deprecated alias with diagnostic mode
+nroots	callable	(f, n=15, maxsteps=50, cleanup=True)	sympy/polys/polytools.py:7219	—	positional math only
+nsimplify	callable	(expr, constants=(), tolerance=None, full=False, rational=None, rational_conversion='base10')	sympy/simplify/simplify.py:1395	sympifies arguments, text conversion	positional math only
+nsolve	callable	(*args, dict=False, **kwargs)	sympy/solvers/solvers.py:2904	diagnostic output, numeric code generation, sympifies arguments	dict, maxsteps, tol, verify, solver in {bisect,newton,secant}
+nth_power_roots_poly	callable	(f, n, *gens, **args)	sympy/polys/polytools.py:7280	—	positional math only
+nthroot_mod	callable	(a, n, p, all_roots=False)	sympy/ntheory/residue_ntheory.py:981	—	positional math only
+ntt	callable	(seq, prime)	sympy/discrete/transforms.py:189	—	positional math only
+num_digits	callable	(n, base=10)	sympy/core/intfunc.py:22	—	positional math only
+numer	callable	(expr, exact=False)	sympy/simplify/radsimp.py:1141	—	positional math only
+ode_order	callable	(expr, func)	sympy/solvers/deutils.py:94	—	positional math only
+ones	callable	(*args, **kwargs)	sympy/matrices/dense.py:954	—	positional math only
+oo	constant	—	sympy.core.numbers.Infinity	—	validated on lookup
+ord0	constant	—	sympy.sets.ordinals.OrdinalZero	—	validated on lookup
+parallel_poly_from_expr	removed	(exprs, *gens, **args)	sympy/polys/polytools.py:4683	—	domain or parser options in result
+partition	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:1639	—	positional math only
+pde_separate	callable	(eq, fun, sep, strategy='mul')	sympy/solvers/pde.py:778	—	positional math only
+pde_separate_add	callable	(eq, fun, sep)	sympy/solvers/pde.py:865	—	positional math only
+pde_separate_mul	callable	(eq, fun, sep)	sympy/solvers/pde.py:890	—	positional math only
+pdiv	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5010	—	positional math only
+pdsolve	callable	(eq, func=None, hint='default', dict=False, solvefun=None, **kwargs)	sympy/solvers/pde.py:63	constructs function	positional math only
+per	callable	(matexpr)	sympy/matrices/expressions/determinant.py:105	—	positional math only
+perfect_power	callable	(n, candidates=None, big=True, factor=True)	sympy/ntheory/factor_.py:439	—	positional math only
+periodic_argument	callable	(ar, period)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:1169	—	positional math only
+periodicity	callable	(f, symbol, check=False)	sympy/calculus/util.py:400	—	positional math only
+permutedims	callable	(expr, perm=None, index_order_old=None, index_order_new=None)	sympy/tensor/array/arrayop.py:362	calls parameter perm	positional math only
+pexquo	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5105	—	positional math only
+pi	constant	—	sympy.core.numbers.Pi	—	validated on lookup
+piecewise_exclusive	callable	(expr, *, skip_nan=False, deep=True)	sympy/functions/elementary/piecewise.py:1425	—	positional math only
+piecewise_fold	callable	(expr, evaluate=True)	sympy/functions/elementary/piecewise.py:989	—	positional math only
+polar_lift	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:1061	—	positional math only
+polarify	callable	(eq, subs=True, lift=False)	sympy/functions/elementary/complexes.py:1371	sympifies arguments	positional math only
+pollard_pm1	removed	(n, B=10, a=2, retries=0, seed=1234)	sympy/ntheory/factor_.py:891	random source	random source or caller-selectable PRNG/callback
+pollard_rho	removed	(n, s=2, a=1, retries=5, seed=1234, max_steps=None, F=None)	sympy/ntheory/factor_.py:776	calls parameter F, random source	random source or caller-selectable PRNG/callback
+poly	callable	(expr, *gens, **args)	sympy/polys/polytools.py:7844	sympifies arguments	positional math only
+poly_from_expr	removed	(expr, *gens, **args)	sympy/polys/polytools.py:4636	—	domain or parser options in result
+polygamma	callable	(n, z)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:671	—	positional math only
+polylog	callable	(s, z)	sympy/core/function.py:821, sympy/functions/special/zeta_functions.py:293	—	positional math only
+posify	callable	(eq)	sympy/simplify/simplify.py:225	sympifies arguments	positional math only
+powdenest	callable	(eq, force=False, polar=False)	sympy/simplify/powsimp.py:497	—	positional math only
+powsimp	callable	(expr, deep=False, combine='all', force=False, measure=<function count_ops>)	sympy/simplify/powsimp.py:18	sympifies arguments	at most 1 positional
+pquo	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5070	—	positional math only
+prem	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5040	—	positional math only
+prevprime	callable	(n)	sympy/ntheory/generate.py:717	—	positional math only
+prime	callable	(nth)	sympy/ntheory/generate.py:371	—	positional math only
+prime_decomp	removed	(p, T=None, ZK=None, dK=None, radical=None)	sympy/polys/numberfields/primes.py:704	—	algebraic domain, group or module objects in interface
+prime_valuation	removed	(I, P)	sympy/polys/numberfields/primes.py:403	—	algebraic domain, group or module objects in interface
+primefactors	callable	(n, limit=None, verbose=False, **kwargs)	sympy/ntheory/factor_.py:1714	—	at most 2 positional
+primenu	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:2077	—	positional math only
+primeomega	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:2130	—	positional math only
+primepi	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:2291	—	positional math only
+primerange	callable	(a, b=None)	sympy/ntheory/generate.py:764	iterator	positional math only
+primitive	callable	(f, *gens, **args)	sympy/polys/polytools.py:6008	—	positional math only
+primitive_element	callable	(extension, x=None, *, ex=False, polys=False)	sympy/polys/numberfields/subfield.py:258	sympifies arguments	positional math only
+primitive_root	callable	(p, smallest=True)	sympy/ntheory/residue_ntheory.py:236	—	positional math only
+primorial	callable	(n, nth=True)	sympy/ntheory/generate.py:913	—	positional math only
+principal_branch	callable	(x, period)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:1277	—	positional math only
+prod	callable	(a, start=1)	sympy/core/mul.py:2115	—	positional math only
+product	callable	(*args, **kwargs)	sympy/concrete/products.py:563	—	positional math only
+proper_divisor_count	callable	(n, modulus=1)	sympy/ntheory/factor_.py:1907	—	positional math only
+proper_divisors	callable	(n, generator=False)	sympy/ntheory/factor_.py:1882	—	positional math only
+quadratic_congruence	callable	(a, b, c, n)	sympy/ntheory/residue_ntheory.py:1686	—	positional math only
+quadratic_residues	callable	(p) -> 'list[int]'	sympy/ntheory/residue_ntheory.py:1061	—	positional math only
+quo	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5204	—	positional math only
+rad	callable	(d)	sympy/geometry/polygon.py:2853	—	positional math only
+radsimp	callable	(expr, symbolic=True, max_terms=4)	sympy/simplify/radsimp.py:766	constructs symbols	positional math only
+randMatrix	removed	(r, c=None, min=0, max=99, seed=None, symmetric=False, percent=100, prng=None)	sympy/matrices/dense.py:972	random source	random source or caller-selectable PRNG/callback
+random_poly	removed	(x, n, inf, sup, domain=ZZ, polys=False)	sympy/polys/specialpolys.py:116	—	random source or caller-selectable PRNG/callback
+randprime	removed	(a, b)	sympy/ntheory/generate.py:869	random source	random source or caller-selectable PRNG/callback
+rational_interpolate	callable	(data, degnum, X=x)	sympy/polys/polyfuncs.py:207	—	positional math only
+ratsimp	callable	(expr)	sympy/simplify/ratsimp.py:9	—	positional math only
+ratsimpmodprime	callable	(expr, G, *gens, quick=True, polynomial=False, **args)	sympy/simplify/ratsimp.py:31	—	positional math only
+rcollect	callable	(expr, *vars)	sympy/simplify/radsimp.py:471	—	positional math only
+re	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:68	—	positional math only
+real_root	callable	(arg, n=None, evaluate=None)	sympy/functions/elementary/miscellaneous.py:312	sympifies arguments	positional math only
+real_roots	callable	(f, multiple=True, radicals=True, extension=False)	sympy/polys/polytools.py:7029	—	positional math only
+reduce_abs_inequalities	callable	(exprs, gen)	sympy/solvers/inequalities.py:358	—	positional math only
+reduce_abs_inequality	callable	(expr, rel, gen)	sympy/solvers/inequalities.py:287	—	positional math only
+reduce_inequalities	callable	(inequalities, symbols=[])	sympy/solvers/inequalities.py:929	sympifies arguments	positional math only
+reduced	callable	(f, G, *gens, **args)	sympy/polys/polytools.py:7424	—	positional math only
+reduced_totient	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:2228	—	positional math only
+refine	callable	(expr, assumptions=True)	sympy/assumptions/refine.py:11	—	positional math only
+refine_root	callable	(f, s, t, eps=None, steps=None, fast=False, check_sqf=False)	sympy/polys/polytools.py:6799	—	positional math only
+rem	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5172	—	positional math only
+residue	callable	(expr, x, x0)	sympy/series/residues.py:12	sympifies arguments	positional math only
+resultant	callable	(f, g, *gens, includePRS=False, **args)	sympy/polys/polytools.py:5431	—	positional math only
+rf	callable	(x, k)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:565	sympifies arguments	positional math only
+riemann_xi	callable	(s)	sympy/core/function.py:821, sympy/functions/special/zeta_functions.py:691	—	positional math only
+root	callable	(arg, n, k=0, evaluate=None)	sympy/functions/elementary/miscellaneous.py:212	sympifies arguments	positional math only
+rootof	callable	(f, x, index=None, radicals=True, expand=True)	sympy/polys/rootoftools.py:129	—	positional math only
+roots	callable	(f, *gens, auto=True, cubics=True, trig=False, quartics=True, quintics=False, multiple=False, filter=None, predicate=None, strict=False, **flags)	sympy/polys/polyroots.py:821	calls parameter predicate, constructs symbols, sympifies arguments	positional math only
+rot_axis1	callable	(theta)	sympy/matrices/dense.py:406	—	positional math only
+rot_axis2	callable	(theta)	sympy/matrices/dense.py:351	—	positional math only
+rot_axis3	callable	(theta)	sympy/matrices/dense.py:296	—	positional math only
+rot_ccw_axis1	callable	(theta)	sympy/matrices/dense.py:571	—	positional math only
+rot_ccw_axis2	callable	(theta)	sympy/matrices/dense.py:516	—	positional math only
+rot_ccw_axis3	callable	(theta)	sympy/matrices/dense.py:461	—	positional math only
+rot_givens	callable	(i, j, theta, dim=3)	sympy/matrices/dense.py:177	sympifies arguments	positional math only
+round_two	removed	(T, radicals=None)	sympy/polys/numberfields/basis.py:94	—	algebraic domain, group or module objects in interface
+rsolve	callable	(f, y, init=None)	sympy/solvers/recurr.py:678	—	positional math only
+rsolve_hyper	callable	(coeffs, f, n, **hints)	sympy/solvers/recurr.py:465	constructs symbol, sympifies arguments, text conversion	positional math only
+rsolve_poly	callable	(coeffs, f, n, shift=0, **hints)	sympy/solvers/recurr.py:69	constructs symbol, sympifies arguments, text conversion	positional math only
+rsolve_ratio	callable	(coeffs, f, n, **hints)	sympy/solvers/recurr.py:354	sympifies arguments	positional math only
+satisfiable	removed	(expr, algorithm=None, all_models=False, minimal=False, use_lra_theory=False)	sympy/logic/inference.py:35	module selection	optional solver backend selection
+sec	callable	(arg)	sympy/core/function.py:821	—	positional math only. angle adapter
+sech	callable	(arg)	sympy/core/function.py:821	—	positional math only
+separatevars	callable	(expr, symbols=[], dict=False, force=False)	sympy/simplify/simplify.py:55	sympifies arguments	positional math only
+sequence	callable	(seq, limits=None)	sympy/series/sequences.py:923	sympifies arguments	positional math only
+series	callable	(expr, x=None, x0=0, n=6, dir='+')	sympy/series/series.py:4	sympifies arguments	n, x0, dir in {+,+-,-}
+sfield	removed	(exprs, *symbols, **options)	sympy/polys/fields.py:49	—	domain or parser options in result
+shape	callable	(expr)	sympy/tensor/functions.py:71	—	positional math only
+sign	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:329	—	positional math only
+signsimp	callable	(expr, evaluate=None)	sympy/simplify/simplify.py:355	sympifies arguments	positional math only
+simplify	callable	(expr, ratio=1.7, measure=<function count_ops>, rational=False, inverse=False, doit=True, **kwargs)	sympy/simplify/simplify.py:435	attribute selection, calls parameter measure, sympifies arguments	at most 2 positional
+simplify_logic	callable	(expr, form=None, deep=True, force=False, dontcare=None)	sympy/logic/boolalg.py:2777	sympifies arguments	positional math only
+sin	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:300	—	positional math only. angle adapter
+sinc	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:1973	—	positional math only
+sine_transform	callable	(f, x, k, **hints)	sympy/integrals/transforms.py:1185	—	positional math only
+singularities	callable	(expression, symbol, domain=None)	sympy/calculus/singularities.py:29	—	positional math only
+singularityintegrate	callable	(f, x)	sympy/integrals/singularityfunctions.py:5	—	positional math only
+sinh	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:188	—	positional math only
+solve	callable	(f, *symbols, **flags)	sympy/solvers/solvers.py:362	sympifies arguments, text conversion	check, dict, rational, real, set
+solve_linear	callable	(lhs, rhs=0, symbols=[], exclude=[])	sympy/solvers/solvers.py:2031	—	positional math only
+solve_linear_system	callable	(system, *symbols, **flags)	sympy/solvers/solvers.py:2296	—	positional math only
+solve_linear_system_LU	callable	(matrix, syms)	sympy/solvers/solvers.py:2486	—	positional math only
+solve_poly_inequality	callable	(poly, rel)	sympy/solvers/inequalities.py:22	—	positional math only
+solve_poly_system	callable	(seq, *gens, strict=False, **args)	sympy/solvers/polysys.py:39	—	positional math only
+solve_rational_inequalities	callable	(eqs)	sympy/solvers/inequalities.py:130	—	positional math only
+solve_triangulated	callable	(polys, *gens, **args)	sympy/solvers/polysys.py:361	—	positional math only
+solve_undetermined_coeffs	callable	(equ, coeffs, *syms, **flags)	sympy/solvers/solvers.py:2354	—	positional math only
+solve_univariate_inequality	callable	(expr, gen, relational=True, domain=Reals, continuous=False)	sympy/solvers/inequalities.py:383	constructs symbol	positional math only
+solveset	callable	(f, symbol=None, domain=Complexes)	sympy/solvers/solveset.py:2337	sympifies arguments	domain
+sqf	callable	(f, *gens, **args)	sympy/polys/polytools.py:6608	—	positional math only
+sqf_list	callable	(f, *gens, **args)	sympy/polys/polytools.py:6590	—	positional math only
+sqf_norm	callable	(f, *gens, **args)	sympy/polys/polytools.py:6197	—	positional math only
+sqf_part	callable	(f, *gens, **args)	sympy/polys/polytools.py:6233	—	positional math only
+sqrt	callable	(arg, evaluate=None)	sympy/functions/elementary/miscellaneous.py:67	—	positional math only
+sqrt_mod	callable	(a, p, all_roots=False)	sympy/ntheory/residue_ntheory.py:487	—	positional math only
+sqrt_mod_iter	callable	(a, p, domain=<class 'int'>)	sympy/ntheory/residue_ntheory.py:532	calls parameter domain, iterator	at most 2 positional
+sqrtdenest	callable	(expr, max_iter=3)	sympy/simplify/sqrtdenest.py:101	—	positional math only
+stationary_points	callable	(f, symbol, domain=Reals)	sympy/calculus/util.py:752	—	positional math only
+stieltjes	callable	(n, a=None)	sympy/core/function.py:821, sympy/functions/special/zeta_functions.py:743	sympifies arguments	positional math only
+sturm	callable	(f, *gens, **args)	sympy/polys/polytools.py:6114	—	positional math only
+subfactorial	callable	(arg)	sympy/core/function.py:821, sympy/functions/combinatorial/factorials.py:340	—	positional math only
+subresultants	callable	(f, g, *gens, **args)	sympy/polys/polytools.py:5401	—	positional math only
+substitution	removed	(system, symbols, result=[{}], known_symbols=[], exclude=[], all_symbols=None)	sympy/solvers/solveset.py:3184	attribute selection	mutable solver bookkeeping and default containers
+summation	callable	(f, *symbols, **kwargs)	sympy/concrete/summations.py:893	—	positional math only
+swinnerton_dyer_poly	callable	(n, x=None, polys=False)	sympy/polys/specialpolys.py:23	sympifies arguments	positional math only
+symbols	constructor syntax	(names, *, cls=<class 'sympy.core.symbol.Symbol'>, **args) -> 'Any'	sympy/core/symbol.py:654	constructs symbols, text conversion	validated label list or decimal range. algebraic, antihermitian, commutative, complex, composite, even, finite, hermitian, imaginary, infinite, integer, irrational, negative, noninteger, nonnegative, nonpositive, nonzero, odd, positive, prime, rational, real, transcendental, zero
+symmetric_poly	callable	(n, *gens, polys=False)	sympy/polys/specialpolys.py:92	—	positional math only
+symmetrize	callable	(F, *gens, **args)	sympy/polys/polyfuncs.py:15	—	positional math only
+tan	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/trigonometric.py:968	—	positional math only. angle adapter
+tanh	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/hyperbolic.py:643	—	positional math only
+tensorcontraction	callable	(array, *contraction_axes)	sympy/tensor/array/arrayop.py:138	—	positional math only
+tensordiagonal	callable	(array, *diagonal_axes)	sympy/tensor/array/arrayop.py:215	—	positional math only
+tensorproduct	callable	(*args)	sympy/tensor/array/arrayop.py:25	—	positional math only
+terms_gcd	callable	(f, *gens, **args)	sympy/polys/polytools.py:5805	sympifies arguments	positional math only
+to_cnf	callable	(expr, simplify=False, force=False)	sympy/logic/boolalg.py:1700	sympifies arguments	positional math only
+to_dnf	callable	(expr, simplify=False, force=False)	sympy/logic/boolalg.py:1742	sympifies arguments	positional math only
+to_nnf	callable	(expr, simplify=True)	sympy/logic/boolalg.py:1675	—	positional math only
+to_number_field	removed	(extension, theta=None, *, gen=None, alias=None)	sympy/polys/numberfields/subfield.py:411	sympifies arguments	name or alias construction
+together	callable	(expr, deep=False, fraction=True)	sympy/polys/rationaltools.py:10	sympifies arguments	positional math only
+total_degree	callable	(f, *gens)	sympy/polys/polytools.py:4853	sympifies arguments	positional math only
+totient	callable	(n)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:2178	—	positional math only
+trace	callable	(expr)	sympy/matrices/expressions/trace.py:153	—	positional math only
+trailing	callable	(n)	sympy/core/intfunc.py:138	—	positional math only
+transpose	callable	(arg)	sympy/core/function.py:821, sympy/functions/elementary/complexes.py:938	—	positional math only
+tribonacci	callable	(n, sym=None)	sympy/core/function.py:821, sympy/functions/combinatorial/numbers.py:378	—	positional math only
+trigamma	callable	(z)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:1228	—	positional math only
+trigsimp	callable	(expr, inverse=False, **opts)	sympy/simplify/trigsimp.py:463	attribute selection, sympifies arguments	positional math only
+true	constant	—	sympy.logic.boolalg.BooleanTrue	—	validated on lookup
+trunc	callable	(f, p, *gens, **args)	sympy/polys/polytools.py:5923	sympifies arguments	positional math only
+unbranched_argument	callable	(arg)	sympy/functions/elementary/complexes.py:1211	—	positional math only
+unpolarify	callable	(eq, subs=None, exponents_only=False)	sympy/functions/elementary/complexes.py:1454	sympifies arguments	positional math only
+uppergamma	callable	(a, z)	sympy/core/function.py:821, sympy/functions/special/gamma_functions.py:484	—	positional math only
+viete	callable	(f, roots=None, *gens, **args)	sympy/polys/polyfuncs.py:267	—	positional math only
+wronskian	callable	(functions, var, method='bareiss')	sympy/matrices/dense.py:1048	sympifies arguments	positional math only
+yn	callable	(nu, z)	sympy/core/function.py:821	—	positional math only
+zeros	callable	(*args, **kwargs)	sympy/matrices/dense.py:1079	—	positional math only
+zeta	callable	(s, a=None)	sympy/core/function.py:821, sympy/functions/special/zeta_functions.py:502	—	positional math only
+zoo	constant	—	sympy.core.numbers.ComplexInfinity	—	validated on lookup

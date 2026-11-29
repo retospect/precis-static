@@ -8,8 +8,10 @@ from typing import Any
 from precis_static._refuse import BadInput, format_angle_both, format_number
 
 _ANGLE_LIT_RE = re.compile(
-    r"(?<![\w.])(\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+)\s*\^?\s*\{?"
-    r"(\\circ|°|degrees|degree|deg|radians|radian|rad)\}?(?![A-Za-z0-9_(])"
+    r"(?<![\w.])(?P<number>(?:\d++(?:\.\d*+)?|\.\d++)(?:[eE][+-]?\d++)?)"
+    r"\s*+(?:\^\s*+)?(?P<brace>\{)?"
+    r"(?P<unit>\\circ|°|degrees|degree|deg|radians|radian|rad)"
+    r"(?(brace)\})(?![A-Za-z0-9_(])"
 )
 
 _DEG_MARK = "angleunit_deg__"
@@ -23,8 +25,8 @@ def _mark_angle_units(expr_str: str) -> str:
     distinguishable from a unit-tagged one."""
 
     def sub(m: re.Match[str]) -> str:
-        mark = _RAD_MARK if m.group(2).startswith("rad") else _DEG_MARK
-        return f"({m.group(1)}*{mark})"
+        mark = _RAD_MARK if m["unit"].startswith("rad") else _DEG_MARK
+        return f"({m['number']}*{mark})"
 
     return _ANGLE_LIT_RE.sub(sub, expr_str)
 
