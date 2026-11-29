@@ -16,6 +16,7 @@ from typing import Any
 
 import mpmath
 import sympy
+from sympy.core.function import AppliedUndef
 from sympy.core.symbol import Str
 from sympy.parsing import sympy_parser
 
@@ -23,6 +24,7 @@ from precis_static._refuse import BadInput
 
 from ._hints import EVAL
 from ._notation import _TRANSFORMS
+from .angles import _DEG_MARK, _RAD_MARK
 from .guard import _IN_CALC
 from .names import (
     _MATH_NAMES,
@@ -96,6 +98,10 @@ def _plain_name(text: str) -> bool:
     )
 
 
+def _function_name(name: str) -> bool:
+    return bool(_FUNCTION_RE.fullmatch(name)) and _plain_name(name)
+
+
 def _number_of(value: Any) -> Any:
     """``S(1)/2``: sympy's ``S`` for a number, which is all it is here."""
     return sympy.sympify(value)
@@ -130,7 +136,23 @@ def _check_expression(root: Any) -> None:
             if not _plain_name(value.name):
                 raise _refuse("a matrix symbol needs a plain name")
             pending.extend(value.shape)
+        elif isinstance(value, sympy.Symbol):
+            # Fixed internal labels used by charpoly, Limit and our angle
+            # markers. The user's symbol constructors still require _plain_name.
+            if value.name not in {
+                "lambda",
+                "+",
+                "-",
+                "+-",
+                _DEG_MARK,
+                _RAD_MARK,
+            } and not _plain_name(value.name):
+                raise _refuse("a symbol has a label that calc cannot use")
         elif isinstance(value, sympy.Basic):
+            if isinstance(value, AppliedUndef) and not _function_name(
+                value.func.__name__
+            ):
+                raise _refuse("an undefined function needs a one-letter name")
             pending.extend(value.args)
         elif type(value) not in (bool, int, float, complex):
             raise _refuse(f"a {type(value).__name__} is not a value calc works with")
@@ -332,6 +354,8 @@ class _Run:
             raise _refuse(f"too many positional arguments for {operation}")
         options = self.options(node, operation)
         args = [self.argument(arg, classes) for arg in node.args]
+        if operation == ".charpoly" and args and not isinstance(args[0], sympy.Symbol):
+            raise _refuse("charpoly takes a symbol for its variable")
         return _data(fn(*args, **options))
 
     def unknown_function(self, node: ast.Call) -> Any:
@@ -340,7 +364,7 @@ class _Run:
         name = _text(node.args[0]) if len(node.args) == 1 else None
         if name is None or node.keywords:
             raise _refuse("a function of your own is written f(x), with one letter")
-        if not _FUNCTION_RE.fullmatch(name) or not _plain_name(name):
+        if not _function_name(name):
             raise BadInput(
                 f"unknown function in expression: {name!r}. calc is sympy: "
                 "integrate, diff, solve, simplify, factor, expand, limit, Sum, "

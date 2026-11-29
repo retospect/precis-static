@@ -2040,3 +2040,21 @@ def test_shorthands_do_not_revisit_the_accumulated_expression(
     assert calc_module.run("1! + 0.[3] + (2!)! + 1.1[6]") == sympy.Rational(9, 2)
     assert not sizes
     assert sympy_parser.repeated_decimals not in calc_module._TRANSFORMS
+
+
+@pytest.mark.parametrize("name", ["a + b", "a.b", "class", "len", "ｘ"])
+def test_library_generated_symbols_also_need_valid_labels(name: str) -> None:
+    result = sympy.Tuple(sympy.Symbol(name))
+    with pytest.raises(BadInput):
+        calc_module._data(result)
+
+
+def test_characteristic_polynomial_variable_must_itself_be_a_symbol() -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate("Matrix([1]).charpoly(x+y)")
+
+
+def test_library_generated_undefined_functions_follow_the_same_name_rule() -> None:
+    value = sympy.Function("sample")(sympy.Symbol("x"))
+    with pytest.raises(BadInput):
+        calc_module._data(value)
