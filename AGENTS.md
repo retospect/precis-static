@@ -16,7 +16,14 @@ uv run mcp-dispatch check
 ```
 src/precis_static/
   _refuse.py        BadInput(message, next), Unavailable: refusals as DispatchError; two number formats
-  calc/__init__.py  Calc: calc/eval. evaluate(), the guarded parser parse(), unit conversion, explicit angle units
+  calc/__init__.py  Calc: calc/eval and package imports
+  calc/_evaluate.py  evaluate() and result text
+  calc/interpreter.py  parse(), run(), and the rule that every value is mathematics
+  calc/names.py      names, methods and options the interpreter and guard recognize
+  calc/guard.py      the context flag and SymPy parser wrapper
+  calc/units.py      Pint conversions and recognition of unit expressions
+  calc/angles.py     explicit angle units and trig wrappers
+  calc/_hints.py     the follow-up call template for refusals
   time/__init__.py  Time: time/at, time/window. parse_instant(), resolve_window()
   random/__init__.py  Random: random/slug
   chem/__init__.py  Chem: chem/mol, chem/rxn. canonical(), parse_reaction()
@@ -30,7 +37,7 @@ tests/
 - **One plugin per sub-package**, listed under both entry point groups in `pyproject.toml` (`mcp_dispatch.plugins`, `reticula.plugins`). An action ignores `call`: it is the host's, and these tools must work on any host.
 - **A heavy or optional library is imported inside the function** and its absence is answered with `Unavailable`, so that a host starts without it (`chem`).
 - **A refusal names the call to send**: `BadInput(message, next='get {"path": ..., ...}')`. The hint is a call as it is sent, and a test resolves every one.
-- **calc never gives an expression to `eval`.** It walks the syntax tree (`_Run`) and holds every value to be mathematics (`_data`). A method, a name or an option word is added to its lists only when it is mathematics and leads to no string, no class and no Python object. A way to run Python or to reach text is a defect; add its test to `tests/test_calc_guard.py` first. A test forbids `eval`, `exec` and `compile` in the module.
+- **calc never gives an expression to `eval`.** It walks the syntax tree (`_Run`) and holds every value to be mathematics (`_data`). A method, a name or an option word is added to its lists only when it is mathematics and leads to no string, no class and no Python object. A way to run Python or to reach text is a defect; add its test to `tests/test_calc_guard.py` first. A test forbids `eval`, `exec` and `compile` throughout the package.
 - **Texts are the interface**: docstrings, skills and refusals are read by an assistant that acts on them. None has been tried with assistants here; the words of calc's and time's refusals were carried over from precis-mcp, where they were shaped by its call log.
 - Code style: ruff (line length 88), mypy strict on `src`.
 - Do not push or tag unless asked.

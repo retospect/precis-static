@@ -1346,16 +1346,16 @@ def test_parse_refuses_before_it_evaluates(tmp_path: Path) -> None:
 
 
 def test_an_expression_is_walked_and_never_given_to_eval() -> None:
-    """The module holds no call of eval, exec or compile: an expression is a
+    """The package holds no call of eval, exec or compile: an expression is a
     syntax tree that a small interpreter walks, so Python's builtins are
     not in reach of it by construction."""
     import ast
-    import inspect
 
-    tree = ast.parse(inspect.getsource(calc_module))
+    package = Path(calc_module.__file__).parent
     called = {
         node.func.id
-        for node in ast.walk(tree)
+        for source in package.rglob("*.py")
+        for node in ast.walk(ast.parse(source.read_bytes(), filename=str(source)))
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
     assert not called & {"eval", "exec", "compile", "__import__"}, called
@@ -1773,7 +1773,9 @@ def test_a_second_copy_of_the_module_is_guarded_too(
     ``sys.modules``), the module finds the wrapper of the first copy in
     place; its own calls must be guarded all the same."""
     before = sympy_parser.parse_expr
-    monkeypatch.delitem(sys.modules, "precis_static.calc")
+    for name in tuple(sys.modules):
+        if name == "precis_static.calc" or name.startswith("precis_static.calc."):
+            monkeypatch.delitem(sys.modules, name)
     monkeypatch.setattr(sys.modules["precis_static"], "calc", calc_module)
     fresh = importlib.import_module("precis_static.calc")
     assert fresh is not calc_module
