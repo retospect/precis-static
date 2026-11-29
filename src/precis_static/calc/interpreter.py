@@ -112,14 +112,38 @@ def _names() -> dict[str, Any]:
     return found
 
 
+def _check_expression(root: Any) -> None:
+    """Check each distinct subexpression once, including matrix entries."""
+    pending = [root]
+    seen: dict[int, Any] = {}
+    while pending:
+        value = pending.pop()
+        if id(value) in seen:
+            continue
+        seen[id(value)] = value
+        if isinstance(value, Str):
+            raise _refuse("a text is not a value calc works with")
+        if isinstance(value, sympy.MatrixBase):
+            pending.extend(value.iter_values())
+        elif isinstance(value, sympy.MatrixSymbol):
+            # The label is metadata in SymPy's representation. Reading .args
+            # separately still subjects the Str itself to the ordinary check.
+            if not _plain_name(value.name):
+                raise _refuse("a matrix symbol needs a plain name")
+            pending.extend(value.shape)
+        elif isinstance(value, sympy.Basic):
+            pending.extend(value.args)
+        elif type(value) not in (bool, int, float, complex):
+            raise _refuse(f"a {type(value).__name__} is not a value calc works with")
+
+
 def _data(value: Any, depth: int = 0) -> Any:
     """``value`` if it is mathematics, else a refusal. A generator is read
     into a list; a number of mpmath becomes sympy's."""
     if type(value) in (bool, int, float, complex):
         return value
     if isinstance(value, (sympy.Basic, sympy.MatrixBase)):
-        if isinstance(value, Str):
-            raise _refuse("a text is not a value calc works with")
+        _check_expression(value)
         return value
     if isinstance(value, (mpmath.mpf, mpmath.mpc)):
         return sympy.sympify(value)

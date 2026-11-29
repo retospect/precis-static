@@ -1896,3 +1896,21 @@ def test_internal_diagnostics_stay_out_of_refusals(
 def test_unknown_or_missing_values_are_refused(q: str) -> None:
     with pytest.raises(BadInput):
         calc_module.evaluate(q)
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda leaf: sympy.Tuple(leaf),
+        lambda leaf: sympy.FiniteSet(leaf),
+        lambda leaf: sympy.ImmutableMatrix([[leaf]]),
+        lambda leaf: sympy.Matrix([[leaf]]),
+        lambda leaf: [sympy.Tuple(leaf)],
+    ],
+    ids=["tuple", "set", "immutable-matrix", "matrix", "list-of-tuples"],
+)
+def test_library_containers_cannot_carry_text(make: Any) -> None:
+    from sympy.core.symbol import Str
+
+    with pytest.raises(BadInput, match="text"):
+        calc_module._data(make(Str("label")))

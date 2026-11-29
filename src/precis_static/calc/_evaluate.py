@@ -18,7 +18,7 @@ from .angles import (
     _strip_collection,
 )
 from .guard import _IN_CALC
-from .interpreter import _Run, parse
+from .interpreter import _data, _Run, parse
 from .units import _is_unit_ish, _try_unit_conversion
 
 
@@ -81,7 +81,7 @@ def _answer(
     if not isinstance(expr, sympy.Basic):
         return f"{expr_str} = {expr}"
     result = _strip_angle_units(sympy, expr)
-    result = result.doit()
+    result = _data(result.doit())
 
     # sympy reads any identifier as a free symbol, so ``one plus two`` or a
     # mistyped name comes back as it went in. A result equal to the input
@@ -90,6 +90,7 @@ def _answer(
         simplified = sympy.simplify(result) if not result.is_number else result
     except Exception:
         simplified = result
+    _data(simplified)
     free_symbols: set[Any] = getattr(simplified, "free_symbols", set())
     if str(simplified).replace(" ", "") == expr_str.replace(" ", "") and free_symbols:
         if _is_unit_ish(expr_str):
