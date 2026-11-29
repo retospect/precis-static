@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "mcp-dispatch>=0.1.1,<0.2",
+    "mcp-dispatch>=0.2.0,<0.3",
     # calc: a computer-algebra system and a curated unit registry
     "sympy>=1.14.0",
     "pint>=0.23",

@@ -112,17 +112,22 @@ def test_a_guide_is_found_and_read(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_help_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["help", "calc/eval"]) == 0
+    # --exact: what an assistant gets for the path with a question mark;
+    # without it the same is laid out as tables for a person
+    assert cli.main(["help", "--exact", "calc/eval"]) == 0
     printed = capsys.readouterr().out
     assert printed.startswith(
         "calc/eval (tool: get): Evaluate one expression, or convert a quantity"
         " to another unit.\n"
     )
     assert 'Example: get {"path": "calc/eval", "q": "3 ft to m"}' in printed
-    assert cli.main(["help", "time/"]) == 0
+    assert cli.main(["help", "--exact", "time/"]) == 0
     printed = capsys.readouterr().out
     assert "- time/at: " in printed and "- time/window: " in printed
-    assert cli.main(["help"]) == 0
+    assert cli.main(["help", "time/"]) == 0
+    printed = capsys.readouterr().out
+    assert "time/at" in printed and "- time/at: " not in printed
+    assert cli.main(["help", "--exact"]) == 0
     printed = capsys.readouterr().out
     for name in ("calc", "chem", "random", "time", "words", "skill"):
         assert f"\n- {name}: " in printed
