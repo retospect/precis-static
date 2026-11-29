@@ -90,7 +90,8 @@ def _plain_name(text: str) -> bool:
     word of Python, so that it stays a name wherever sympy prints it."""
     folded = unicodedata.normalize("NFKC", text)
     return bool(
-        _SYMBOL_RE.match(text)
+        _SYMBOL_RE.fullmatch(text)
+        and text.isidentifier()
         and folded == text
         and "__" not in text
         and not keyword.iskeyword(text)
@@ -301,7 +302,7 @@ class _Run:
         name = _text(node.args[0]) if len(node.args) == 1 else None
         if name is None or node.keywords:
             raise _refuse("a function of your own is written f(x), with one letter")
-        if not _FUNCTION_RE.match(name) or name != unicodedata.normalize("NFKC", name):
+        if not _FUNCTION_RE.fullmatch(name) or not _plain_name(name):
             raise BadInput(
                 f"unknown function in expression: {name!r}. calc is sympy: "
                 "integrate, diff, solve, simplify, factor, expand, limit, Sum, "
@@ -317,9 +318,12 @@ class _Run:
         name = _text(node.args[0]) if node.args else None
         if name is None:
             raise _refuse(f"{kind} takes a name in quotes")
-        parts = re.split(r"[ ,]+", name.strip()) if kind == "symbols" else [name]
+        parts = re.split(r"[ ,]+", name.strip(" ,")) if kind == "symbols" else [name]
         for part in parts:
-            if not _plain_name(part.split(":")[0]) or not re.fullmatch(r"[\w:]+", part):
+            prefix, colon, stop = part.partition(":")
+            if not _plain_name(prefix) or (
+                colon and (kind != "symbols" or not re.fullmatch("[0-9]+", stop))
+            ):
                 raise _refuse(f"{part!r} is not a name calc can use for a symbol")
         rest = [self.value(arg) for arg in node.args[1:]]
         if rest and kind != "MatrixSymbol":

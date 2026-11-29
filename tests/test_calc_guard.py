@@ -1796,3 +1796,20 @@ def test_a_second_copy_of_the_module_is_guarded_too(
         )
     finally:
         sympy_parser.parse_expr = before
+
+
+# Names that reach SymPy's printers must be individual Python identifiers.
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Symbol('a:3')",
+        "Dummy('q:r')",
+        "Wild('a:b')",
+        "MatrixSymbol('a:b', 2, 2)",
+        "symbols('a:b')",
+        r"Function('g\n')(1)",
+    ],
+)
+def test_constructors_accept_only_plain_names_and_numeric_symbol_ranges(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.run(q)
