@@ -1828,13 +1828,57 @@ def test_new_sympy_exports_do_not_extend_calc(monkeypatch: pytest.MonkeyPatch) -
 # Inspect membership without invoking APIs that own state or return metadata.
 @pytest.mark.parametrize(
     "name",
-    "CC EX EXRAW QQ QQ_I RR ZZ ZZ_I lex grlex grevlex ilex igrlex igrevlex "
-    "Atom AtomicExpr Expr MatrixBase MatrixExpr NumberSymbol Set Predicate "
-    "AppliedPredicate epath sfield poly_from_expr parallel_poly_from_expr "
-    "classify_ode classify_pde prime_decomp prime_valuation round_two "
-    "galois_group substitution randprime randMatrix random_poly cycle_length "
-    "isolate npartitions AlgebraicNumber to_number_field interpolating_poly "
-    "FunctionMatrix matrix_symbols cse satisfiable pollard_pm1 pollard_rho".split(),
+    [
+        "CC",
+        "EX",
+        "EXRAW",
+        "QQ",
+        "QQ_I",
+        "RR",
+        "ZZ",
+        "ZZ_I",
+        "lex",
+        "grlex",
+        "grevlex",
+        "ilex",
+        "igrlex",
+        "igrevlex",
+        "Atom",
+        "AtomicExpr",
+        "Expr",
+        "MatrixBase",
+        "MatrixExpr",
+        "NumberSymbol",
+        "Set",
+        "Predicate",
+        "AppliedPredicate",
+        "epath",
+        "sfield",
+        "poly_from_expr",
+        "parallel_poly_from_expr",
+        "classify_ode",
+        "classify_pde",
+        "prime_decomp",
+        "prime_valuation",
+        "round_two",
+        "galois_group",
+        "substitution",
+        "randprime",
+        "randMatrix",
+        "random_poly",
+        "cycle_length",
+        "isolate",
+        "npartitions",
+        "AlgebraicNumber",
+        "to_number_field",
+        "interpolating_poly",
+        "FunctionMatrix",
+        "matrix_symbols",
+        "cse",
+        "satisfiable",
+        "pollard_pm1",
+        "pollard_rho",
+    ],
 )
 def test_only_calculation_entry_points_are_exposed(name: str) -> None:
     assert name not in calc_module._names()

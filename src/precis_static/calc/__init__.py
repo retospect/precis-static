@@ -68,6 +68,7 @@ from ._evaluate import _answer as _answer
 from ._evaluate import _humanise as _humanise
 from ._evaluate import evaluate as evaluate
 from ._hints import EVAL as EVAL
+from ._notation import _TRANSFORMS as _TRANSFORMS
 from .angles import _ANGLE_LIT_RE as _ANGLE_LIT_RE
 from .angles import _DEG_MARK as _DEG_MARK
 from .angles import _RAD_MARK as _RAD_MARK
@@ -86,7 +87,6 @@ from .interpreter import _FUNCTION_RE as _FUNCTION_RE
 from .interpreter import _MAX_ITEMS as _MAX_ITEMS
 from .interpreter import _NOT_PYTHON as _NOT_PYTHON
 from .interpreter import _SYMBOL_RE as _SYMBOL_RE
-from .interpreter import _TRANSFORMS as _TRANSFORMS
 from .interpreter import _UNARY as _UNARY
 from .interpreter import _data as _data
 from .interpreter import _names as _names

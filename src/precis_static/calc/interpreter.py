@@ -22,7 +22,7 @@ from sympy.parsing import sympy_parser
 from precis_static._refuse import BadInput
 
 from ._hints import EVAL
-from ._notation import TRANSFORMS as _TRANSFORMS
+from ._notation import _TRANSFORMS
 from .guard import _IN_CALC
 from .names import (
     _MATH_NAMES,

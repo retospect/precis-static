@@ -69,7 +69,7 @@ def _factorials(
     return result
 
 
-TRANSFORMS = (
+_TRANSFORMS = (
     sympy_parser.lambda_notation,
     sympy_parser.auto_symbol,
     _decimals,
