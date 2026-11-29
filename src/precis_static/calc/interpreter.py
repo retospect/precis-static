@@ -397,7 +397,7 @@ class _Run:
 
     def argument(self, node: ast.AST, classes: bool) -> Any:
         if classes and isinstance(node, ast.Name):
-            found = self.named(node.id)
+            found = self.names.get(node.id)
             if isinstance(found, type) and issubclass(found, sympy.Basic):
                 return found
         if isinstance(node, ast.Starred):

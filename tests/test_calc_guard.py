@@ -2058,3 +2058,9 @@ def test_library_generated_undefined_functions_follow_the_same_name_rule() -> No
     value = sympy.Function("sample")(sympy.Symbol("x"))
     with pytest.raises(BadInput):
         calc_module._data(value)
+
+
+def test_class_selectors_resolve_only_reviewed_sympy_names() -> None:
+    assert calc_module.evaluate("sin(x).has(sin)").endswith(" = True")
+    with pytest.raises(BadInput):
+        calc_module.run("x.has(extra)", {"extra": sympy.Integer})
