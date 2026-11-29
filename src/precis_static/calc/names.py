@@ -388,9 +388,69 @@ _REFUSED_OPTIONS = frozenset(
         "cse",
     ]
 )
-#: the keyword arguments that take a word, and what a word is
-_WORD_OPTIONS = frozenset({"dir", "hint", "method", "solver", "order"})
+# A name only grants options on that particular operation. Method names
+# have a leading dot so an unrelated function never inherits the grant.
+_ASSUMPTIONS = frozenset(
+    """
+    algebraic antihermitian commutative complex composite even finite hermitian
+    imaginary infinite integer irrational negative noninteger nonnegative
+    nonpositive nonzero odd positive prime rational real transcendental zero
+""".split()
+)
+_OPTIONS = {
+    **dict.fromkeys(("Symbol", "Dummy", "Wild", "symbols"), _ASSUMPTIONS),
+    **dict.fromkeys(("Float", "RealNumber"), frozenset({"dps", "precision"})),
+    **dict.fromkeys(
+        ("N", ".n", ".evalf"), frozenset({"subs", "chop", "strict", "maxn"})
+    ),
+    **dict.fromkeys(
+        ("factor", "Poly", "factor_list"), frozenset({"modulus", "extension"})
+    ),
+    "solve": frozenset({"dict", "set", "real", "rational", "check"}),
+    "solveset": frozenset({"domain"}),
+    "dsolve": frozenset({"ics"}),
+    "nsolve": frozenset({"maxsteps", "tol", "verify", "dict"}),
+    "series": frozenset({"n", "x0"}),
+    ".series": frozenset({"n", "x0"}),
+    "integrate": frozenset({"meijerg", "risch", "heurisch", "manual"}),
+    ".subs": frozenset({"simultaneous"}),
+    "factorint": frozenset({"limit", "multiple", "visual"}),
+    "factorrat": frozenset({"limit", "multiple", "visual"}),
+}
+_OPTION_WORDS = {
+    **dict.fromkeys(
+        ((f, "dir") for f in ("limit", "Limit", ".limit", "series", ".series")),
+        frozenset({"+", "-", "+-"}),
+    ),
+    ("groebner", "order"): frozenset({"lex", "grlex", "grevlex"}),
+    ("dsolve", "hint"): frozenset({"default", "separable", "1st_linear"}),
+    ("nsolve", "solver"): frozenset({"bisect", "secant", "newton"}),
+    (".det", "method"): frozenset({"bareiss", "berkowitz", "lu"}),
+    (".inv", "method"): frozenset({"GE", "LU", "ADJ", "CH", "LDL", "QR"}),
+}
+_WORD_OPTIONS = frozenset(option for _, option in _OPTION_WORDS)
 _WORD_RE = re.compile(r"^[A-Za-z0-9+\-][A-Za-z0-9_+\-]{0,39}$")
+
+# Optional positional arguments that select diagnostics, callbacks, backends
+# or private implementation details must be closed along with their keywords.
+_POSITIONAL_LIMITS = {
+    "factorint": 2,
+    "factorrat": 2,
+    "primefactors": 2,
+    "jn_zeros": 2,
+    ".evalf": 2,
+    ".n": 2,
+    "collect": 2,
+    ".collect": 2,
+    "fu": 1,
+    "simplify": 2,
+    ".simplify": 2,
+    "powsimp": 1,
+    ".powsimp": 1,
+    "sqrt_mod_iter": 2,
+    "ask": 2,
+    "RootSum": 1,
+}
 
 
 _WRITTEN = (

@@ -25,11 +25,11 @@ from .guard import _IN_CALC
 from .names import (
     _MATH_NAMES,
     _METHODS,
-    _REFUSED_OPTIONS,
+    _OPTION_WORDS,
+    _OPTIONS,
+    _POSITIONAL_LIMITS,
     _SPELLED,
     _TAKE_CLASSES,
-    _WORD_OPTIONS,
-    _WORD_RE,
     _WRITTEN,
 )
 
@@ -267,7 +267,7 @@ class _Run:
                 if not isinstance(value, (int, float, complex, sympy.Expr)):
                     raise _refuse(f"{named} takes numeric arguments")
                 numbers.append(value)
-            return _data(getattr(sympy, named)(*numbers, **self.options(node)))
+            return _data(getattr(sympy, named)(*numbers, **self.options(node, named)))
         classes = False
         if named == "Function":
             raise _refuse("a function of your own is written f(x), with one letter")
@@ -291,8 +291,12 @@ class _Run:
             raise _refuse("only a function or a method is called")
         if not callable(fn):
             raise _refuse("only a function or a method is called")
+        operation = "." + func.attr if isinstance(func, ast.Attribute) else named or ""
+        if len(node.args) > _POSITIONAL_LIMITS.get(operation, len(node.args)):
+            raise _refuse(f"too many positional arguments for {operation}")
+        options = self.options(node, operation)
         args = [self.argument(arg, classes) for arg in node.args]
-        return _data(fn(*args, **self.options(node)))
+        return _data(fn(*args, **options))
 
     def unknown_function(self, node: ast.Call) -> Any:
         """``f`` in ``f(x)``: the tokenizer writes a name sympy does not
@@ -326,7 +330,7 @@ class _Run:
         rest = [self.value(arg) for arg in node.args[1:]]
         if rest and kind != "MatrixSymbol":
             raise _refuse(f"{kind} takes one name")
-        flags = self.options(node)
+        flags = self.options(node, kind)
         if not all(isinstance(flag, bool) or flag is None for flag in flags.values()):
             raise _refuse(f"an assumption of {kind} is true or false")
         return _data(getattr(sympy, kind)(name, *rest, **flags))
@@ -340,19 +344,22 @@ class _Run:
             raise _refuse("`*` before an argument is not part of an expression")
         return self.value(node)
 
-    def options(self, node: ast.Call) -> dict[str, Any]:
+    def options(self, node: ast.Call, operation: str) -> dict[str, Any]:
         found: dict[str, Any] = {}
         for option in node.keywords:
             name = option.arg
-            if name is None or name.startswith("_") or name in _REFUSED_OPTIONS:
-                raise _refuse(f"`{name or '**'}=` is not an option calc takes")
-            word = _text(option.value)
-            if word is not None:
-                if name not in _WORD_OPTIONS or not _WORD_RE.match(word):
-                    raise _refuse(f"`{name}={word[:40]!r}` is not an option calc takes")
+            if name is None or name in found:
+                raise _refuse("options must have distinct names")
+            words = _OPTION_WORDS.get((operation, name))
+            if words is not None:
+                word = _text(option.value)
+                if word not in words:
+                    raise _refuse(f"`{name}=` needs one of {', '.join(sorted(words))}")
                 found[name] = word
-            else:
+            elif name in _OPTIONS.get(operation, ()):
                 found[name] = self.value(option.value)
+            else:
+                raise _refuse(f"`{name}=` is not an option calc takes for {operation}")
         return found
 
 

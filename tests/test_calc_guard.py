@@ -1846,3 +1846,24 @@ def test_only_calculation_entry_points_are_exposed(name: str) -> None:
 def test_numeric_constructors_take_numbers_in_public_form(q: str) -> None:
     with pytest.raises(BadInput):
         calc_module.evaluate(q)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "factorint(12, verbose=True)",
+        "factorint(12, 5, True, True, True, True, True)",
+        "primefactors(12, 5, True)",
+        "pi.evalf(verbose=True)",
+        "pi.n(6, {}, 10, False, False, False, True)",
+        "Symbol('t', auditflag=True)",
+        "Sum(x, (x, 1, 3), method='custom')",
+        "nsolve(x-1, x, 0, prec=18)",
+    ],
+)
+def test_only_mathematical_options_reach_the_library(
+    q: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)
+    assert capsys.readouterr().out == ""
