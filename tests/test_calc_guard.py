@@ -1914,3 +1914,14 @@ def test_library_containers_cannot_carry_text(make: Any) -> None:
 
     with pytest.raises(BadInput, match="text"):
         calc_module._data(make(Str("label")))
+
+
+# A conversion separator is a single word. Matching either operand in the
+# separator regex made those scans reconsider overlapping operand prefixes.
+@pytest.mark.parametrize(
+    ("pattern", "word"), [(calc_module._TO_RE, "to"), (calc_module._IN_RE, "in")]
+)
+def test_separator_scans_only_the_keyword(pattern: Any, word: str) -> None:
+    query = f"3 ft + 2 in {word.upper()} cm"
+    matches = list(pattern.finditer(query))
+    assert matches[-1].group() == word.upper()

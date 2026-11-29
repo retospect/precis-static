@@ -25,18 +25,18 @@ from ._hints import EVAL
 
 
 # ``->`` is unambiguous; for the word separators we take the RIGHTMOST
-# ``to``/``in`` (greedy ``.+``) so ``3 ft + 2 in to cm`` splits at
+# ``to``/``in`` so ``3 ft + 2 in to cm`` splits at
 # `` to ``, leaving the inch in the source expression intact. ``to`` is
 # tried before ``in`` because ``in`` collides with the inch unit.
-_TO_RE = re.compile(r"^(?P<src>.+)\s+to\s+(?P<dst>\S.*)$", re.IGNORECASE)
+_TO_RE = re.compile(r"(?<=\s)to(?=\s)", re.IGNORECASE)
 _UNIT_SIDE_RE = re.compile(r"^[^\W\d_°µΩ]?[\w°µΩ/*^ .\-]*$")
-_IN_RE = re.compile(r"^(?P<src>.+)\s+in\s+(?P<dst>\S.*)$", re.IGNORECASE)
+_IN_RE = re.compile(r"(?<=\s)in(?=\s)", re.IGNORECASE)
 
 # Split ``"100 degC"`` → magnitude ``100`` + unit ``degC`` for the offset-
 # unit (temperature) path, where the magnitude and unit must be handed to
 # pint's Quantity() separately (see _parse_quantity).
 _MAGNITUDE_UNIT_RE = re.compile(
-    r"^\s*(?P<mag>[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s+(?P<unit>.+?)\s*$"
+    r"^\s*+(?P<mag>[+-]?(?:\d++(?:\.\d*+)?|\.\d++)(?:[eE][+-]?\d++)?)\s++(?P<unit>\S.*)$"
 )
 
 # Unit tokens for the "you named a unit but didn't ask to convert it"
@@ -78,9 +78,14 @@ def _split_conversion(expr_str: str) -> tuple[str, str] | None:
         src, dst = src.strip(), dst.strip()
         return (src, dst) if src and dst else None
     for pattern in (_TO_RE, _IN_RE):
-        m = pattern.match(expr_str)
-        if m:
-            src, dst = m.group("src").strip(), m.group("dst").strip()
+        last = None
+        for match in pattern.finditer(expr_str):
+            last = match
+        if last is not None:
+            src = expr_str[: last.start()].strip()
+            dst = expr_str[last.end() :].strip()
+            if "\n" in src or "\n" in dst:
+                continue
             # "x in [x]" and "for i in range(3)" are no conversions
             if src and dst and (pattern is _TO_RE or _UNIT_SIDE_RE.match(dst)):
                 return src, dst
