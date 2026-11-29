@@ -24,7 +24,12 @@ src/precis_static/
   calc/units.py      Pint conversions and recognition of unit expressions
   calc/angles.py     explicit angle units and trig wrappers
   calc/_hints.py     the follow-up call template for refusals
-  time/__init__.py  Time: time/at, time/window. parse_instant(), resolve_window()
+  time/__init__.py  Time: time/at, time/window and package imports
+  time/instant.py   parse_instant() and relative date arithmetic
+  time/window.py    TimeWindow, is_window(), and resolve_window()
+  time/zones.py     zone lookup, server-zone discovery, and zone labels
+  time/render.py    timestamp, relative-time, and window formatting
+  time/_hints.py    follow-up calls for refusals
   random/__init__.py  Random: random/slug
   chem/__init__.py  Chem: chem/mol, chem/rxn. canonical(), parse_reaction()
   <plugin>/skills/  the how-to guides of a plugin and their generated index.json
