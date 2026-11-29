@@ -52,6 +52,8 @@ def test_a_refusal_returns_one(capsys: pytest.CaptureFixture[str]) -> None:
         ),
         (["random/slug", "len=0"], "[error:BadInput] `len` is a whole number"),
         (["random/slug", "len=four"], "[error:BadInput] random/slug: `len`"),
+        (["words/of", "hex=llama"], "[error:BadInput] `hex` is 1 to 64 of the digits"),
+        (["words/read", "q=green llama shoe"], "[error:BadInput] 'llama' is not one"),
         (["chem/mol", "smiles=aspirin"], "[error:BadInput] cannot read 'aspirin'"),
         (["chem/rxn", "smiles=CCO"], "[error:BadInput] a reaction is written"),
         (["calc/nothing", "q=1"], "[error:NotFound]"),
@@ -122,14 +124,14 @@ def test_help_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
     assert "- time/at: " in printed and "- time/window: " in printed
     assert cli.main(["help"]) == 0
     printed = capsys.readouterr().out
-    for name in ("calc", "chem", "random", "time", "skill"):
+    for name in ("calc", "chem", "random", "time", "words", "skill"):
         assert f"\n- {name}: " in printed
 
 
 def test_the_check_is_ok(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["check"]) == 0
     printed = capsys.readouterr().out
-    assert printed.startswith("ok: 4 packages, 6 published methods, 3 skills.")
+    assert printed.startswith("ok: 5 packages, 8 published methods, 3 skills.")
     assert printed.count("\n") == 1
 
 
@@ -138,5 +140,5 @@ def test_the_check_is_ok_under_reticulas_group(
 ) -> None:
     assert cli.main(["check", "--group", "reticula.plugins"]) == 0
     assert capsys.readouterr().out.startswith(
-        "ok: 4 packages, 6 published methods, 3 skills."
+        "ok: 5 packages, 8 published methods, 3 skills."
     )

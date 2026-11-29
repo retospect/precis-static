@@ -10,6 +10,7 @@ They were distilled from the kinds of the same names in precis-mcp.
 | `time` | `time/at`, `time/window` | standard library | now; a timestamp read, converted to a zone, formatted; a phrase such as "last week" as UTC bounds |
 | `random` | `random/slug` | `secrets` | a short random name that says nothing |
 | `chem` | `chem/mol`, `chem/rxn` | rdkit (extra `chem`) | canonical SMILES, formula, mass and InChIKey of a molecule; identity keys of a reaction |
+| `words` | `words/of`, `words/read` | none | a name to say aloud for an id: its last bits as a few common words, and back |
 
 ```
 get {"path": "calc/eval", "q": "integrate(exp(-x**2), (x, -oo, oo))"}     ->  ... = sqrt(pi)
@@ -18,6 +19,7 @@ get {"path": "time/at", "q": "tomorrow 9am", "zone": "Europe/Zurich", "to": "Asi
 get {"path": "time/window", "q": "last week"}
 get {"path": "random/slug", "len": 8}
 get {"path": "chem/mol", "smiles": "OC(=O)c1ccccc1OC(C)=O"}
+get {"path": "words/of", "hex": "adfa0923"}                               ->  pine giant eagle
 ```
 
 Three how-to guides ship with it and are found by the host's search for skills: `calculate-and-convert`, `read-a-time`, `compare-molecules`.
@@ -25,11 +27,11 @@ Three how-to guides ship with it and are found by the host's search for skills: 
 ## Use
 
 ```
-pip install precis-static            # calc, time, random
+pip install precis-static            # calc, time, random, words
 pip install "precis-static[chem]"    # and chem, with rdkit
 ```
 
-A host of mcp-dispatch finds the four plugins by itself (`Dispatch().find_plugins()`); they are listed under the entry point group `mcp_dispatch.plugins`, and under `reticula.plugins` for Reticula. Without rdkit the `chem` plugin still loads and answers each call with "not installed here".
+A host of mcp-dispatch finds the five plugins by itself (`Dispatch().find_plugins()`); they are listed under the entry point group `mcp_dispatch.plugins`, and under `reticula.plugins` for Reticula. Without rdkit the `chem` plugin still loads and answers each call with "not installed here".
 
 From a shell, with the same calls:
 
@@ -53,6 +55,28 @@ Here an expression is never given to `eval`. sympy's tokenizer makes a syntax tr
 A first version checked the source and then evaluated it; a red-team pass of 865 expressions found ways to run code through it (functions named `exec` that sympy compiled, strings sympy hands out). Those expressions are in the test suite and are refused by the interpreter. The interpreter itself has had no red-team pass of its own yet.
 
 Not bounded: time and memory. `9**9**9` is mathematics and keeps a process busy. A host that takes expressions from strangers runs calls under a deadline of its own.
+
+## words names the end of a key
+
+A word stands for seven bits. The last word is a noun and names the key's last seven bits; before it come an adjective, a colour, an adjective and so on, each naming the seven bits before. The front of the key is what is cut off, so a shorter name is the end of the longer one:
+
+```
+get {"path": "words/of", "hex": "adfa0923", "bits": 14}    ->  giant eagle
+get {"path": "words/of", "hex": "adfa0923"}                ->  pine giant eagle
+get {"path": "words/of", "hex": "adfa0923", "bits": 32}    ->  cyan bouncy pine giant eagle
+get {"path": "words/read", "q": "giant eagle"}             ->  2339 (hex 923): the last 14 bits of a key
+```
+
+The caller says how many bits must be told apart and gets the fewest words that carry them (21 by default, three words). Keys that end in the same bits share a name. Which keys exist is the host's knowledge, so the host chooses the bits (few while few things are in play, more as they grow) and, when a name fits several keys, asks the person which is meant. A host uses the functions directly:
+
+```python
+from precis_static.words import to_number, to_words
+
+to_words(0xADFA0923, bits=14)      # "giant eagle"
+to_number("pine giant eagle")      # (1706275, 21): every key with key % 2**21 == 1706275
+```
+
+The three lists of 128 words are those of precis-mcp, and a number below 2,097,152 has the three words it has there. Editing a list renames keys.
 
 ## What stayed in precis-mcp
 

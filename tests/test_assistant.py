@@ -20,7 +20,7 @@ from mcp_dispatch.registry import failed
 
 from tests.helpers import ROOT, build_registry
 
-NAMES = ["calc", "chem", "random", "time"]
+NAMES = ["calc", "chem", "random", "time", "words"]
 PATHS = [
     "calc/eval",
     "chem/mol",
@@ -28,6 +28,8 @@ PATHS = [
     "random/slug",
     "time/at",
     "time/window",
+    "words/of",
+    "words/read",
 ]
 SKILLS = ["calculate-and-convert", "compare-molecules", "read-a-time"]
 RETICULA = "reticula.plugins"
@@ -49,7 +51,7 @@ def test_everything_an_assistant_reads_is_in_order(dispatch: Dispatch) -> None:
     assert problems(dispatch) == []
     assert dispatch.registry.skill_problems == []
     assert summary(dispatch).startswith(
-        "ok: 4 packages, 6 published methods, 3 skills."
+        "ok: 5 packages, 8 published methods, 3 skills."
     )
 
 
@@ -60,7 +62,7 @@ def test_the_same_under_reticulas_group() -> None:
     assert sorted(dispatch.registry.skills) == SKILLS
 
 
-def test_both_groups_name_the_same_four_classes() -> None:
+def test_both_groups_name_the_same_five_classes() -> None:
     assert GROUP == "mcp_dispatch.plugins"
     ours = {
         ep.name: ep
@@ -78,6 +80,7 @@ def test_both_groups_name_the_same_four_classes() -> None:
         "chem": "precis_static.chem:Chem",
         "random": "precis_static.random:Random",
         "time": "precis_static.time:Time",
+        "words": "precis_static.words:Words",
     }
     for name in NAMES:
         assert ours[name].value == theirs[name].value
@@ -99,7 +102,7 @@ def test_a_running_host_reads_the_generated_index() -> None:
         )
 
 
-def test_six_actions_all_through_get_and_no_search(dispatch: Dispatch) -> None:
+def test_eight_actions_all_through_get_and_no_search(dispatch: Dispatch) -> None:
     registry = dispatch.registry
     published = sorted(
         action.path for action in registry.actions() if action.package != "skill"
@@ -181,6 +184,8 @@ def test_help_names_every_argument(dispatch: Dispatch) -> None:
         "random/slug": ["len", "alphabet"],
         "time/at": ["q", "zone", "to", "format"],
         "time/window": ["q", "zone"],
+        "words/of": ["hex", "number", "bits"],
+        "words/read": ["q"],
     }
     for path, names in arguments.items():
         package, name = path.split("/")
@@ -193,7 +198,7 @@ def test_help_names_every_argument(dispatch: Dispatch) -> None:
             assert dispatch.registry.help(f"{path}/{argument}").startswith(
                 f"{path}/{argument} ("
             )
-    required = {"calc/eval": ["q"], "time/window": ["q"]}
+    required = {"calc/eval": ["q"], "time/window": ["q"], "words/read": ["q"]}
     for path, names in required.items():
         for argument in names:
             assert f"- {argument} (string; required)" in dispatch.registry.help(path)
@@ -206,6 +211,7 @@ def test_help_of_each_package_and_of_the_host(dispatch: Dispatch) -> None:
         "chem": "Molecules and reactions written as SMILES: one canonical form and keys.",
         "random": "Random short names that say nothing, for tags and correlation ids.",
         "time": "A clock: now, a timestamp read and converted, a phrase as a UTC interval.",
+        "words": "Names to say aloud for ids: a key's last bits as a few common words.",
     }
     for name, summary_line in said.items():
         assert f"- {name}: {summary_line}" in root
@@ -217,6 +223,7 @@ def test_help_of_each_package_and_of_the_host(dispatch: Dispatch) -> None:
     assert "skills: compare-molecules" in dispatch.registry.help("chem")
     assert "skills: read-a-time" in dispatch.registry.help("time")
     assert "skills:" not in dispatch.registry.help("random")
+    assert "skills:" not in dispatch.registry.help("words")
 
 
 def test_help_names_the_skill_that_uses_an_action(dispatch: Dispatch) -> None:
@@ -508,6 +515,12 @@ REFUSED: list[tuple[str, dict[str, Any], bool]] = [
     ("random/slug", {"len": 65}, True),
     ("random/slug", {"alphabet": "x"}, True),
     ("random/slug", {"alphabet": "aa"}, True),
+    ("words/of", {}, True),
+    ("words/of", {"hex": "0xadfa0923"}, True),
+    ("words/of", {"number": -3}, True),
+    ("words/of", {"hex": "adfa0923", "bits": 0}, True),
+    ("words/read", {"q": "green llama shoe"}, True),
+    ("words/read", {"q": ""}, True),
     ("chem/mol", {"smiles": "aspirin"}, True),
     ("chem/mol", {"smiles": ""}, True),
     ("chem/rxn", {"smiles": "CCO"}, True),

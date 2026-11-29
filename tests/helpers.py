@@ -1,4 +1,4 @@
-"""What every test file shares: a registry with the four plugins, and a call.
+"""What every test file shares: a registry with the five plugins, and a call.
 
 A call goes through the registry, as an assistant's does: ``call`` gives the
 answer or raises the refusal, ``said`` gives either as the text an assistant
@@ -19,6 +19,7 @@ from precis_static.calc import Calc
 from precis_static.chem import Chem
 from precis_static.random import Random
 from precis_static.time import Time
+from precis_static.words import Words
 
 NOW = datetime(2026, 10, 9, 14, 30, tzinfo=UTC)
 ZURICH = ZoneInfo("Europe/Zurich")
@@ -48,6 +49,7 @@ def build_registry() -> Registry:
     registry.register("chem", Chem)
     registry.register("random", Random)
     registry.register("time", PinnedTime)
+    registry.register("words", Words)
     return registry
 
 

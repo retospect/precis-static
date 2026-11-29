@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "precis-static"
 version = "0.1.0.dev0"
-description = "Stateless tools for an assistant, as plugins of mcp-dispatch: a calculator (sympy, pint), a clock, a slug minter and chemical identities (rdkit). Distilled from precis-mcp."
+description = "Stateless tools for an assistant, as plugins of mcp-dispatch: a calculator (sympy, pint), a clock, a slug minter, names of words for ids and chemical identities (rdkit). Distilled from precis-mcp."
 readme = "README.md"
 requires-python = ">=3.12"
 # distilled from precis-mcp, which is GPL-3.0-or-later
@@ -37,6 +37,7 @@ calc = "precis_static.calc:Calc"
 time = "precis_static.time:Time"
 random = "precis_static.random:Random"
 chem = "precis_static.chem:Chem"
+words = "precis_static.words:Words"
 
 # Reticula finds its plugins under a group of its own.
 [project.entry-points."reticula.plugins"]
@@ -44,6 +45,7 @@ calc = "precis_static.calc:Calc"
 time = "precis_static.time:Time"
 random = "precis_static.random:Random"
 chem = "precis_static.chem:Chem"
+words = "precis_static.words:Words"
 
 [dependency-groups]
 dev = [

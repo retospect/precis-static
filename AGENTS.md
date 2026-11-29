@@ -1,6 +1,6 @@
 # AGENTS.md: precis-static
 
-Stateless tools as plugins of mcp-dispatch: `calc`, `time`, `random`, `chem`. Before you write or change a plugin, read `uv run mcp-dispatch guide`; before you finish, `uv run mcp-dispatch check` must print ok.
+Stateless tools as plugins of mcp-dispatch: `calc`, `time`, `random`, `chem`, `words`. Before you write or change a plugin, read `uv run mcp-dispatch guide`; before you finish, `uv run mcp-dispatch check` must print ok.
 
 ## Set up, test
 
@@ -32,6 +32,9 @@ src/precis_static/
   time/_hints.py    follow-up calls for refusals
   random/__init__.py  Random: random/slug
   chem/__init__.py  Chem: chem/mol, chem/rxn. canonical(), parse_reaction()
+  words/__init__.py  Words: words/of, words/read and package imports
+  words/spoken.py   to_words(), to_number(): a key's last bits as words and back
+  words/lists.py    the three lists of 128 words; a word's place is its seven bits
   <plugin>/skills/  the how-to guides of a plugin and their generated index.json
 tests/
 ```
@@ -52,4 +55,5 @@ tests/
 - calc does not bound time or memory.
 - The guides have not been through a trial.
 - `time` reads the server's zone once, when the plugin is made.
+- The lists of `words` are a contract: an edit renames keys on every host that shows the names, and a test pins their hash. Reticula and precis-mcp still carry their own copies of the lists; Reticula's word handles read them another way (the top seven of an address's last 28 bits first), so a note's words there are not its words here.
 - The reaction classifier and the composition estimates of precis-mcp would fit here and were not moved (README, "What stayed").
