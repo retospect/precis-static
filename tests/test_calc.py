@@ -431,3 +431,40 @@ class TestConversionDetectorDoesNotStealMath:
 
     def test_integrate_still_sympy(self, calc: Eval) -> None:
         assert "cos" in calc("integrate(sin(x), x)")
+
+
+# ── what read wrong to the pass that wrote these tests ────────────────
+
+
+def test_a_sum_of_numbers_is_worked_out_and_not_echoed() -> None:
+    from precis_static.calc import evaluate
+
+    assert evaluate("Sum(n, (n, 1, 10))") == "Sum(n, (n, 1, 10)) = 55"
+    assert evaluate("Product(n, (n, 1, 5))") == "Product(n, (n, 1, 5)) = 120"
+
+
+def test_an_identity_shows_what_it_simplifies_to() -> None:
+    from precis_static.calc import evaluate
+
+    assert evaluate("sin(x)**2 + cos(x)**2") == "sin(x)**2 + cos(x)**2 = 1"
+    # what is already as simple as it gets stays as written
+    assert evaluate("sqrt(2)") == "sqrt(2) = sqrt(2)"
+
+
+def test_equals_between_expressions_is_an_equation() -> None:
+    from precis_static.calc import evaluate
+
+    # Python's `==` asks whether two objects are the same and said False
+    assert evaluate("x == 3") == "x == 3 = Eq(x, 3)"
+    assert evaluate("x != 3") == "x != 3 = Ne(x, 3)"
+    assert evaluate("2 == 2") == "2 == 2 = True"
+    assert evaluate("solve(x**2 == 4, x)") == "solve(x**2 == 4, x) = [-2, 2]"
+
+
+@pytest.mark.parametrize("q", ["x is y", "x is not y", "this is not math", "x in [x]"])
+def test_words_of_python_are_refused_and_say_so(q: str) -> None:
+    from precis_static._refuse import BadInput
+    from precis_static.calc import evaluate
+
+    with pytest.raises(BadInput, match="words of Python"):
+        evaluate(q)

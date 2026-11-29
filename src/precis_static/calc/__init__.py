@@ -148,7 +148,7 @@ def _answer(
     if not isinstance(expr, sympy.Basic):
         return f"{expr_str} = {expr}"
     result = _strip_angle_units(sympy, expr)
-    result = result if result.is_number else result.doit()
+    result = result.doit()
 
     # sympy reads any identifier as a free symbol, so ``one plus two`` or a
     # mistyped name comes back as it went in. A result equal to the input
@@ -172,6 +172,9 @@ def _answer(
             "more structure, e.g. solve(Eq(lhs, rhs), var).",
             next=EVAL % "solve(Eq(x+1, 3), x)",
         )
+    # ``sin(x)**2 + cos(x)**2`` comes back as written: show what it is
+    if str(result).replace(" ", "") == expr_str.replace(" ", ""):
+        result = simplified
     # ``3 feet`` comes back as ``3*feet``: the caller meant a quantity
     unit_note = ""
     if free_symbols and _is_unit_ish(expr_str):
@@ -571,12 +574,18 @@ class _Run:
         if isinstance(node, ast.Compare):
             if len(node.ops) != 1 or type(node.ops[0]) not in _COMPARE:
                 raise _refuse(
-                    "a comparison is one of == != < <= > >= between two values"
+                    "`is`, `in` and a chain of comparisons are words of Python,"
+                    " not part of an expression; a comparison is one of"
+                    " == != < <= > >= between two values"
                 )
-            compare = _COMPARE[type(node.ops[0])]
-            return _data(
-                compare(self.value(node.left), self.value(node.comparators[0]))
-            )
+            left, right = self.value(node.left), self.value(node.comparators[0])
+            # between expressions `==` is an equation, not "the same object"
+            if isinstance(left, sympy.Expr) or isinstance(right, sympy.Expr):
+                if isinstance(node.ops[0], ast.Eq):
+                    return _data(sympy.Eq(left, right))
+                if isinstance(node.ops[0], ast.NotEq):
+                    return _data(sympy.Ne(left, right))
+            return _data(_COMPARE[type(node.ops[0])](left, right))
         if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
             kind = {ast.List: list, ast.Tuple: tuple, ast.Set: set}[type(node)]
             return kind(self.value(item) for item in node.elts)
