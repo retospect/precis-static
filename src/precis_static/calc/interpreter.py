@@ -161,7 +161,10 @@ def _data(value: Any, depth: int = 0) -> Any:
     if isinstance(value, (types.GeneratorType, range)) or (
         hasattr(value, "__next__") and hasattr(value, "__iter__")
     ):
-        return [_data(v, depth + 1) for v in itertools.islice(value, 1000)]
+        items = list(itertools.islice(value, 1001))
+        if len(items) > 1000:
+            raise _refuse("the value has too many entries")
+        return [_data(v, depth + 1) for v in items]
     raise _refuse(f"a {type(value).__name__} is not a value calc works with")
 
 
@@ -288,7 +291,7 @@ class _Run:
             # Expose the numeric argument(s) and optional precision only.
             if len(node.args) > (1 if named == "Integer" else 2):
                 raise _refuse(f"{named} takes numeric arguments")
-            numbers = []
+            numbers: list[Any] = []
             for index, arg in enumerate(node.args):
                 text = _text(arg)
                 if (

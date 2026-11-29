@@ -1937,9 +1937,11 @@ def test_angle_markers_require_balanced_braces(q: str) -> None:
 def test_conversion_keeps_registry_definitions_and_caches_local(
     destination: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    import pint
+
     from precis_static.calc import units
 
-    baseline = units.pint.UnitRegistry()
+    baseline = pint.UnitRegistry()
     monkeypatch.setattr(units, "_UREG", baseline)
     before = set(baseline._units)
     factors = dict(baseline._cache.conversion_factor)
@@ -1971,3 +1973,10 @@ def test_function_inverse_is_rejected_before_class_lookup(
     with pytest.raises(BadInput):
         calc_module.evaluate("exp(x).inverse()")
     assert called == []
+
+
+def test_large_iterator_is_not_reported_as_a_complete_answer() -> None:
+    # There are 1001 primes below 7928.
+    with pytest.raises(BadInput, match="too many entries"):
+        calc_module.evaluate("primerange(2, 7928)")
+    assert len(calc_module.run("primerange(2, 7920)")) == 1000
