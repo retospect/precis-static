@@ -1931,3 +1931,23 @@ def test_separator_scans_only_the_keyword(pattern: Any, word: str) -> None:
 def test_angle_markers_require_balanced_braces(q: str) -> None:
     with pytest.raises(BadInput):
         calc_module.evaluate(q)
+
+
+@pytest.mark.parametrize("destination", ["m", "kg"])
+def test_conversion_keeps_registry_definitions_and_caches_local(
+    destination: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from precis_static.calc import units
+
+    baseline = units.pint.UnitRegistry()
+    monkeypatch.setattr(units, "_UREG", baseline)
+    before = set(baseline._units)
+    factors = dict(baseline._cache.conversion_factor)
+    q = f"2 nanofurlong to {destination}"
+    if destination == "m":
+        assert calc_module.evaluate(q).endswith("4.02336e-07 m")
+    else:
+        with pytest.raises(BadInput):
+            calc_module.evaluate(q)
+    assert set(baseline._units) == before
+    assert baseline._cache.conversion_factor == factors

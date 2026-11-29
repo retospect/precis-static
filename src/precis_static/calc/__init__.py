@@ -156,7 +156,7 @@ class Calc(Plugin):
 
 
 def __getattr__(name: str) -> Any:
-    # The registry is assigned lazily in units, so read its current value.
+    # Read the definition registry from its owning module.
     if name == "_UREG":
         from .units import _UREG
 

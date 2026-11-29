@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from copy import deepcopy
 from typing import Any
 
 import pint
@@ -64,10 +65,9 @@ _STANDALONE_UNIT_RE = re.compile(
     re.IGNORECASE,
 )
 
-# A single UnitRegistry is expensive to build (parses the full
-# definitions file) and safe to share: it's an immutable lookup table
-# once constructed. Cache it for the life of the process.
-_UREG: Any = None
+# Pint loads its bundled unit definitions once. Resolving a new prefix and
+# computing a conversion both mutate the working registry.
+_UREG: Any = pint.UnitRegistry()
 
 
 def _split_conversion(expr_str: str) -> tuple[str, str] | None:
@@ -109,10 +109,7 @@ def _is_unit_ish(expr_str: str) -> bool:
 
 
 def _unit_registry(pint: Any) -> Any:
-    global _UREG
-    if _UREG is None:
-        _UREG = pint.UnitRegistry()
-    return _UREG
+    return deepcopy(_UREG)
 
 
 def _parse_quantity(pint: Any, ureg: Any, text: str) -> Any:
