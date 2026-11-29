@@ -1,0 +1,43 @@
+# AGENTS.md: precis-static
+
+Stateless tools as plugins of mcp-dispatch: `calc`, `time`, `random`, `chem`. Before you write or change a plugin, read `uv run mcp-dispatch guide`; before you finish, `uv run mcp-dispatch check` must print ok.
+
+## Set up, test
+
+```
+uv sync
+uv run pytest
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+uv run mcp-dispatch check
+```
+
+## Layout
+
+```
+src/precis_static/
+  _refuse.py        BadInput(message, next), Unavailable: refusals as DispatchError; two number formats
+  calc/__init__.py  Calc: calc/eval. evaluate(), the guarded parser parse(), unit conversion, explicit angle units
+  time/__init__.py  Time: time/at, time/window. parse_instant(), resolve_window()
+  random/__init__.py  Random: random/slug
+  chem/__init__.py  Chem: chem/mol, chem/rxn. canonical(), parse_reaction()
+  <plugin>/skills/  the how-to guides of a plugin and their generated index.json
+tests/
+```
+
+## Rules
+
+- **What belongs here**: a tool whose answer depends on its arguments alone and that needs a library and nothing else. No database, no network, no key, no file, no state between calls. A tool that needs one of these stays with its host.
+- **One plugin per sub-package**, listed under both entry point groups in `pyproject.toml` (`mcp_dispatch.plugins`, `reticula.plugins`). An action ignores `call`: it is the host's, and these tools must work on any host.
+- **A heavy or optional library is imported inside the function** and its absence is answered with `Unavailable`, so that a host starts without it (`chem`).
+- **A refusal names the call to send**: `BadInput(message, next='get {"path": ..., ...}')`. The hint is a call as it is sent, and a test resolves every one.
+- **calc never gives an expression to `eval`.** It walks the syntax tree (`_Run`) and holds every value to be mathematics (`_data`). A method, a name or an option word is added to its lists only when it is mathematics and leads to no string, no class and no Python object. A way to run Python or to reach text is a defect; add its test to `tests/test_calc_guard.py` first. A test forbids `eval`, `exec` and `compile` in the module.
+- **Texts are the interface**: docstrings, skills and refusals are read by an assistant that acts on them. None has been tried with assistants here; the words of calc's and time's refusals were carried over from precis-mcp, where they were shaped by its call log.
+- Code style: ruff (line length 88), mypy strict on `src`.
+- Do not push or tag unless asked.
+
+## Known and open
+
+- calc does not bound time or memory.
+- The guides have not been through a trial.
+- `time` reads the server's zone once, when the plugin is made.
+- The reaction classifier and the composition estimates of precis-mcp would fit here and were not moved (README, "What stayed").

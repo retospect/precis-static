@@ -1,0 +1,19 @@
+{
+ "skills": {
+  "read-a-time": {
+   "title": "Read a time, convert it, or name a span",
+   "summary": "what time it is, a timestamp in another zone, how far away a moment is, and a phrase like \"last week\" as exact UTC bounds",
+   "answers": [
+    "what time is it now, and what day of the week?",
+    "how do I convert a time to another time zone?",
+    "how long until, or since, a date?",
+    "what are the exact dates of \"last week\" or \"last month\"?",
+    "is this epoch number seconds or milliseconds?"
+   ],
+   "uses": [
+    "time/at",
+    "time/window"
+   ]
+  }
+ }
+}

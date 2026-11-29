@@ -1,0 +1,142 @@
+"""The command line of mcp-dispatch, run in this project: a call as an
+assistant makes it, without a client."""
+
+from __future__ import annotations
+
+import pytest
+from mcp_dispatch import cli
+
+from tests.helpers import ROOT
+
+
+@pytest.fixture(autouse=True)
+def in_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
+    # the command line reads the project's settings from the working directory
+    monkeypatch.chdir(ROOT)
+
+
+def test_a_call_prints_the_answer(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["call", "get", "calc/eval", "q=3 ft to m"]) == 0
+    printed = capsys.readouterr()
+    assert printed.out == "3 ft = 0.9144 m\n"
+    assert printed.err == ""
+
+
+def test_a_call_as_its_json(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["call", "get", '{"path": "calc/eval", "q": "2+3*4"}']) == 0
+    assert capsys.readouterr().out == "2+3*4 = 14\n"
+
+
+def test_a_refusal_returns_one(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["call", "get", "calc/eval", "q=sin(30)"]) == 1
+    printed = capsys.readouterr()
+    assert printed.out == (
+        "[error:BadInput] sin(30): an angle argument needs an explicit unit\n"
+        "hint: sin(30 deg)? sin(30 rad)? (or build from pi: sin(pi/6))\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("words", "first"),
+    [
+        (
+            ["calc/eval", "q=__import__('os').getcwd()"],
+            "[error:BadInput] `.getcwd` is not a method calc knows.",
+        ),
+        (["calc/eval"], "[error:BadInput] calc/eval: `q` is missing"),
+        (["calc/eval", "q=3 feet"], "[error:BadInput] could not parse expression"),
+        (["time/at", "q=last week"], "[error:BadInput] 'last week' is a span of time"),
+        (
+            ["time/window", "q=someday"],
+            "[error:BadInput] could not resolve time window",
+        ),
+        (["random/slug", "len=0"], "[error:BadInput] `len` is a whole number"),
+        (["random/slug", "len=four"], "[error:BadInput] random/slug: `len`"),
+        (["chem/mol", "smiles=aspirin"], "[error:BadInput] cannot read 'aspirin'"),
+        (["chem/rxn", "smiles=CCO"], "[error:BadInput] a reaction is written"),
+        (["calc/nothing", "q=1"], "[error:NotFound]"),
+    ],
+)
+def test_each_refusal_returns_one(
+    capsys: pytest.CaptureFixture[str], words: list[str], first: str
+) -> None:
+    assert cli.main(["call", "get", *words]) == 1
+    assert capsys.readouterr().out.startswith(first)
+
+
+def test_a_call_through_the_wrong_tool_returns_one(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert cli.main(["call", "create", "calc/eval", "q=1+1"]) == 1
+    assert capsys.readouterr().out == (
+        "[error:BadInput] calc/eval goes through the `get` tool, not `create`\n"
+        "hint: nothing was done; send the same call with `get`\n"
+    )
+
+
+def test_every_package_answers_from_the_command_line(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # a value comes as text: the type hint turns "8" into a number
+    assert cli.main(["call", "get", "random/slug", "len=8", "alphabet=lower"]) == 0
+    slug = capsys.readouterr().out
+    assert len(slug) == 9 and slug.endswith("\n") and slug.strip().isalpha()
+
+    assert (
+        cli.main(["call", "get", "time/at", "q=2026-10-09T14:30:00Z", "to=Asia/Tokyo"])
+        == 0
+    )
+    printed = capsys.readouterr().out
+    assert "utc:   2026-10-09T14:30:00Z (Friday)" in printed
+    assert "Asia/Tokyo: 2026-10-09T23:30:00+09:00" in printed
+
+    assert cli.main(["call", "get", "time/window", "q=2026-10-01..2026-10-15"]) == 0
+    assert capsys.readouterr().out.startswith(
+        "window: 2026-10-01T00:00:00Z … 2026-10-15T00:00:00Z"
+    )
+
+    pytest.importorskip("rdkit")
+    assert cli.main(["call", "get", "chem/mol", "smiles=OC(=O)c1ccccc1OC(C)=O"]) == 0
+    assert "inchikey: BSYNRYMUTXBXSQ-UHFFFAOYSA-N" in capsys.readouterr().out
+    assert cli.main(["call", "get", "chem/rxn", "smiles=CCO.CC(=O)O>>CC(=O)OCC.O"]) == 0
+    assert "transform: 7b471a5207d392fb" in capsys.readouterr().out
+
+
+def test_a_guide_is_found_and_read(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["call", "search", "q=convert feet to metres", "t=skill"]) == 0
+    assert capsys.readouterr().out.startswith("- calculate-and-convert (calc): ")
+    assert cli.main(["call", "get", "skill/get", "name=read-a-time"]) == 0
+    assert "# Read a time, convert it, or name a span" in capsys.readouterr().out
+
+
+def test_help_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["help", "calc/eval"]) == 0
+    printed = capsys.readouterr().out
+    assert printed.startswith(
+        "calc/eval (tool: get): Evaluate one expression, or convert a quantity"
+        " to another unit.\n"
+    )
+    assert 'Example: get {"path": "calc/eval", "q": "3 ft to m"}' in printed
+    assert cli.main(["help", "time/"]) == 0
+    printed = capsys.readouterr().out
+    assert "- time/at: " in printed and "- time/window: " in printed
+    assert cli.main(["help"]) == 0
+    printed = capsys.readouterr().out
+    for name in ("calc", "chem", "random", "time", "skill"):
+        assert f"\n- {name}: " in printed
+
+
+def test_the_check_is_ok(capsys: pytest.CaptureFixture[str]) -> None:
+    assert cli.main(["check"]) == 0
+    printed = capsys.readouterr().out
+    assert printed.startswith("ok: 4 packages, 6 published methods, 3 skills.")
+    assert printed.count("\n") == 1
+
+
+def test_the_check_is_ok_under_reticulas_group(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert cli.main(["check", "--group", "reticula.plugins"]) == 0
+    assert capsys.readouterr().out.startswith(
+        "ok: 4 packages, 6 published methods, 3 skills."
+    )

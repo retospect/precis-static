@@ -1,0 +1,19 @@
+{
+ "skills": {
+  "compare-molecules": {
+   "title": "Tell whether two SMILES are the same molecule or reaction",
+   "summary": "canonical SMILES, formula, mass and InChIKey of a molecule, and the identity keys of a reaction, to compare structures written differently",
+   "answers": [
+    "are these two SMILES the same compound?",
+    "what is the molecular formula or molar mass of this SMILES?",
+    "what is the InChIKey of a molecule?",
+    "are these two reaction SMILES the same reaction?",
+    "how do I write a SMILES in its canonical form?"
+   ],
+   "uses": [
+    "chem/mol",
+    "chem/rxn"
+   ]
+  }
+ }
+}

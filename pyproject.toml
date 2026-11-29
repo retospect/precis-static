@@ -1,0 +1,94 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "precis-static"
+version = "0.1.0.dev0"
+description = "Stateless tools for an assistant, as plugins of mcp-dispatch: a calculator (sympy, pint), a clock, a slug minter and chemical identities (rdkit). Distilled from precis-mcp."
+readme = "README.md"
+requires-python = ">=3.12"
+# distilled from precis-mcp, which is GPL-3.0-or-later
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Reto Stamm", email = "reto@retostamm.com" }]
+keywords = ["mcp", "mcp-dispatch", "plugins", "calculator", "units", "time", "rdkit"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = [
+    "mcp-dispatch>=0.1.0,<0.2",
+    # calc: a computer-algebra system and a curated unit registry
+    "sympy>=1.14.0",
+    "pint>=0.23",
+]
+
+[project.optional-dependencies]
+# chem: canonical forms and identity keys of molecules and reactions
+chem = ["rdkit>=2023.9"]
+
+# One plugin per package: the name is the first part of a path (calc/eval).
+[project.entry-points."mcp_dispatch.plugins"]
+calc = "precis_static.calc:Calc"
+time = "precis_static.time:Time"
+random = "precis_static.random:Random"
+chem = "precis_static.chem:Chem"
+
+# Reticula finds its plugins under a group of its own.
+[project.entry-points."reticula.plugins"]
+calc = "precis_static.calc:Calc"
+time = "precis_static.time:Time"
+random = "precis_static.random:Random"
+chem = "precis_static.chem:Chem"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-timeout>=2.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "rdkit>=2023.9",
+]
+
+# mcp-dispatch is not on PyPI yet: it is taken from the checkout beside this one.
+[tool.uv.sources]
+mcp-dispatch = { path = "../mcp-dispatch", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/precis_static"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", ]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "RUF012", "SIM102", "SIM105", "SIM108"]
+
+[tool.ruff.format]
+exclude = ["*.md"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+# sympy, pint and rdkit are used through their untyped surfaces
+module = ["sympy.*", "pint.*", "rdkit.*", "mpmath.*"]
+ignore_missing_imports = true
+follow_untyped_imports = false
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disallow_incomplete_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 60
