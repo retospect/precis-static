@@ -1838,3 +1838,11 @@ def test_new_sympy_exports_do_not_extend_calc(monkeypatch: pytest.MonkeyPatch) -
 )
 def test_only_calculation_entry_points_are_exposed(name: str) -> None:
     assert name not in calc_module._names()
+
+
+@pytest.mark.parametrize(
+    "q", ["Rational(4, 6, 1)", "Float((0, 1, 0, 1))", "RealNumber((0, 1, 0, 1))"]
+)
+def test_numeric_constructors_take_numbers_in_public_form(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)

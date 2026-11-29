@@ -248,14 +248,26 @@ class _Run:
         named = func.id if isinstance(func, ast.Name) else None
         if named in ("Symbol", "Dummy", "Wild", "symbols", "MatrixSymbol"):
             return self.symbol(named, node)
-        if named in ("Integer", "Float", "Rational"):
-            # the tokenizer writes a number's digits as text
-            digits = [
-                text if (text := _text(arg)) is not None and _DIGITS_RE.match(text)
-                else self.value(arg)
-                for arg in node.args
-            ]  # fmt: skip
-            return _data(getattr(sympy, named)(*digits, **self.options(node)))
+        if named in ("Integer", "Float", "RealNumber", "Rational"):
+            # SymPy also accepts private constructor forms used for pickling.
+            # Expose the numeric argument(s) and optional precision only.
+            if len(node.args) > (1 if named == "Integer" else 2):
+                raise _refuse(f"{named} takes numeric arguments")
+            numbers = []
+            for index, arg in enumerate(node.args):
+                text = _text(arg)
+                if (
+                    text is not None
+                    and (index == 0 or named == "Rational")
+                    and _DIGITS_RE.fullmatch(text)
+                ):
+                    numbers.append(text)
+                    continue
+                value = self.value(arg)
+                if not isinstance(value, (int, float, complex, sympy.Expr)):
+                    raise _refuse(f"{named} takes numeric arguments")
+                numbers.append(value)
+            return _data(getattr(sympy, named)(*numbers, **self.options(node)))
         classes = False
         if named == "Function":
             raise _refuse("a function of your own is written f(x), with one letter")
