@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "mcp-dispatch>=0.1.0,<0.2",
+    "mcp-dispatch>=0.1.1,<0.2",
     # calc: a computer-algebra system and a curated unit registry
     "sympy>=1.14.0",
     "pint>=0.23",
@@ -54,9 +54,6 @@ dev = [
     "rdkit>=2023.9",
 ]
 
-# mcp-dispatch is not on PyPI yet: it is taken from the checkout beside this one.
-[tool.uv.sources]
-mcp-dispatch = { path = "../mcp-dispatch", editable = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/precis_static"]

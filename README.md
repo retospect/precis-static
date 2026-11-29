@@ -78,7 +78,7 @@ uv run mcp-dispatch check        # what an assistant reads is in order
 uv run mcp-dispatch update       # after a change to a skill
 ```
 
-Until mcp-dispatch is on PyPI it is taken from the checkout beside this one (`[tool.uv.sources]`).
+mcp-dispatch comes from PyPI (`mcp-dispatch>=0.1.1,<0.2`).
 
 ## Licence
 
