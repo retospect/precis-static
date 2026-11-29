@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+import inspect
 import itertools
 import keyword
 import operator
@@ -199,7 +200,7 @@ class _Run:
             return self.call(node)
         if isinstance(node, ast.Attribute):
             found = self.attribute(node)
-            if callable(found):
+            if inspect.isroutine(found):
                 raise _refuse(f"`.{node.attr}` is a method: call it")
             return _data(found)
         if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
@@ -260,10 +261,20 @@ class _Run:
             return self.names[name]
         raise _refuse(f"{name!r} is not a name calc knows")
 
-    def attribute(self, node: ast.Attribute) -> Any:
+    def attribute(self, node: ast.Attribute, *, method: bool = False) -> Any:
         if node.attr not in _METHODS:
             raise _refuse(f"`.{node.attr}` is not a method calc knows")
-        return getattr(self.value(node.value), node.attr)
+        base = self.value(node.value)
+        if node.attr == "inverse" and not isinstance(
+            base, (sympy.MatrixExpr, sympy.Quaternion)
+        ):
+            raise _refuse("inverse needs a matrix expression or a quaternion")
+        if method and not (
+            isinstance(base, (sympy.Basic, sympy.MatrixBase))
+            and inspect.isfunction(inspect.getattr_static(type(base), node.attr, None))
+        ):
+            raise _refuse(f"`.{node.attr}` is not a mathematical method on this value")
+        return getattr(base, node.attr)
 
     # --- calls
 
@@ -298,7 +309,7 @@ class _Run:
         if named is not None:
             fn = self.named(named)
         elif isinstance(func, ast.Attribute):
-            fn = self.attribute(func)
+            fn = self.attribute(func, method=True)
             classes = func.attr in _TAKE_CLASSES
         elif (
             isinstance(func, ast.Call)

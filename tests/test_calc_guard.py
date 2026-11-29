@@ -1951,3 +1951,23 @@ def test_conversion_keeps_registry_definitions_and_caches_local(
             calc_module.evaluate(q)
     assert set(baseline._units) == before
     assert baseline._cache.conversion_factor == factors
+
+
+def test_a_callable_mathematical_property_is_still_a_property() -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate("Eq(Lambda(x, x+1), y).lhs(2)")
+
+
+def test_function_inverse_is_rejected_before_class_lookup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    called = []
+
+    def traced(*args: Any) -> Any:
+        called.append(True)
+        return sympy.log
+
+    monkeypatch.setattr(sympy.exp, "inverse", traced)
+    with pytest.raises(BadInput):
+        calc_module.evaluate("exp(x).inverse()")
+    assert called == []
