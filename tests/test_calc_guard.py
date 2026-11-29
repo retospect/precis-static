@@ -1890,3 +1890,9 @@ def test_internal_diagnostics_stay_out_of_refusals(
     assert "private diagnostic" not in error.value.render()
     assert error.value.hint
     assert not calc_module._IN_CALC.get()
+
+
+@pytest.mark.parametrize("q", ["None", "[None]", "x.is_integer", "ask(x > 0)"])
+def test_unknown_or_missing_values_are_refused(q: str) -> None:
+    with pytest.raises(BadInput):
+        calc_module.evaluate(q)

@@ -115,7 +115,7 @@ def _names() -> dict[str, Any]:
 def _data(value: Any, depth: int = 0) -> Any:
     """``value`` if it is mathematics, else a refusal. A generator is read
     into a list; a number of mpmath becomes sympy's."""
-    if value is None or isinstance(value, (bool, int, float, complex)):
+    if type(value) in (bool, int, float, complex):
         return value
     if isinstance(value, (sympy.Basic, sympy.MatrixBase)):
         if isinstance(value, Str):
@@ -165,7 +165,7 @@ class _Run:
                 )
             if isinstance(node.value, (bytes, type(...))):
                 raise _refuse(f"{node.value!r} is not part of an expression")
-            return node.value
+            return _data(node.value)
         if isinstance(node, ast.Name):
             found = self.named(node.id)
             if isinstance(found, type) or callable(found):
@@ -331,7 +331,7 @@ class _Run:
         if rest and kind != "MatrixSymbol":
             raise _refuse(f"{kind} takes one name")
         flags = self.options(node, kind)
-        if not all(isinstance(flag, bool) or flag is None for flag in flags.values()):
+        if not all(isinstance(flag, bool) for flag in flags.values()):
             raise _refuse(f"an assumption of {kind} is true or false")
         return _data(getattr(sympy, kind)(name, *rest, **flags))
 
