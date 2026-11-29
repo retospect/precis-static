@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-import tokenize
 from typing import Any
 
 import sympy
@@ -35,10 +34,12 @@ def evaluate(expr_str: str) -> str:
     # unit-marker symbols, the trig wrappers resolve them and refuse a bare
     # numeric argument; symbolic arguments stay sympy's own.
     used: dict[str, Any] = {"inv_value": None}
-    local_dict = _angle_locals(sympy, used)
     try:
+        local_dict = _angle_locals(sympy, used)
         tree = parse(_mark_angle_units(expr_str), local_dict)
-    except (SyntaxError, tokenize.TokenError, ValueError, TypeError) as e:
+    except BadInput:
+        raise
+    except Exception as e:
         if _is_unit_ish(expr_str):
             raise BadInput(
                 f"could not parse expression: {expr_str!r}. That looks "
@@ -54,11 +55,10 @@ def evaluate(expr_str: str) -> str:
         return _answer(expr_str, tree, local_dict, used)
     except BadInput:
         raise
-    except (Exception, RecursionError) as e:
+    except Exception as e:
         # whatever sympy raises is an answer, not a crash of the host
-        why = " ".join(str(e).split())[:160] or type(e).__name__
         raise BadInput(
-            f"could not evaluate {expr_str!r}: {why}",
+            f"could not evaluate {expr_str!r}: {type(e).__name__}",
             next=EVAL % "integrate(sin(x), x)",
         ) from e
     finally:

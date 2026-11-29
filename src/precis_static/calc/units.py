@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import tokenize
 from typing import Any
 
 import pint
@@ -155,9 +154,10 @@ def _try_unit_conversion(expr_str: str) -> str | None:
     if split is None:
         return None
     src, dst = split
-    ureg = _unit_registry(pint)
     try:
+        ureg = _unit_registry(pint)
         converted = _parse_quantity(pint, ureg, src).to(dst)
+        return f"{src} = {_format_quantity(converted)}"
     except pint.UndefinedUnitError as e:
         raise BadInput(
             f"unknown unit in {expr_str!r}: {e}. Use a full, explicit unit "
@@ -170,19 +170,8 @@ def _try_unit_conversion(expr_str: str) -> str | None:
             f"incompatible units in {expr_str!r}: {e}",
             next=EVAL % "3 ft to m",
         ) from e
-    except (
-        pint.PintError,
-        ValueError,
-        TypeError,
-        AssertionError,
-        SyntaxError,
-        tokenize.TokenError,
-    ) as e:
-        # Everything else pint can throw (bad offset arithmetic, parse
-        # gaps): keep the agent-facing message short + structural.
+    except Exception as e:
         raise BadInput(
-            f"could not convert {expr_str!r}: {str(e) or type(e).__name__}",
+            f"could not convert {expr_str!r}: {type(e).__name__}",
             next=EVAL % "3 ft to m",
         ) from e
-
-    return f"{src} = {_format_quantity(converted)}"

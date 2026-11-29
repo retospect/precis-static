@@ -1867,3 +1867,26 @@ def test_only_mathematical_options_reach_the_library(
     with pytest.raises(BadInput):
         calc_module.evaluate(q)
     assert capsys.readouterr().out == ""
+
+
+def test_conversion_arithmetic_errors_are_refusals() -> None:
+    with pytest.raises(BadInput, match="could not convert"):
+        calc_module.evaluate("1 m / 0 to cm")
+
+
+@pytest.mark.parametrize("stage", ["parse", "_Run", "_format_quantity"])
+def test_internal_diagnostics_stay_out_of_refusals(
+    stage: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from precis_static.calc import _evaluate, units
+
+    def fails(*args: Any, **kwargs: Any) -> Any:
+        raise RecursionError("private diagnostic from library")
+
+    converting = stage == "_format_quantity"
+    monkeypatch.setattr(units if converting else _evaluate, stage, fails)
+    with pytest.raises(BadInput) as error:
+        calc_module.evaluate("1 m to cm" if converting else "2+2")
+    assert "private diagnostic" not in error.value.render()
+    assert error.value.hint
+    assert not calc_module._IN_CALC.get()
