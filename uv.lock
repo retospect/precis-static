@@ -541,15 +541,15 @@ wheels = [
 
 [[package]]
 name = "mcp-dispatch"
-version = "0.2.0"
+version = "0.3.0.dev1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastembed" },
     { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ab/cd/caed5ec830932bd07dafc985af561d78de32d7e9409d9aeab4d02ad392e5/mcp_dispatch-0.2.0.tar.gz", hash = "sha256:9a252ef82110124473dc1af9d9c50a2cfbf61430d4c652ecc4ece26748081c89", size = 174345, upload-time = "2026-11-29T22:26:34.721Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a5/90/60d075ec75d9802d796f6324ccd3afaa59f418bedf11cff0a6e33cff1695/mcp_dispatch-0.3.0.dev1.tar.gz", hash = "sha256:1fcafe7f0d54b81b53bb260c56a7439ed20513c2e0dc950ceee6c0b0c0885114", size = 186088, upload-time = "2026-12-03T12:32:49.308Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/40/3a/76f14754c8c1fa02b5763153ec05022174edbb694750da29c86b85387e37/mcp_dispatch-0.2.0-py3-none-any.whl", hash = "sha256:7b162f2c0490b1ec6e73bbf09aa14dff65df6b63674d8ead789e50882bf8edc0", size = 63596, upload-time = "2026-11-29T22:26:33.437Z" },
+    { url = "https://files.pythonhosted.org/packages/91/01/28501e17366d14853d4c8c47685280ecb7535cf8c69bec294ade53901d15/mcp_dispatch-0.3.0.dev1-py3-none-any.whl", hash = "sha256:958180665a3c667a2835739651f9564ef3e1e58f7731c880e7def437d7069c8b", size = 69663, upload-time = "2026-12-03T12:32:47.685Z" },
 ]
 
 [[package]]
@@ -989,7 +989,7 @@ wheels = [
 
 [[package]]
 name = "precis-static"
-version = "0.1.0.dev0"
+version = "0.1.0.dev1"
 source = { editable = "." }
 dependencies = [
     { name = "mcp-dispatch" },
@@ -1013,7 +1013,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mcp-dispatch", specifier = ">=0.2.0,<0.3" },
+    { name = "mcp-dispatch", specifier = ">=0.3.0.dev1,<0.4" },
     { name = "pint", specifier = ">=0.23" },
     { name = "rdkit", marker = "extra == 'chem'", specifier = ">=2023.9" },
     { name = "sympy", specifier = ">=1.14.0" },

@@ -39,7 +39,7 @@ RETICULA = "reticula.plugins"
 def dispatch() -> Dispatch:
     """A host as the check builds it: the plugins found by their entry point,
     the skills read from their files."""
-    found = Dispatch(skills_from="files")
+    found = Dispatch()
     assert found.find_plugins() == NAMES
     return found
 
@@ -56,7 +56,7 @@ def test_everything_an_assistant_reads_is_in_order(dispatch: Dispatch) -> None:
 
 
 def test_the_same_under_reticulas_group() -> None:
-    dispatch = Dispatch(group=RETICULA, skills_from="files")
+    dispatch = Dispatch(group=RETICULA)
     assert dispatch.find_plugins() == NAMES
     assert problems(dispatch) == []
     assert sorted(dispatch.registry.skills) == SKILLS
@@ -87,19 +87,18 @@ def test_both_groups_name_the_same_five_classes() -> None:
         assert ours[name].load() is theirs[name].load()
 
 
-def test_a_running_host_reads_the_generated_index() -> None:
-    # ``skills_from="index"`` is what a server uses: it refuses to start
-    # when skills/index.json does not list the files that are there
-    dispatch = Dispatch(skills_from="index")
+def test_a_running_host_reads_the_skills_from_their_files() -> None:
+    # nothing is generated: a host that finds the plugins by their entry
+    # points reads each skill from its file, as a registry built by hand does
+    dispatch = Dispatch()
     assert dispatch.find_plugins() == NAMES
     assert sorted(dispatch.registry.skills) == SKILLS
-    by_files = Dispatch(skills_from="files")
-    by_files.find_plugins()
+    by_hand = build_registry()
     for name in SKILLS:
-        assert (
-            dispatch.registry.skills[name].entry()
-            == by_files.registry.skills[name].entry()
-        )
+        skill = dispatch.registry.skills[name]
+        assert skill == by_hand.skills[name]
+        assert skill.file.is_file()
+    assert not list((ROOT / "src").glob("**/skills/index.json"))
 
 
 def test_eight_actions_all_through_get_and_no_search(dispatch: Dispatch) -> None:

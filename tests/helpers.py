@@ -44,7 +44,7 @@ def clock(now: datetime = NOW, zone: tzinfo = ZURICH) -> Time:
 
 
 def build_registry() -> Registry:
-    registry = Registry(skills_from="files")
+    registry = Registry()
     registry.register("calc", Calc)
     registry.register("chem", Chem)
     registry.register("random", Random)

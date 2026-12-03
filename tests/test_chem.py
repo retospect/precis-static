@@ -361,7 +361,7 @@ def no_rdkit(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_without_rdkit_the_plugin_still_registers(no_rdkit: None) -> None:
-    registry = Registry(skills_from="files")
+    registry = Registry()
     package = registry.register("chem", Chem)
     assert sorted(package.actions) == ["mol", "rxn"]
     assert "compare-molecules" in registry.skills
@@ -384,7 +384,7 @@ def test_without_rdkit_the_plugin_still_registers(no_rdkit: None) -> None:
 def test_without_rdkit_each_call_says_so(
     no_rdkit: None, path: str, smiles: str
 ) -> None:
-    registry = Registry(skills_from="files")
+    registry = Registry()
     registry.register("chem", Chem)
     answer = command.answer(registry, "get", {"path": path, "smiles": smiles})
     assert answer == UNAVAILABLE
