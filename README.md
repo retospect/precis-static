@@ -101,7 +101,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run mcp-dispatch check        # what an assistant reads is in order
 ```
 
-mcp-dispatch comes from PyPI (`mcp-dispatch>=0.3.0.dev1,<0.4`).
+mcp-dispatch comes from PyPI (`mcp-dispatch>=0.3.0,<0.4`).
 
 ## Licence
 

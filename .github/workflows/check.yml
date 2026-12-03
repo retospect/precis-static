@@ -2,7 +2,7 @@ name: Check
 
 on:
   push:
-    branches: [next]
+    branches: [main, next]
   pull_request:
   # workflow.yml runs these checks on the tagged commit before it builds
   workflow_call:
