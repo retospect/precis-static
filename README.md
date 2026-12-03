@@ -99,10 +99,9 @@ uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run mcp-dispatch check        # what an assistant reads is in order
-uv run mcp-dispatch update       # after a change to a skill
 ```
 
-mcp-dispatch comes from PyPI (`mcp-dispatch>=0.1.1,<0.2`).
+mcp-dispatch comes from PyPI (`mcp-dispatch>=0.3.0.dev1,<0.4`).
 
 ## Licence
 

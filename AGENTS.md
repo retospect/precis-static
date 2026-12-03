@@ -35,7 +35,7 @@ src/precis_static/
   words/__init__.py  Words: words/of, words/read and package imports
   words/spoken.py   to_words(), to_number(): a key's last bits as words and back
   words/lists.py    the three lists of 128 words; a word's place is its seven bits
-  <plugin>/skills/  the how-to guides of a plugin and their generated index.json
+  <plugin>/skills/  the how-to guides of a plugin, read from their files
 tests/
 ```
 
