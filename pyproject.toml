@@ -25,6 +25,9 @@ dependencies = [
     # calc: a computer-algebra system and a curated unit registry
     "sympy>=1.14.0",
     "pint>=0.23",
+    # time: the zone database as data, so that the zones `zoneinfo` knows do
+    # not depend on the host (some systems ship without the legacy names)
+    "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]
