@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "precis-static"
-version = "0.1.1"
+version = "0.1.2"
 description = "Stateless tools for an assistant, as plugins of mcp-dispatch: a calculator (sympy, pint), a clock, a slug minter, names of words for ids and chemical identities (rdkit). Distilled from precis-mcp."
 readme = "README.md"
 requires-python = ">=3.12"
