@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import re
 from typing import Any
 
 import sympy
@@ -19,7 +20,21 @@ from .angles import (
 )
 from .guard import _IN_CALC
 from .interpreter import _data, _Run, parse
+from .names import _OTHER_NAMES
 from .units import _is_unit_ish, _try_unit_conversion
+
+#: Names of :data:`_OTHER_NAMES` that are also written between two values,
+#: as an operator (``7 mod 3``, ``5 choose 2``). calc has no such operator.
+_INFIX_WORDS = frozenset({"mod", "choose", "ncr", "pow"})
+_INFIX_RE = re.compile(r"(?<=[\w)\]])\s+([A-Za-z]+)\s+(?=[\w(\[])")
+
+
+def _infix_word(expr_str: str) -> str | None:
+    """A word of :data:`_INFIX_WORDS` that stands between two values."""
+    for found in _INFIX_RE.finditer(expr_str):
+        if found.group(1).lower() in _INFIX_WORDS:
+            return found.group(1)
+    return None
 
 
 def evaluate(expr_str: str) -> str:
@@ -40,6 +55,14 @@ def evaluate(expr_str: str) -> str:
     except BadInput:
         raise
     except Exception as e:
+        word = _infix_word(expr_str)
+        if word is not None:
+            written, example = _OTHER_NAMES[word.lower()]
+            raise BadInput(
+                f"could not parse expression: {expr_str!r}. calc has no "
+                f"operator {word!r}: write {written}.",
+                next=EVAL % example,
+            ) from e
         if _is_unit_ish(expr_str):
             raise BadInput(
                 f"could not parse expression: {expr_str!r}. That looks "

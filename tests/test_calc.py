@@ -298,6 +298,48 @@ class TestErrorEnvelopeShape:
         assert refused.value.hint == f'get {{"path": "calc/eval", "q": "{example}"}}'
         self._assert_envelope(registry, refused.value)
 
+    @pytest.mark.parametrize(
+        ("q", "word", "written", "example"),
+        [
+            ("7 mod 3", "mod", "Mod(a, b), or a % b", "Mod(17, 5)"),
+            # the word is read without regard to case, and shown as sent
+            ("2^200 MOD 7919 + 1", "MOD", "Mod(a, b), or a % b", "Mod(17, 5)"),
+            ("(x + 1) mod (x - 1)", "mod", "Mod(a, b), or a % b", "Mod(17, 5)"),
+            ("5 choose 2", "choose", "binomial(n, k)", "binomial(5, 2)"),
+            ("2 pow 10", "pow", "a**b", "2**10"),
+        ],
+    )
+    def test_a_function_written_as_an_operator(
+        self,
+        registry: Registry,
+        calc: Eval,
+        q: str,
+        word: str,
+        written: str,
+        example: str,
+    ) -> None:
+        with pytest.raises(BadInput) as refused:
+            calc(q)
+        assert refused.value.message == (
+            f"could not parse expression: {q!r}. calc has no operator {word!r}: "
+            f"write {written}."
+        )
+        assert refused.value.hint == f'get {{"path": "calc/eval", "q": "{example}"}}'
+        self._assert_envelope(registry, refused.value)
+
+    @pytest.mark.parametrize("q", ["7 xor 3", "7 round 3", "mod 3", "7 mod"])
+    def test_another_word_between_two_values_is_a_plain_parse_error(
+        self, registry: Registry, calc: Eval, q: str
+    ) -> None:
+        """Only a word calc can rewrite gets the note, and only between two
+        values."""
+        with pytest.raises(BadInput) as refused:
+            calc(q)
+        assert refused.value.render() == (
+            f"[error:BadInput] could not parse expression: {q!r}\n"
+            f"hint: {HINT_ARITHMETIC}"
+        )
+
     def test_not_python_envelope(self, registry: Registry, calc: Eval) -> None:
         with pytest.raises(BadInput) as refused:
             calc("x.name")
