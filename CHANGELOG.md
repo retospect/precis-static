@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (4 Dec 2026)
+
+- **calc says how it writes a function it has under another name.** `round(x, 3)`, `mod(a, b)`, `ceil(x)` and about twenty more names from Python and pocket calculators (`int`, `float`, `pow`, `log10`, `arcsin`, `choose`, `mean`, ...) were refused with a list of sympy's functions and `solve(Eq(x+1, 3), x)` as the call to send. The refusal now reads "In calc that is N(x, digits), a decimal with that many significant digits." and its call shows that spelling. None of the names is accepted; any other unknown function is refused as before. Found in a trial of precis-mcp, where an assistant sent `round` and `mod`.
+- The guide `calculate-and-convert` names the three most likely ones under "When it refuses".
+
 ## 0.1.0 (3 Dec 2026)
 
 The first release meant for PyPI. Pre-alpha: the plugins and their texts may change with any release.
