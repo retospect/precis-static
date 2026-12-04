@@ -229,6 +229,42 @@ _MATH_NAMES = frozenset({
 
 #: Python's spellings of three functions sympy has under a capital letter
 _SPELLED = {"abs": "Abs", "max": "Max", "min": "Min"}
+#: A function written as Python or a pocket calculator names it, which calc
+#: has under another name: how calc writes it, and an expression that shows
+#: it. Keys are lower case. None of these is accepted as a name; the refusal
+#: of an unknown function reads its spelling and its example from here.
+_OTHER_NAMES: dict[str, tuple[str, str]] = {
+    "round": (
+        "N(x, digits), a decimal with that many significant digits",
+        "N(2/3, 4)",
+    ),
+    "float": ("N(x), or N(x, digits)", "N(1/3)"),
+    "evalf": ("N(x), or N(x, digits)", "N(1/3)"),
+    "mod": ("Mod(a, b), or a % b", "Mod(17, 5)"),
+    "ceil": ("ceiling(x)", "ceiling(7/2)"),
+    "int": ("floor(x), or ceiling(x)", "floor(7/2)"),
+    "truncate": ("floor(x), or ceiling(x)", "floor(7/2)"),
+    "pow": ("a**b", "2**10"),
+    "log10": ("log(x, 10)", "log(1000, 10)"),
+    "log2": ("log(x, 2)", "log(8, 2)"),
+    "arcsin": ("asin(x)", "asin(1)"),
+    "arccos": ("acos(x)", "acos(1/2)"),
+    "arctan": ("atan(x)", "atan(1)"),
+    "sgn": ("sign(x)", "sign(-2)"),
+    "fact": ("factorial(n)", "factorial(5)"),
+    "choose": ("binomial(n, k)", "binomial(5, 2)"),
+    "ncr": ("binomial(n, k)", "binomial(5, 2)"),
+    "comb": ("binomial(n, k)", "binomial(5, 2)"),
+    "degrees": ("deg(x)", "deg(pi)"),
+    "radians": ("rad(x)", "rad(180)"),
+    "hypot": ("sqrt(a**2 + b**2)", "sqrt(3**2 + 4**2)"),
+    "sum": (
+        "a + b, or Sum(f, (k, a, b)).doit() for a series",
+        "Sum(k, (k, 1, 10)).doit()",
+    ),
+    "mean": ("the arithmetic itself, (a + b + c)/3", "(1 + 2 + 3)/3"),
+    "average": ("the arithmetic itself, (a + b + c)/3", "(1 + 2 + 3)/3"),
+}
 #: the methods and properties an expression may use on a value
 _METHODS = frozenset(
     [

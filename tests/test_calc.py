@@ -14,6 +14,7 @@ from mcp_dispatch import Bound, DispatchError, Registry
 
 from precis_static._refuse import BadInput
 from precis_static.calc import Calc, evaluate
+from precis_static.calc.names import _OTHER_NAMES
 
 Eval = Callable[[str], str]
 
@@ -260,6 +261,41 @@ class TestErrorEnvelopeShape:
             "dsolve(Eq(f(x).diff(x), f(x)), f(x)).\n"
             f"hint: {HINT_SOLVE}"
         )
+        self._assert_envelope(registry, refused.value)
+
+    @pytest.mark.parametrize("name", sorted(_OTHER_NAMES))
+    def test_a_function_calc_has_under_another_name(
+        self, registry: Registry, calc: Eval, name: str
+    ) -> None:
+        # the refusal says how calc writes it, and its call shows that
+        written, example = _OTHER_NAMES[name]
+        with pytest.raises(BadInput) as refused:
+            calc(f"{name}(3)")
+        assert refused.value.render() == (
+            f"[error:BadInput] unknown function in expression: {name!r}. In "
+            f"calc that is {written}.\n"
+            f'hint: get {{"path": "calc/eval", "q": "{example}"}}'
+        )
+        self._assert_envelope(registry, refused.value)
+
+    @pytest.mark.parametrize(
+        ("q", "written", "example"),
+        [
+            # what an assistant sent in a trial of precis-mcp
+            ("round(2**200/7919, 3)", "N(x, digits)", "N(2/3, 4)"),
+            ("mod(2^200, 7919)", "Mod(a, b), or a % b", "Mod(17, 5)"),
+            # the name is read without regard to case
+            ("Ceil(7/2)", "ceiling(x)", "ceiling(7/2)"),
+            ("nCr(5, 2)", "binomial(n, k)", "binomial(5, 2)"),
+        ],
+    )
+    def test_another_name_as_it_is_sent(
+        self, registry: Registry, calc: Eval, q: str, written: str, example: str
+    ) -> None:
+        with pytest.raises(BadInput) as refused:
+            calc(q)
+        assert f"In calc that is {written}" in refused.value.message
+        assert refused.value.hint == f'get {{"path": "calc/eval", "q": "{example}"}}'
         self._assert_envelope(registry, refused.value)
 
     def test_not_python_envelope(self, registry: Registry, calc: Eval) -> None:

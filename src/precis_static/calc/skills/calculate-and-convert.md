@@ -58,6 +58,6 @@ An unknown unit is refused, never guessed. A quantity without `to` (`3 feet`) is
 
 - "is not a method calc knows", "is not a value calc works with", "the text ... is not part of an expression": calc evaluates mathematics, not Python. Write symbols and expressions without quotes, and use sympy's functions.
 - "could not evaluate ...: <reason>": the mathematics failed, and the reason is sympy's, such as a matrix that has no inverse.
-- "unknown function": a slip in a name, or a Python function such as `randint`. For a random name there is `random/slug`.
+- "unknown function": a slip in a name, or a Python function such as `randint`. For a random name there is `random/slug`. Where calc has the function under another name the refusal says which: `N(x, digits)` for `round`, `Mod(a, b)` for `mod`, `ceiling(x)` for `ceil`.
 - "simplifies to itself": words or a bare symbol came back unchanged. Give it an operation: `solve(Eq(lhs, rhs), x)`, `simplify(...)`.
 - A very large computation (`9**9**9`) does not come back. Ask for what you need of it, such as its number of digits by a logarithm.

@@ -31,6 +31,7 @@ from .names import (
     _METHODS,
     _OPTION_WORDS,
     _OPTIONS,
+    _OTHER_NAMES,
     _POSITIONAL_LIMITS,
     _SPELLED,
     _TAKE_CLASSES,
@@ -364,6 +365,13 @@ class _Run:
         name = _text(node.args[0]) if len(node.args) == 1 else None
         if name is None or node.keywords:
             raise _refuse("a function of your own is written f(x), with one letter")
+        other = _OTHER_NAMES.get(name.lower())
+        if other is not None:
+            written, example = other
+            raise BadInput(
+                f"unknown function in expression: {name!r}. In calc that is {written}.",
+                next=EVAL % example,
+            )
         if not _function_name(name):
             raise BadInput(
                 f"unknown function in expression: {name!r}. calc is sympy: "
