@@ -12,10 +12,19 @@ from typing import Any
 
 import pytest
 import sympy
+from sympy.parsing import sympy_parser
 
 import precis_static.calc as calc
 from precis_static import BadInput
-from precis_static.calc.names import _OPTION_WORDS, _OPTIONS
+from precis_static.calc import angles, guard, interpreter
+from precis_static.calc.names import (
+    _METHODS,
+    _OPTION_WORDS,
+    _OPTIONS,
+    _POSITIONAL_LIMITS,
+    _REFUSED_OPTIONS,
+    _WRITTEN,
+)
 
 
 # Exercise each admitted AST family with a mathematical result, independently
@@ -40,12 +49,13 @@ from precis_static.calc.names import _OPTION_WORDS, _OPTIONS
     ],
 )
 def test_expression_node_contract(query: str, expected: Any) -> None:
+    """Each supported expression node yields data or a public refusal."""
     if expected is None:
         with pytest.raises(BadInput):
             calc.evaluate(query)
     else:
-        value = calc.run(query)
-        assert calc._data(value) == expected
+        value = interpreter.run(query)
+        assert interpreter._data(value) == expected
 
 
 # These statements never enter a tree parsed in expression mode. Keep a
@@ -136,13 +146,15 @@ def _other_nodes() -> list[type[ast.AST]]:
 
 @pytest.mark.parametrize("kind", _other_nodes())
 def test_other_ast_nodes_are_never_values(kind: type[ast.AST]) -> None:
+    """Statement and helper nodes cannot pass as mathematical values."""
     with pytest.raises(BadInput):
-        calc._Run({}).value(ast.AST.__new__(kind))
+        interpreter._Run({}).value(ast.AST.__new__(kind))
 
 
 @pytest.mark.parametrize("name", sorted(set(keyword.kwlist) | set(dir(builtins))))
 def test_python_names_are_never_symbol_labels(name: str) -> None:
-    assert not calc._plain_name(name)
+    """Reserve Python keywords and builtins even inside explicit symbols."""
+    assert not interpreter._plain_name(name)
 
 
 @pytest.mark.parametrize(
@@ -169,15 +181,16 @@ def test_parser_limits_return_a_public_refusal(query: str) -> None:
 
 
 def test_long_plain_name_remains_one_symbol() -> None:
+    """A long valid label survives the symbol constructor intact."""
     name = "z" * 2048
-    assert calc.run(f"Symbol({name!r})").name == name
+    assert interpreter.run(f"Symbol({name!r})").name == name
 
 
 # The full enumeration uses inert operands. No backend is allowed to run
 # with one. Test each fixed parameter by position and/or keyword, two vararg
 # positions, arbitrary keyword capture, and options in the calculator schema.
 def _entry_points() -> dict[str, Any]:
-    return calc._names() | {name: getattr(sympy, name) for name in calc._WRITTEN}
+    return interpreter._names() | {name: getattr(sympy, name) for name in _WRITTEN}
 
 
 def _slots(name: str, obj: Any) -> Iterator[int | str]:
@@ -210,7 +223,7 @@ _OPERANDS = {
 
 
 # Collect the same method signatures even when the interpreter is broken.
-# Building these through calc.run() would let a regression remove test cases.
+# Building these through interpreter.run() would let a regression remove test cases.
 _x = sympy.Symbol("x")
 _RECEIVERS: dict[str, Any] = {
     "True": True,
@@ -240,40 +253,9 @@ _RECEIVERS: dict[str, Any] = {
 @pytest.mark.parametrize("query", _RECEIVERS)
 def test_audit_receiver_matches_its_expression(query: str) -> None:
     """Each independent method fixture represents the advertised expression."""
-    actual = calc.run(query)
+    actual = interpreter.run(query)
     assert type(actual) is type(_RECEIVERS[query])
     assert actual == _RECEIVERS[query]
-
-
-def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
-    if "slot" not in metafunc.fixturenames:
-        return
-    methods = "method_slot" in metafunc.fixturenames
-    fields = (
-        ("receiver", "method_slot", "slot", "kind")
-        if methods
-        else ("entry", "slot", "kind")
-    )
-    cases: list[tuple[Any, ...]] = []
-    if metafunc.config.getoption("markexpr") != "not calc_enumeration":
-        if methods:
-            for query, value in _RECEIVERS.items():
-                for method in sorted(calc._METHODS):
-                    if inspect.isfunction(
-                        inspect.getattr_static(type(value), method, None)
-                    ):
-                        for slot in dict.fromkeys(
-                            _slots("." + method, getattr(value, method))
-                        ):
-                            cases.extend(
-                                (query, method, slot, kind) for kind in _OPERANDS
-                            )
-        else:
-            for name, obj in sorted(_entry_points().items()):
-                if callable(obj):
-                    for slot in dict.fromkeys(_slots(name, obj)):
-                        cases.extend((name, slot, kind) for kind in _OPERANDS)
-    metafunc.parametrize(fields, cases)
 
 
 def _unexpected_call(*args: Any, **kwargs: Any) -> Any:
@@ -304,40 +286,80 @@ def _application(func: ast.expr, slot: int | str, kind: str) -> ast.Call:
     return ast.Call(func=func, args=args, keywords=keywords)
 
 
+def _check_slots(
+    runner: interpreter._Run, func: ast.expr, operation: str, target: Any
+) -> None:
+    for slot in dict.fromkeys(_slots(operation, target)):
+        # Once the signature itself forbids a slot, its value is immaterial.
+        # Check the reason so an unrelated refusal cannot hide a new grant.
+        reason = None
+        if isinstance(slot, str) and operation != "Function":
+            if (
+                slot not in _OPTIONS.get(operation, ())
+                and (operation, slot) not in _OPTION_WORDS
+            ):
+                reason = "not an option calc takes"
+        if isinstance(slot, int) and slot >= _POSITIONAL_LIMITS.get(
+            operation, slot + 1
+        ):
+            reason = "too many positional arguments"
+        for kind in ("text",) if reason else _OPERANDS:
+            try:
+                with pytest.raises(BadInput, match=reason):
+                    runner.value(_application(func, slot, kind))
+            except (Exception, pytest.fail.Exception) as exc:
+                exc.add_note(f"{operation}, slot {slot!r}, operand {kind}")
+                raise
+
+
 @pytest.mark.calc_enumeration
-def test_argument_boundary(entry: str, slot: int | str, kind: str) -> None:
-    runner = calc._Run(_LOCALS)
+@pytest.mark.parametrize(
+    "entry", sorted(k for k, v in _entry_points().items() if callable(v))
+)
+def test_argument_boundary(entry: str) -> None:
+    """Check each signature and reject inert operands before dispatch."""
+    runner = interpreter._Run(_LOCALS.copy())
     runner.names = {**runner.names, entry: _unexpected_call}
-    with pytest.raises(BadInput):
-        runner.value(_application(ast.Name(id=entry), slot, kind))
+    _check_slots(runner, ast.Name(id=entry), entry, _entry_points()[entry])
 
 
-class _ObserveMethod(calc._Run):
+class _ObserveMethod(interpreter._Run):
     def attribute(self, node: ast.Attribute, *, method: bool = False) -> Any:
         found = super().attribute(node, method=method)
         return _unexpected_call if method else found
 
 
 @pytest.mark.calc_enumeration
-def test_method_argument_boundary(
-    receiver: str, method_slot: str, slot: int | str, kind: str
-) -> None:
-    """Reject every nonmathematical operand before the method is invoked."""
-    runner = _ObserveMethod({**_LOCALS, "fixture": lambda: _RECEIVERS[receiver]})
-    base = ast.Call(func=ast.Name(id="fixture"), args=[], keywords=[])
-    func = ast.Attribute(value=base, attr=method_slot)
-    with pytest.raises(BadInput):
-        runner.value(_application(func, slot, kind))
-
-
-# Include each Python collection kind and the distinct symbolic, array,
-# set, relation, matrix, polynomial and callable mathematical receivers.
-@pytest.mark.calc_enumeration
-@pytest.mark.parametrize("method", sorted(calc._METHODS))
-@pytest.mark.parametrize("receiver", _RECEIVERS)
-def test_method_refuses_text_on_each_receiver(method: str, receiver: str) -> None:
-    with pytest.raises(BadInput):
-        calc.evaluate(f"({receiver}).{method}('a.label')")
+@pytest.mark.parametrize("method", sorted(_METHODS))
+def test_method_argument_boundary(method: str) -> None:
+    """Distinguish a missing method from one that rejects the text argument."""
+    for query, value in _RECEIVERS.items():
+        try:
+            supported = inspect.isfunction(
+                inspect.getattr_static(type(value), method, None)
+            )
+            if method == "inverse" and not isinstance(
+                value, (sympy.MatrixExpr, sympy.Quaternion)
+            ):
+                reason = "inverse needs"
+            elif not supported:
+                reason = "not a mathematical method"
+            else:
+                reason = r"a\.label"
+            with pytest.raises(BadInput, match=reason):
+                calc.evaluate(f"({query}).{method}('a.label')")
+            if supported:
+                runner = _ObserveMethod({**_LOCALS, "fixture": lambda v=value: v})
+                base = ast.Call(func=ast.Name(id="fixture"), args=[], keywords=[])
+                _check_slots(
+                    runner,
+                    ast.Attribute(value=base, attr=method),
+                    "." + method,
+                    getattr(value, method),
+                )
+        except (Exception, pytest.fail.Exception) as exc:
+            exc.add_note(f"Receiver: {query}")
+            raise
 
 
 @pytest.mark.parametrize(
@@ -354,14 +376,15 @@ def test_method_refuses_text_on_each_receiver(method: str, receiver: str) -> Non
 def test_user_labels_stay_out_of_the_sympy_text_parser(
     query: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    parser = calc.sympy_parser.parse_expr
+    """A label in an accepted expression never reaches the text parser."""
+    parser = sympy_parser.parse_expr
     seen = []
 
     def record(source: str, *args: Any, **options: Any) -> Any:
         seen.append(source)
         return parser(source, *args, **options)
 
-    monkeypatch.setattr(calc.sympy_parser, "parse_expr", record)
+    monkeypatch.setattr(sympy_parser, "parse_expr", record)
     assert calc.Calc().eval(None, q=query)
     assert all(
         label not in text
@@ -372,12 +395,13 @@ def test_user_labels_stay_out_of_the_sympy_text_parser(
 
 @pytest.mark.parametrize("query", ["nsolve(x-2,x,0)", "nsolve(x**2+1,x,1)"])
 def test_numeric_success_and_failure_restore_caller_state(query: str) -> None:
+    """Calls leave precision, assumptions and the parser as they found them."""
     import mpmath
     from sympy.assumptions import global_assumptions
 
     precision = mpmath.mp.prec
     assumptions = set(global_assumptions)
-    parser = calc.sympy_parser.parse_expr
+    parser = sympy_parser.parse_expr
     if query == "nsolve(x-2,x,0)":
         assert calc.evaluate(query).endswith(" = 2.00000000000000")
     else:
@@ -385,11 +409,12 @@ def test_numeric_success_and_failure_restore_caller_state(query: str) -> None:
             calc.evaluate(query)
     assert mpmath.mp.prec == precision
     assert set(global_assumptions) == assumptions
-    assert calc.sympy_parser.parse_expr is parser
-    assert not calc._IN_CALC.get()
+    assert sympy_parser.parse_expr is parser
+    assert not guard._IN_CALC.get()
 
 
 def test_concurrent_calls_keep_their_own_names_and_restore_the_flag() -> None:
+    """Overlapping evaluations isolate bindings and restore each context."""
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
 
@@ -398,20 +423,20 @@ def test_concurrent_calls_keep_their_own_names_and_restore_the_flag() -> None:
     def calculate(n: int) -> tuple[Any, bool]:
         def value() -> Any:
             barrier.wait(3)
-            assert calc._IN_CALC.get()
+            assert guard._IN_CALC.get()
             if n == 2:
                 raise ValueError("test calculation stopped")
             return sympy.Integer(n)
 
         if n == 2:
             with pytest.raises(ValueError):
-                calc.run("fixture()+3", {"fixture": value})
-            return None, calc._IN_CALC.get()
-        return calc.run("fixture()+3", {"fixture": value}), calc._IN_CALC.get()
+                interpreter.run("fixture()+3", {"fixture": value})
+            return None, guard._IN_CALC.get()
+        return interpreter.run("fixture()+3", {"fixture": value}), guard._IN_CALC.get()
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert list(pool.map(calculate, (1, 2))) == [(4, False), (None, False)]
-    assert calc.run("fixture+1").free_symbols == {sympy.Symbol("fixture")}
+    assert interpreter.run("fixture+1").free_symbols == {sympy.Symbol("fixture")}
 
 
 @pytest.mark.parametrize(
@@ -425,7 +450,8 @@ def test_concurrent_calls_keep_their_own_names_and_restore_the_flag() -> None:
     ],
 )
 def test_remaining_mathematical_operators(q: str, expected: Any) -> None:
-    assert calc._data(calc.run(q)) == expected
+    """Operator results cross the same data check as function results."""
+    assert interpreter._data(interpreter.run(q)) == expected
 
 
 @pytest.mark.parametrize(
@@ -439,19 +465,21 @@ def test_remaining_mathematical_operators(q: str, expected: Any) -> None:
 def test_option_tokens_belong_to_their_operation(
     operation: str, key: str, word: str
 ) -> None:
+    """An option word is valid only for its designated operation."""
     node = ast.Call(
         func=ast.Name(id="f"),
         args=[],
         keywords=[ast.keyword(arg=key, value=ast.Constant(value=word))],
     )
-    runner = calc._Run({})
+    runner = interpreter._Run({})
     assert runner.options(node, operation) == {key: word}
     with pytest.raises(BadInput):
         runner.options(node, "Tuple")
 
 
-@pytest.mark.parametrize("key", sorted(calc._REFUSED_OPTIONS))
+@pytest.mark.parametrize("key", sorted(_REFUSED_OPTIONS))
 def test_external_options_have_no_grant(key: str) -> None:
+    """No option table grants a refused keyword."""
     assert all(key not in keys for keys in _OPTIONS.values())
     assert all(key != option for op, option in _OPTION_WORDS)
 
@@ -467,7 +495,8 @@ def test_external_options_have_no_grant(key: str) -> None:
 def test_angle_rewrite_has_the_direct_mathematical_meaning(
     literal: str, direct: str
 ) -> None:
-    assert calc._mark_angle_units(literal) == direct
+    """Angle units and their explicit rewrites give the same answer."""
+    assert angles._mark_angle_units(literal) == direct
     assert (
         calc.evaluate(literal).split(" = ")[1] == calc.evaluate(direct).split(" = ")[1]
     )

@@ -15,25 +15,26 @@ def in_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(ROOT)
 
 
-def test_a_call_prints_the_answer(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["call", "get", "calc/eval", "q=3 ft to m"]) == 0
-    printed = capsys.readouterr()
-    assert printed.out == "3 ft = 0.9144 m\n"
-    assert printed.err == ""
+SERIES = "N(Sum(1/n**2, (n, 1, oo)))"
 
 
-def test_numerical_series_preserves_precision_on_the_command_line(
-    capsys: pytest.CaptureFixture[str],
+@pytest.mark.parametrize(
+    ("words", "answer"),
+    [
+        (["calc/eval", "q=3 ft to m"], "3 ft = 0.9144 m"),
+        (["calc/eval", f"q={SERIES}"], f"{SERIES} = 1.64493406684823"),
+        (['{"path": "calc/eval", "q": "2+3*4"}'], "2+3*4 = 14"),
+        (["words/of", "number=648264", "bits=14"], "sticky otter"),
+    ],
+)
+def test_a_call_prints_the_answer(
+    capsys: pytest.CaptureFixture[str], words: list[str], answer: str
 ) -> None:
-    """Keep the full numerical sum and check its exact rendering through the CLI."""
-    q = "N(Sum(1/n**2, (n, 1, oo)))"
-    assert cli.main(["call", "get", "calc/eval", f"q={q}"]) == 0
-    assert capsys.readouterr().out == f"{q} = 1.64493406684823\n"
-
-
-def test_a_call_as_its_json(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["call", "get", '{"path": "calc/eval", "q": "2+3*4"}']) == 0
-    assert capsys.readouterr().out == "2+3*4 = 14\n"
+    """Text and JSON calls print exactly the result, preserving numeric precision."""
+    assert cli.main(["call", "get", *words]) == 0
+    printed = capsys.readouterr()
+    assert printed.out == answer + "\n"
+    assert printed.err == ""
 
 
 def test_a_refusal_returns_one(capsys: pytest.CaptureFixture[str]) -> None:
@@ -89,14 +90,15 @@ def test_a_call_through_the_wrong_tool_returns_one(
     )
 
 
-def test_every_package_answers_from_the_command_line(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    # a value comes as text: the type hint turns "8" into a number
+def test_slug_length_is_read_as_a_number(capsys: pytest.CaptureFixture[str]) -> None:
+    """An integer supplied as text controls the length of the printed slug."""
     assert cli.main(["call", "get", "random/slug", "len=8", "alphabet=lower"]) == 0
     slug = capsys.readouterr().out
     assert len(slug) == 9 and slug.endswith("\n") and slug.strip().isalpha()
 
+
+def test_time_answers_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
+    """Instant conversion and date ranges keep their zone and boundary labels."""
     assert (
         cli.main(["call", "get", "time/at", "q=2026-10-09T14:30:00Z", "to=Asia/Tokyo"])
         == 0
@@ -110,6 +112,9 @@ def test_every_package_answers_from_the_command_line(
         "window: 2026-10-01T00:00:00Z … 2026-10-15T00:00:00Z"
     )
 
+
+def test_chem_answers_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
+    """The CLI accepts the punctuation in molecule and reaction strings."""
     pytest.importorskip("rdkit")
     assert cli.main(["call", "get", "chem/mol", "smiles=OC(=O)c1ccccc1OC(C)=O"]) == 0
     assert "inchikey: BSYNRYMUTXBXSQ-UHFFFAOYSA-N" in capsys.readouterr().out
@@ -146,17 +151,12 @@ def test_help_from_the_command_line(capsys: pytest.CaptureFixture[str]) -> None:
         assert f"\n- {name}: " in printed
 
 
-def test_the_check_is_ok(capsys: pytest.CaptureFixture[str]) -> None:
-    assert cli.main(["check"]) == 0
+@pytest.mark.parametrize("options", [[], ["--group", "reticula.plugins"]])
+def test_the_check_is_ok(
+    capsys: pytest.CaptureFixture[str], options: list[str]
+) -> None:
+    """Both entry point groups report the full plugin inventory on one line."""
+    assert cli.main(["check", *options]) == 0
     printed = capsys.readouterr().out
     assert printed.startswith("ok: 5 packages, 8 published methods, 3 skills.")
     assert printed.count("\n") == 1
-
-
-def test_the_check_is_ok_under_reticulas_group(
-    capsys: pytest.CaptureFixture[str],
-) -> None:
-    assert cli.main(["check", "--group", "reticula.plugins"]) == 0
-    assert capsys.readouterr().out.startswith(
-        "ok: 5 packages, 8 published methods, 3 skills."
-    )

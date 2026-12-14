@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Require mcp-dispatch 1.x. Keep the eight read-only actions, their arguments, three skill names and both plugin registration groups. Dispatch now includes item decisions in refusal and batch output. Hosts on dispatch 0.3 can remain on precis-static 0.1.2.
+- Group the optional calculator audit by operation. Check why unsupported argument slots and unavailable methods are refused.
+- Update the dispatch dependency. Keep the eight read-only actions, their arguments, three skill names and both plugin registration groups. Dispatch now includes item decisions in refusal and batch output.
 - Add package checks and installed workflow scenarios. Separate the calculator's mathematical names from its interpreter and simplify date parsing and window resolution.
 
 ## 0.1.2 (4 Dec 2026)

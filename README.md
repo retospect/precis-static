@@ -26,7 +26,7 @@ Three how-to guides ship with it and are found by the host's search for skills: 
 
 ## Use
 
-This development branch requires `mcp-dispatch>=1,<2`. For the port, use the locked checkout described under [Development](#development). The commands below install the published package. Hosts pinned to dispatch 0.3 can keep using precis-static 0.1.2 until their own migration.
+See [pyproject.toml](pyproject.toml) for this branch’s Python and dispatch requirements and [uv.lock](uv.lock) for the tested versions. To try the port, use the locked checkout described under [Development](#development). The commands below install the published package.
 
 ```
 pip install precis-static            # calc, time, random, words
@@ -105,7 +105,10 @@ uv run mcp-dispatch check
 uv run mcp-dispatch check --group reticula.plugins
 ```
 
-The lock includes the dispatch development tools and rdkit. Clearing pytest's `addopts` runs the full calculator enumeration. For the measured package check, run `uv run mcp-dispatch check package --base REV` with the revision you started from. Keep its JSON output outside the checkout. See [AGENTS.md](AGENTS.md) for the installed guides and [RELEASING.md](RELEASING.md) for release evidence.
+The lock includes the dispatch development tools and rdkit. The default suite checks representative calculations, refusals and plugin workflows. Clearing pytest's `addopts` also checks every callable and method against the installed SymPy signatures. Run it before release and when changing SymPy, argument handling or the allowed operations.
+
+The audit reports one case per operation. It checks each allowed argument slot with six inert values and checks a forbidden keyword or excess position once for the expected refusal. For each receiver it distinguishes an unavailable method from a valid method that rejects text. Failures include the receiver or argument details.
+For the measured package check, run `uv run mcp-dispatch check package --base REV` with the revision you started from. Keep its JSON output outside the checkout. See [AGENTS.md](AGENTS.md) for the installed guides and [RELEASING.md](RELEASING.md) for release evidence.
 
 ## Licence
 

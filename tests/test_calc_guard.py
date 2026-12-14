@@ -18,6 +18,7 @@ import importlib
 import os
 import sys
 import threading
+import tokenize
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,14 @@ from sympy.parsing import sympy_parser
 
 import precis_static.calc as calc_module
 from precis_static import BadInput
+from precis_static.calc import _notation, guard, interpreter, units
+from precis_static.calc._math_names import _MATH_NAMES
+from precis_static.calc.names import (
+    _CORE_FUNCTIONS,
+    _MATH_MODULES,
+    _METHODS,
+    _REFUSED_NAMES,
+)
 
 ENV = "PRECIS_STATIC_PWNED"
 
@@ -1209,9 +1218,10 @@ def test_names_that_change_global_state_are_refused(
 
 
 def test_the_parser_guard_is_lifted_after_every_call(probe: Probe) -> None:
+    """Success, refusal and parse errors all leave the caller unguarded."""
     for q in ["2+3", "sin(30)", "x.__class__", "S('1')", "3 ft to m", "((("]:
         probe.answer(q)
-        assert calc_module._IN_CALC.get() is False, q
+        assert guard._IN_CALC.get() is False, q
         assert sympy.sympify("getattr(Integer(3), 'p')") == 3, q
 
 
@@ -1333,11 +1343,12 @@ def test_words_are_no_answer(probe: Probe, q: str) -> None:
 
 
 def test_parse_refuses_before_it_evaluates(tmp_path: Path) -> None:
+    """Invalid expressions leave the marker file untouched."""
     marker = tmp_path / "pwned"
     with pytest.raises(BadInput, match="unknown function in expression: 'open'"):
-        calc_module.run(f"open({str(marker)!r}, 'w')", {})
+        interpreter.run(f"open({str(marker)!r}, 'w')", {})
     with pytest.raises(BadInput) as refused:
-        calc_module.run(f"x.subs(x, '{marker}').__class__", {})
+        interpreter.run(f"x.subs(x, '{marker}').__class__", {})
     assert not marker.exists()
     assert (
         refused.value.hint == 'get {"path": "calc/eval", "q": "integrate(sin(x), x)"}'
@@ -1359,25 +1370,26 @@ def test_an_expression_is_walked_and_never_given_to_eval() -> None:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
     assert not called & {"eval", "exec", "compile", "__import__"}, called
-    names = calc_module._names()
+    names = interpreter._names()
     for name in ("sympify", "parse_expr", "lambdify", "source", "preview"):
         assert name not in names, name
     for name in ("open", "eval", "exec", "getattr", "__import__", "print"):
         assert name not in names, name
     # a name handed in beside sympy's is called like any other, and what it
     # answers is held to be mathematics
-    assert calc_module.run("probe() + 1", {"probe": lambda: sympy.Integer(1)}) == 2
+    assert interpreter.run("probe() + 1", {"probe": lambda: sympy.Integer(1)}) == 2
     with pytest.raises(BadInput, match="is not a value calc works with"):
-        calc_module.run("probe()", {"probe": lambda: "text"})
+        interpreter.run("probe()", {"probe": lambda: "text"})
     with pytest.raises(BadInput, match="is not a value calc works with"):
-        calc_module.run("probe()", {"probe": lambda: object})
+        interpreter.run("probe()", {"probe": lambda: object})
 
 
 def test_the_names_of_calc_hold_no_module_and_nothing_refused() -> None:
+    """Only the reviewed names and calculator shorthands enter the namespace."""
     import types
 
-    names = calc_module._names()
-    assert len(names) > 500
+    names = interpreter._names()
+    assert names.keys() == _MATH_NAMES | {"S", "abs", "max", "min"}
     for name, obj in names.items():
         assert not name.startswith("_"), name
         assert not isinstance(obj, types.ModuleType), name
@@ -1385,11 +1397,11 @@ def test_the_names_of_calc_hold_no_module_and_nothing_refused() -> None:
         # few of its core that are listed by name
         if callable(obj) and not isinstance(obj, type) and name != "S":
             module = getattr(obj, "__module__", "") or ""
-            assert (
-                module.startswith(calc_module._MATH_MODULES)
-                or name in calc_module._CORE_FUNCTIONS
-            ), (name, module)
-    for name in calc_module._REFUSED_NAMES:
+            assert module.startswith(_MATH_MODULES) or name in _CORE_FUNCTIONS, (
+                name,
+                module,
+            )
+    for name in _REFUSED_NAMES:
         assert name not in names, name
     for name in ("sin", "integrate", "solve", "Matrix", "pi", "oo", "Eq"):
         assert name in names, name
@@ -1398,16 +1410,18 @@ def test_the_names_of_calc_hold_no_module_and_nothing_refused() -> None:
 
 
 def test_no_method_of_calc_begins_with_an_underscore_or_names_text() -> None:
-    for name in calc_module._METHODS:
+    """Method names exclude private attributes and text operations."""
+    for name in _METHODS:
         assert not name.startswith("_"), name
     for name in ("name", "func", "format", "join", "replace", "translate", "encode"):
-        assert name not in calc_module._METHODS, name
+        assert name not in _METHODS, name
     # no method of Python's text is on the list at all
-    assert not set(dir(str)) & calc_module._METHODS
-    assert not set(dir(bytes)) & calc_module._METHODS
+    assert not set(dir(str)) & _METHODS
+    assert not set(dir(bytes)) & _METHODS
 
 
 def test_inside_a_call_sympy_parses_no_python(tmp_path: Path) -> None:
+    """SymPy cannot reparse Python text during an evaluation."""
     marker = tmp_path / "pwned"
     seen: list[str] = []
 
@@ -1437,7 +1451,7 @@ def test_inside_a_call_sympy_parses_no_python(tmp_path: Path) -> None:
         assert sympy.sympify("abs(-3) + max(1, 2) + len([1])") == 6
         return sympy.Integer(1)
 
-    assert calc_module.run("hand() + 1", {"hand": hand_text_to_sympy}) == 2
+    assert interpreter.run("hand() + 1", {"hand": hand_text_to_sympy}) == 2
     assert not marker.exists()
     assert len(seen) == 10
     assert all(said.startswith("calc does not run Python: ") for said in seen), seen
@@ -1446,127 +1460,60 @@ def test_inside_a_call_sympy_parses_no_python(tmp_path: Path) -> None:
 # ── 12. ordinary mathematics still works ────────────────────────────
 
 MATHEMATICS = [
-    # arithmetic
-    ("2+3*4", "14"),
+    # Operator spellings, exact arithmetic and accepted numeric literals.
     ("2**64 + 5!", "18446744073709551736"),
     ("2^10", "1024"),
-    ("1/3 + 1/6", "1/2"),
     ("0.1 + 0.2", "0.300000000000000"),
     ("10**20 % 7", "2"),
     ("-7 // 2", "-4"),
     ("abs(-3) + max(1, 2) + min(4, 5)", "9"),
-    ("sqrt(8)", "2*sqrt(2)"),
     ("(1 + 2*I)*(3 - I)", "(1 + 2*I)*(3 - I)"),
     ("expand((1 + 2*I)*(3 - I))", "5 + 5*I"),
-    ("E**(I*pi)", "-1"),
     ("N(pi, 30)", "3.14159265358979323846264338328"),
     ("pi.evalf(10)", "3.141592654"),
     ("Rational('1/3') + Rational(1, 6)", "1/2"),
-    ("Rational(3, 4)**2", "9/16"),
     ("Float('1.5') * 2", "3.00000000000000"),
     ("Integer('12') + 1", "13"),
+    # Printable exceptional values.
     ("1/0", "complex infinity (e.g. division by zero)"),
     ("oo - oo", "undefined (NaN)"),
     ("-oo", "-infinity"),
     ("exp(oo)", "+infinity"),
-    # algebra
-    ("expand((x + 1)**3)", "x**3 + 3*x**2 + 3*x + 1"),
-    ("factor(x**2 - 1)", "(x - 1)*(x + 1)"),
-    ("simplify(sin(x)**2 + cos(x)**2)", "1"),
-    ("cancel((x**2 - 1)/(x - 1))", "x + 1"),
-    ("apart(1/(x**2 - 1))", "-1/(2*(x + 1)) + 1/(2*(x - 1))"),
-    ("together(1/x + 1/y)", "(x + y)/(x*y)"),
-    ("collect(x*y + x, x)", "x*(y + 1)"),
+    # Symbols, substitutions, literal options and method calls.
     ("(x**2 + 2*x).subs(x, 3)", "15"),
     ("(x + y).subs({x: 1, y: 2})", "3"),
     ("Poly(x**2 - 1).all_coeffs()", "[1, 0, -1]"),
-    ("degree(x**3 + x, x)", "3"),
     ("symbols('a b')", "(a, b)"),
     ("symbols('a:3')", "(a0, a1, a2)"),
-    ("Symbol('x', positive=True) + 1", "x + 1"),
-    ("sqrt(Symbol('x', positive=True)**2)", "x"),
-    # calculus
-    ("diff(sin(x)*x**2, x)", "x**2*cos(x) + 2*x*sin(x)"),
-    ("diff(x**4, x, 2)", "12*x**2"),
     ("(x**3).diff(x)", "3*x**2"),
-    ("integrate(sin(x), x)", "-cos(x)"),
-    ("integrate(x**2, (x, 0, 3))", "9"),
-    # sympy parses its own table of integrals for this one
-    ("integrate(exp(-x**2), (x, -oo, oo))", "sqrt(pi)"),
-    ("integrate(1/(1 + x**2), (x, -oo, oo))", "pi"),
-    ("integrate(exp(-x)*x**3, (x, 0, oo))", "6"),
-    ("integrate(log(x), x)", "x*log(x) - x"),
     ("Integral(x**2, (x, 0, 1)).doit()", "1/3"),
-    ("limit(sin(x)/x, x, 0)", "1"),
     ("limit(1/x, x, 0, dir='+')", "+infinity"),
     ("limit(1/x, x, 0, dir='-')", "-infinity"),
-    ("limit((1 + 1/n)**n, n, oo)", "E"),
-    ("series(sin(x), x, 0, 6)", "x - x**3/6 + x**5/120 + O(x**6)"),
     ("series(exp(x), x, 0, 4).removeO()", "x**3/6 + x**2/2 + x + 1"),
-    ("Sum(k, (k, 1, 10)).doit()", "55"),
     ("Sum(1/n**2, (n, 1, oo)).doit()", "pi**2/6"),
-    ("summation(1/2**k, (k, 0, oo))", "2"),
-    # The numerical infinite sum is checked end to end in test_cli.py.
-    ("Product(k, (k, 1, 5)).doit()", "120"),
-    # solving
-    ("solve(Eq(x**2, 4), x)", "[-2, 2]"),
-    ("solve(Eq(x**2 - 2, 0), x)", "[-sqrt(2), sqrt(2)]"),
+    # Solver inputs and result containers.
     ("solve(x**2 + 1, x)", "[-I, I]"),
     ("solve([x + y - 3, x - y - 1], [x, y])", "{x: 2, y: 1}"),
-    ("solveset(Eq(x**2, 4), x)", "{-2, 2}"),
     ("solveset(sin(x), x, Interval(0, 4))", "{0, pi}"),
     ("linsolve([x + y - 3, x - y - 1], (x, y))", "{(2, 1)}"),
     ("nsolve(cos(x) - x, x, 1)", "0.739085133215161"),
-    ("roots(x**2 - 3*x + 2, x)", "{2: 1, 1: 1}"),
     ("dsolve(Eq(f(x).diff(x), f(x)), f(x))", "Eq(f(x), C1*exp(x))"),
-    ("dsolve(f(x).diff(x, 2) + f(x), f(x))", "Eq(f(x), C1*sin(x) + C2*cos(x))"),
     ("dsolve(Function('g')(t).diff(t) - 2*t, Function('g')(t))", "Eq(g(t), C1 + t**2)"),
-    ("rsolve(f(n + 1) - 2*f(n), f(n), {f(0): 1})", "2**n"),
-    # matrices
-    ("Matrix([[1, 2], [3, 4]]).det()", "-2"),
+    # Matrix values, properties, indices and generated labels.
     ("Matrix([[1, 2], [3, 4]]).inv()", "Matrix([[-2, 1], [3/2, -1/2]])"),
     ("Matrix([[1, 2], [3, 4]]).T", "Matrix([[1, 3], [2, 4]])"),
-    ("Matrix([[1, 2], [3, 4]]) * Matrix([[0, 1], [1, 0]])", "Matrix([[2, 1], [4, 3]])"),
-    ("Matrix([[2, 0], [0, 3]]).eigenvals()", "{2: 1, 3: 1}"),
     (
         "Matrix([[1, 2], [3, 4]]).eigenvals()",
         "{5/2 - sqrt(33)/2: 1, 5/2 + sqrt(33)/2: 1}",
     ),
-    ("Matrix([[1, 2], [2, 4]]).rank()", "1"),
-    ("Matrix([[1, 2], [3, 4]]).trace()", "5"),
     ("Matrix([[1, 2], [3, 4]]).shape", "(2, 2)"),
     ("Matrix([[1, 2], [3, 4]])[0, 1]", "2"),
     ("Matrix([[1, 2], [3, 4]]).charpoly().as_expr()", "lambda**2 - 5*lambda - 2"),
-    ("eye(2) * 3", "Matrix([[3, 0], [0, 3]])"),
-    ("Matrix([1, 2]).dot(Matrix([3, 4]))", "11"),
-    ("Matrix([[x, 1], [1, x]]).det()", "x**2 - 1"),
-    # number theory
+    # Native and symbolic containers, predicates, selectors and lambdas.
     ("factorint(360)", "{2: 3, 3: 2, 5: 1}"),
     ("isprime(97)", "True"),
     ("isprime(91)", "False"),
-    ("gcd(12, 18)", "6"),
-    ("lcm(4, 6)", "12"),
-    ("prime(100)", "541"),
-    ("nextprime(100)", "101"),
-    ("divisors(28)", "[1, 2, 4, 7, 14, 28]"),
-    ("totient(36)", "12"),
-    ("binomial(10, 3)", "120"),
-    ("factorial(20)", "2432902008176640000"),
-    ("fibonacci(30)", "832040"),
-    ("mod_inverse(3, 7)", "5"),
-    ("Mod(17, 5)", "2"),
-    # trigonometry and the rest
-    ("sin(30 deg)", "1/2"),
-    ("cos(pi/3) + sin(pi/6)", "1"),
     ("sin(x).rewrite(exp)", "-I*(exp(I*x) - exp(-I*x))/2"),
-    ("trigsimp(2*sin(x)*cos(x))", "sin(2*x)"),
-    ("expand_trig(sin(2*x))", "2*sin(x)*cos(x)"),
-    ("log(E**3)", "3"),
-    ("exp(log(5))", "5"),
-    ("gamma(5)", "24"),
-    ("re((1 + 2*I)**2)", "-3"),
-    ("Abs(3 - 4*I)", "5"),
-    ("floor(7/2) + ceiling(7/2)", "7"),
     ("Interval(0, 1).contains(1/2)", "True"),
     ("Interval(0, 2).intersect(Interval(1, 3))", "Interval(1, 2)"),
     ("FiniteSet(1, 2).union(FiniteSet(2, 3))", "{1, 2, 3}"),
@@ -1584,23 +1531,22 @@ MATHEMATICS = [
 def test_ordinary_mathematics_still_works(
     registry: Registry, q: str, value: str
 ) -> None:
+    """The guarded action accepts mathematical syntax and renders each result."""
     answer = command.answer(registry, "get", {"path": "calc/eval", "q": q})
     assert answer == f"{q} = {value}"
 
 
-def test_there_are_enough_of_them() -> None:
-    assert len(MATHEMATICS) >= 40
-    assert len({q for q, _ in MATHEMATICS}) == len(MATHEMATICS)
-
-
-def test_mathematics_answers_the_same_twice(registry: Registry) -> None:
-    # sympy caches; the guard keeps no state of a call
-    for q, value in MATHEMATICS[:20] * 2:
-        answer = command.answer(registry, "get", {"path": "calc/eval", "q": q})
-        assert answer == f"{q} = {value}"
+def test_cached_symbols_keep_assumptions_local_to_the_call(registry: Registry) -> None:
+    """Reusing a symbol name with different assumptions gives repeatable results."""
+    for _ in range(2):
+        for flag, value in (("positive", "x"), ("real", "Abs(x)")):
+            q = f"sqrt(Symbol('x', {flag}=True)**2)"
+            answer = command.answer(registry, "get", {"path": "calc/eval", "q": q})
+            assert answer == f"{q} = {value}"
 
 
 def test_mathematics_works_after_refusals(probe: Probe) -> None:
+    """After refusals SymPy can still parse its own integral tables and solve."""
     for template in ("__import__('os')", "x.__class__", "S('1')", "sin(30)", "(("):
         probe.refused(template)
     assert probe.answer("integrate(exp(-x**2), (x, -oo, oo))") == (
@@ -1667,7 +1613,7 @@ def test_sympy_in_another_thread_is_untouched_while_calc_runs() -> None:
 
     def calc_call() -> None:
         try:
-            seen["value"] = calc_module.run("wait() + 1", {"wait": wait_inside_calc})
+            seen["value"] = interpreter.run("wait() + 1", {"wait": wait_inside_calc})
         except BaseException as exc:  # pragma: no cover - shown by the asserts
             seen["raised"] = exc
 
@@ -1735,17 +1681,17 @@ def _depth() -> int:
 
 
 def test_the_guard_is_installed_once() -> None:
+    """Repeated setup preserves the original parser wrapper."""
     assert _depth() == 1
     before = sympy_parser.parse_expr
-    calc_module._guard_sympy()
-    calc_module._guard_sympy()
+    guard._guard_sympy()
+    guard._guard_sympy()
     assert sympy_parser.parse_expr is before
     assert _depth() == 1
 
 
-def test_the_guard_is_installed_once_however_often_the_module_is_imported(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_the_guard_survives_repeated_imports() -> None:
+    """Reloading the package keeps one effective parser wrapper."""
     before = sympy_parser.parse_expr
     for _ in range(3):
         importlib.import_module("precis_static.calc")
@@ -1759,7 +1705,7 @@ def test_the_guard_is_installed_once_however_often_the_module_is_imported(
             sympy.sympify("getattr(Integer(3), 'p')")
         return sympy.Integer(1)
 
-    assert calc_module.run("hand() + 1", {"hand": hand}) == 2
+    assert interpreter.run("hand() + 1", {"hand": hand}) == 2
     assert calc_module.evaluate("2+3*4") == "2+3*4 = 14"
     with pytest.raises(DispatchError):
         calc_module.evaluate("__import__('os')")
@@ -1790,7 +1736,7 @@ def test_a_second_copy_of_the_module_is_guarded_too(
         return sympy.Integer(1)
 
     try:
-        assert fresh.run("hand() + 1", {"hand": hand}) == 2
+        assert fresh.interpreter.run("hand() + 1", {"hand": hand}) == 2
         assert seen == ["calc does not run Python: 'getattr'"], (
             "the second copy of the module evaluates without the guard"
         )
@@ -1811,18 +1757,20 @@ def test_a_second_copy_of_the_module_is_guarded_too(
     ],
 )
 def test_constructors_accept_only_plain_names_and_numeric_symbol_ranges(q: str) -> None:
+    """Constructors refuse labels that would expand into invalid names."""
     with pytest.raises(BadInput):
-        calc_module.run(q)
+        interpreter.run(q)
 
 
 def test_new_sympy_exports_do_not_extend_calc(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A dependency update cannot silently expose a new operation."""
     monkeypatch.setattr(sympy, "__all__", [*sympy.__all__, "future_export"])
     monkeypatch.setattr(sympy, "future_export", sympy.sin, raising=False)
-    calc_module._names.cache_clear()
+    interpreter._names.cache_clear()
     try:
-        assert "future_export" not in calc_module._names()
+        assert "future_export" not in interpreter._names()
     finally:
-        calc_module._names.cache_clear()
+        interpreter._names.cache_clear()
 
 
 # Inspect membership without invoking APIs that own state or return metadata.
@@ -1881,7 +1829,8 @@ def test_new_sympy_exports_do_not_extend_calc(monkeypatch: pytest.MonkeyPatch) -
     ],
 )
 def test_only_calculation_entry_points_are_exposed(name: str) -> None:
-    assert name not in calc_module._names()
+    """These SymPy exports stay outside the expression namespace."""
+    assert name not in interpreter._names()
 
 
 @pytest.mark.parametrize(
@@ -1890,6 +1839,13 @@ def test_only_calculation_entry_points_are_exposed(name: str) -> None:
 def test_numeric_constructors_take_numbers_in_public_form(q: str) -> None:
     with pytest.raises(BadInput):
         calc_module.evaluate(q)
+
+
+def test_quoted_digits_are_a_denominator_but_never_a_precision() -> None:
+    """Only Rational accepts numeric text in its second argument."""
+    assert calc_module.evaluate('Rational(3, "4")').endswith(" = 3/4")
+    with pytest.raises(BadInput, match="text"):
+        calc_module.evaluate('Float(3, "4")')
 
 
 @pytest.mark.parametrize(
@@ -1922,7 +1878,8 @@ def test_conversion_arithmetic_errors_are_refusals() -> None:
 def test_internal_diagnostics_stay_out_of_refusals(
     stage: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from precis_static.calc import _evaluate, units
+    """Library failures leave a hint and keep private diagnostics hidden."""
+    from precis_static.calc import _evaluate
 
     def fails(*args: Any, **kwargs: Any) -> Any:
         raise RecursionError("private diagnostic from library")
@@ -1933,7 +1890,7 @@ def test_internal_diagnostics_stay_out_of_refusals(
         calc_module.evaluate("1 m to cm" if converting else "2+2")
     assert "private diagnostic" not in error.value.render()
     assert error.value.hint
-    assert not calc_module._IN_CALC.get()
+    assert not guard._IN_CALC.get()
 
 
 @pytest.mark.parametrize("q", ["None", "[None]", "x.is_integer", "ask(x > 0)"])
@@ -1954,18 +1911,31 @@ def test_unknown_or_missing_values_are_refused(q: str) -> None:
     ids=["tuple", "set", "immutable-matrix", "matrix", "list-of-tuples"],
 )
 def test_library_containers_cannot_carry_text(make: Any) -> None:
+    """A text leaf invalidates the whole mathematical result."""
     from sympy.core.symbol import Str
 
     with pytest.raises(BadInput, match="text"):
-        calc_module._data(make(Str("label")))
+        interpreter._data(make(Str("label")))
+
+
+def test_dictionary_keys_and_values_both_count_towards_nesting() -> None:
+    """Wrapping a value at the depth limit in either side of a mapping exceeds it."""
+    nested: tuple[Any, ...] = ()
+    for _ in range(20):
+        nested = (nested,)
+    assert interpreter._data(nested) == nested
+    for mapping in ({nested: 1}, {1: nested}):
+        with pytest.raises(BadInput, match="nested too deeply"):
+            interpreter._data(mapping)
 
 
 # A conversion separator is a single word. Matching either operand in the
 # separator regex made those scans reconsider overlapping operand prefixes.
 @pytest.mark.parametrize(
-    ("pattern", "word"), [(calc_module._TO_RE, "to"), (calc_module._IN_RE, "in")]
+    ("pattern", "word"), [(units._TO_RE, "to"), (units._IN_RE, "in")]
 )
 def test_separator_scans_only_the_keyword(pattern: Any, word: str) -> None:
+    """Conversion scans leave both operands outside the matched span."""
     query = f"3 ft + 2 in {word.upper()} cm"
     matches = list(pattern.finditer(query))
     assert matches[-1].group() == word.upper()
@@ -1982,8 +1952,6 @@ def test_conversion_keeps_registry_definitions_and_caches_local(
     destination: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import pint
-
-    from precis_static.calc import units
 
     baseline = pint.UnitRegistry()
     monkeypatch.setattr(units, "_UREG", baseline)
@@ -2021,14 +1989,22 @@ def test_function_inverse_is_rejected_before_class_lookup(
 
 def test_large_iterator_is_not_reported_as_a_complete_answer() -> None:
     # There are 1001 primes below 7928.
+    """Accept 1,000 results and refuse the first size that would truncate."""
     with pytest.raises(BadInput, match="too many entries"):
         calc_module.evaluate("primerange(2, 7928)")
-    assert len(calc_module.run("primerange(2, 7920)")) == 1000
+    assert len(interpreter.run("primerange(2, 7920)")) == 1000
+
+
+def test_a_lone_factorial_has_no_operand() -> None:
+    """Reject an isolated token before passing the expression to SymPy."""
+    with pytest.raises(tokenize.TokenError, match="needs an operand"):
+        _notation._factorials([(tokenize.OP, "!")], {}, {})
 
 
 def test_shorthands_do_not_revisit_the_accumulated_expression(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Repeated decimals and factorials avoid whole-expression rescans."""
     sizes = []
     original = sympy_parser._add_factorial_tokens
 
@@ -2037,16 +2013,17 @@ def test_shorthands_do_not_revisit_the_accumulated_expression(
         return original(name, tokens)
 
     monkeypatch.setattr(sympy_parser, "_add_factorial_tokens", counted)
-    assert calc_module.run("1! + 0.[3] + (2!)! + 1.1[6]") == sympy.Rational(9, 2)
+    assert interpreter.run("1! + 0.[3] + (2!)! + 1.1[6]") == sympy.Rational(9, 2)
     assert not sizes
-    assert sympy_parser.repeated_decimals not in calc_module._TRANSFORMS
+    assert sympy_parser.repeated_decimals not in _notation._TRANSFORMS
 
 
 @pytest.mark.parametrize("name", ["a + b", "a.b", "class", "len", "ｘ"])
 def test_library_generated_symbols_also_need_valid_labels(name: str) -> None:
+    """Check symbol names even inside library-generated tuples."""
     result = sympy.Tuple(sympy.Symbol(name))
     with pytest.raises(BadInput):
-        calc_module._data(result)
+        interpreter._data(result)
 
 
 def test_characteristic_polynomial_variable_must_itself_be_a_symbol() -> None:
@@ -2055,12 +2032,14 @@ def test_characteristic_polynomial_variable_must_itself_be_a_symbol() -> None:
 
 
 def test_library_generated_undefined_functions_follow_the_same_name_rule() -> None:
+    """Refuse an unreviewed function returned inside a library result."""
     value = sympy.Function("sample")(sympy.Symbol("x"))
     with pytest.raises(BadInput):
-        calc_module._data(value)
+        interpreter._data(value)
 
 
 def test_class_selectors_resolve_only_reviewed_sympy_names() -> None:
+    """A local class binding cannot extend the approved selectors."""
     assert calc_module.evaluate("sin(x).has(sin)").endswith(" = True")
     with pytest.raises(BadInput):
-        calc_module.run("x.has(extra)", {"extra": sympy.Integer})
+        interpreter.run("x.has(extra)", {"extra": sympy.Integer})

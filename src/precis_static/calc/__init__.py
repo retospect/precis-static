@@ -23,7 +23,7 @@ that matters. There the expression went to ``sympy.sympify``, which is
 Python's ``eval`` with every builtin function in reach: ``__import__('os')
 .system(...)`` ran. Here an expression is never given to ``eval``. sympy's
 tokenizer makes a syntax tree of it and a small interpreter walks the tree
-(:class:`_Run`), calling only sympy's mathematical functions and holding
+(:class:`interpreter._Run`), calling only sympy's mathematical functions and holding
 only mathematical values: a string, a class or any other object of Python
 ends the evaluation where it appears. A symbol or a function cannot be
 named after anything of Python, because sympy itself prints an expression
@@ -36,92 +36,15 @@ a deadline of its own.
 
 from __future__ import annotations
 
-import ast as ast
-import builtins as builtins
-import itertools as itertools
-import keyword as keyword
-import operator as operator
-import re as re
-import tokenize as tokenize
-import types as types
-import unicodedata as unicodedata
-from contextvars import ContextVar as ContextVar
-from functools import cache as cache
-from typing import Any as Any
+from typing import Any
 
-import mpmath as mpmath
-import pint as pint
-import sympy as sympy
-from mcp_dispatch import GET as GET
-from mcp_dispatch import Plugin as Plugin
-from mcp_dispatch import action as action
-from sympy.core.symbol import Str as Str
-from sympy.parsing import sympy_parser as sympy_parser
+from mcp_dispatch import GET, Plugin, action
 
-from precis_static import BadInput as BadInput
+from precis_static import BadInput
 
-# Re-export the names previously defined or imported in this module.
-from ._evaluate import _SYMPY_HUMAN_NAMES as _SYMPY_HUMAN_NAMES
-from ._evaluate import _answer as _answer
-from ._evaluate import _humanise as _humanise
-from ._evaluate import evaluate as evaluate
-from ._hints import EVAL as EVAL
-from ._notation import _TRANSFORMS as _TRANSFORMS
-from .angles import _ANGLE_LIT_RE as _ANGLE_LIT_RE
-from .angles import _DEG_MARK as _DEG_MARK
-from .angles import _RAD_MARK as _RAD_MARK
-from .angles import _angle_locals as _angle_locals
-from .angles import _inverse_angle_note as _inverse_angle_note
-from .angles import _mark_angle_units as _mark_angle_units
-from .angles import _strip_angle_units as _strip_angle_units
-from .angles import _strip_collection as _strip_collection
-from .angles import format_angle_both as format_angle_both
-from .angles import format_number as format_number
-from .guard import _IDENT_RE as _IDENT_RE
-from .guard import _IN_CALC as _IN_CALC
-from .guard import _guard_sympy as _guard_sympy
-from .interpreter import _BINARY as _BINARY
-from .interpreter import _COMPARE as _COMPARE
-from .interpreter import _DIGITS_RE as _DIGITS_RE
-from .interpreter import _FUNCTION_RE as _FUNCTION_RE
-from .interpreter import _MAX_ITEMS as _MAX_ITEMS
-from .interpreter import _NOT_PYTHON as _NOT_PYTHON
-from .interpreter import _SYMBOL_RE as _SYMBOL_RE
-from .interpreter import _UNARY as _UNARY
-from .interpreter import _data as _data
-from .interpreter import _names as _names
-from .interpreter import _number_of as _number_of
-from .interpreter import _plain_name as _plain_name
-from .interpreter import _refuse as _refuse
-from .interpreter import _Run as _Run
-from .interpreter import _text as _text
-from .interpreter import parse as parse
-from .interpreter import run as run
-from .names import _CORE_FUNCTIONS as _CORE_FUNCTIONS
-from .names import _MATH_MODULES as _MATH_MODULES
-from .names import _METHODS as _METHODS
-from .names import _PLAIN_BUILTINS as _PLAIN_BUILTINS
-from .names import _REFUSED_NAMES as _REFUSED_NAMES
-from .names import _REFUSED_OPTIONS as _REFUSED_OPTIONS
-from .names import _REFUSED_WORDS as _REFUSED_WORDS
-from .names import _SPELLED as _SPELLED
-from .names import _TAKE_CLASSES as _TAKE_CLASSES
-from .names import _WORD_OPTIONS as _WORD_OPTIONS
-from .names import _WORD_RE as _WORD_RE
-from .names import _WRITTEN as _WRITTEN
-from .units import _IN_RE as _IN_RE
-from .units import _MAGNITUDE_UNIT_RE as _MAGNITUDE_UNIT_RE
-from .units import _NUM_UNIT_RE as _NUM_UNIT_RE
-from .units import _STANDALONE_UNIT_RE as _STANDALONE_UNIT_RE
-from .units import _TO_RE as _TO_RE
-from .units import _UNIT_SIDE_RE as _UNIT_SIDE_RE
-from .units import _UNIT_TOKENS as _UNIT_TOKENS
-from .units import _format_quantity as _format_quantity
-from .units import _is_unit_ish as _is_unit_ish
-from .units import _parse_quantity as _parse_quantity
-from .units import _split_conversion as _split_conversion
-from .units import _try_unit_conversion as _try_unit_conversion
-from .units import _unit_registry as _unit_registry
+from ._evaluate import evaluate
+from ._hints import EVAL
+from .guard import _guard_sympy
 
 __all__ = ["Calc", "evaluate"]
 
@@ -155,12 +78,3 @@ class Calc(Plugin):
         if not isinstance(q, str) or not q.strip():
             raise BadInput("calc needs an expression as `q`", next=EVAL % "2+3*4")
         return evaluate(q.strip())
-
-
-def __getattr__(name: str) -> Any:
-    # Read the definition registry from its owning module.
-    if name == "_UREG":
-        from .units import _UREG
-
-        return _UREG
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

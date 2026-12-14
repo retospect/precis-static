@@ -4,6 +4,8 @@ This package ships five read-only plugins for mcp-dispatch. Start with `uv run m
 
 ## Set up, test
 
+Read requirements and the project version from `pyproject.toml` and resolved versions from `uv.lock`. Keep version numbers out of prose.
+
 ```
 uv sync --locked
 uv run pytest

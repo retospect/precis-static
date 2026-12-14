@@ -7,8 +7,6 @@ import re
 
 import sympy
 
-from ._math_names import _MATH_NAMES as _MATH_NAMES
-
 #: where sympy's mathematical functions live; a function from elsewhere
 #: (printing, plotting, code generation, parsing, utilities) is no name
 _MATH_MODULES = (

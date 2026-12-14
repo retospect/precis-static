@@ -23,11 +23,11 @@ from sympy.parsing import sympy_parser
 from precis_static import BadInput
 
 from ._hints import EVAL
+from ._math_names import _MATH_NAMES
 from ._notation import _TRANSFORMS
 from .angles import _DEG_MARK, _RAD_MARK
 from .guard import _IN_CALC
 from .names import (
-    _MATH_NAMES,
     _METHODS,
     _OPTION_WORDS,
     _OPTIONS,

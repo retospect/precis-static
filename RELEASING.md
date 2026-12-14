@@ -4,7 +4,7 @@ The current CI workflow checks the default suite and plugin discovery. Run the f
 
 Before tagging, use the release worker to check the selected wheel at the verified revision. Read `uv run mcp-dispatch guide testing` and `uv run mcp-dispatch check release --help`. For an existing release the worker supplies the verified previous inventory in `MCP_DISPATCH_BASELINE` and its digest in `MCP_DISPATCH_BASELINE_SHA256`. Keep the evidence outside Git. Verify that the files to publish match the approved digests. The current publishing workflow rebuilds artifacts and does not perform that comparison.
 
-The first migration from 0.1.2 needs special attention. Its package root lacks a literal `__all__`, so dispatch 1.0.0 skips the prior public API comparison and cannot certify a release. Resolve that comparison before tagging. Preserve the previous tag and its history. The `--initial-release` option applies only to a first release.
+If the previous release lacks a literal `__all__` at its package root, check whether dispatch skipped the prior public API comparison. Resolve any skipped comparison before tagging. Preserve the previous tag and its history. The `--initial-release` option applies only to a first release.
 
 ## Rule
 

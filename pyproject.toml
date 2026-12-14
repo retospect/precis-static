@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "mcp-dispatch>=1,<2",
+    "mcp-dispatch>=1.1,<2",
     # calc: a computer-algebra system and a curated unit registry
     "sympy>=1.14.0",
     "pint>=0.23",
@@ -53,7 +53,7 @@ words = "precis_static.words:Words"
 [dependency-groups]
 dev = [
     "hatchling==1.33.0",
-    "mcp-dispatch[dev]>=1,<2",
+    "mcp-dispatch[dev]>=1.1,<2",
     "pytest-timeout>=2.3",
     "mypy>=1.13",
     "rdkit>=2023.9",

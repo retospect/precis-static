@@ -140,5 +140,6 @@ provider = (
 def test_installed_scenarios() -> None:
     """Each plugin fulfils its advertised task in a fresh host context."""
     rows = check_scenarios(dispatch, *provider)
+    assert rows
     assert {(row["capability"], row["case"]) for row in rows} == set(provider[0])
     assert all(row["outcome"] == "passed" for row in rows), rows
