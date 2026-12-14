@@ -28,13 +28,7 @@ def _decimals(
     return result
 
 
-def _factorials(
-    tokens: list[_Token], local: dict[str, Any], names: dict[str, Any]
-) -> list[_Token]:
-    # Record where wrappers open, then emit the result once. SymPy's
-    # factorial_notation copies all preceding tokens at each exclamation.
-    if not any(word == "!" for _, word in tokens):
-        return tokens
+def _factorial_prefixes(tokens: list[_Token]) -> dict[int, list[str]]:
     prefixes: dict[int, list[str]] = defaultdict(list)
     starts: list[int] = []
     operand = -1
@@ -57,6 +51,17 @@ def _factorials(
         else:
             operand = i if kind in (tokenize.NAME, tokenize.NUMBER) else -1
         i += 1
+    return prefixes
+
+
+def _factorials(
+    tokens: list[_Token], local: dict[str, Any], names: dict[str, Any]
+) -> list[_Token]:
+    # Record where wrappers open, then emit the result once. SymPy's
+    # factorial_notation copies all preceding tokens at each exclamation.
+    if not any(word == "!" for _, word in tokens):
+        return tokens
+    prefixes = _factorial_prefixes(tokens)
     result: list[_Token] = []
     for i, token in enumerate(tokens):
         for name in reversed(prefixes.get(i, [])):

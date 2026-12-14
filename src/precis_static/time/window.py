@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 
 from ._hints import _NEXT_WINDOW
 from .instant import _add_months, parse_instant
@@ -56,6 +56,21 @@ def _window_error(expr: str, detail: str) -> BadInput:
     )
 
 
+def _calendar_bounds(
+    phrase: str, now: datetime, zone: tzinfo
+) -> tuple[datetime, datetime]:
+    """Return local midnight bounds for the preceding week, month or year."""
+    midnight = datetime.combine(now.astimezone(zone).date(), time(), zone)
+    if phrase == "last week":
+        until = midnight - timedelta(days=midnight.weekday())
+        return until - timedelta(days=7), until
+    if phrase == "last month":
+        until = midnight.replace(day=1)
+        return _add_months(until, -1), until
+    until = midnight.replace(month=1, day=1)
+    return until.replace(year=until.year - 1), until
+
+
 def resolve_window(expr: str, *, now: datetime, zone: tzinfo) -> TimeWindow:
     """Resolve a phrase to UTC bounds without consulting a clock or model.
 
@@ -88,17 +103,7 @@ def resolve_window(expr: str, *, now: datetime, zone: tzinfo) -> TimeWindow:
             since, until = now - timedelta(days=older), now - timedelta(days=newer)
             widened = True
         elif low in _WINDOW_CALENDAR:
-            local_now = now.astimezone(zone)
-            midnight = datetime.combine(local_now.date(), time(), zone)
-            if low == "last week":
-                until = midnight - timedelta(days=midnight.weekday())
-                since = until - timedelta(days=7)
-            elif low == "last month":
-                until = midnight.replace(day=1)
-                since = _add_months(until, -1)
-            else:
-                until = midnight.replace(month=1, day=1)
-                since = until.replace(year=until.year - 1)
+            since, until = _calendar_bounds(low, now, zone)
         else:
             instant = parse_instant(text, now=now, zone=zone).astimezone(UTC)
             since = instant.replace(hour=0, minute=0, second=0, microsecond=0)

@@ -1,5 +1,7 @@
 # Calc interpreter audit
 
+This is a historical record of the audit that began at `04ca83e`. Counts, timings and inventories describe that run. Use the [current development checks](../../README.md#development) for today's code.
+
 The default suite passed 2,069 cases in 5.21 s. The separate API enumeration passed 35,586 cases in 9.09 s. SymPy's process-wide caches grow during ordinary arithmetic. A passing suite therefore leaves the literal state-isolation invariant open.
 
 The starting point was `calc-split` at `04ca83e`. Python was 3.13.5. The repository selects Python 3.13 and the lock permits Python 3.12 or later. The installed libraries matched the lock at SymPy 1.14.0, mpmath 1.3.0 and Pint 0.26.2.

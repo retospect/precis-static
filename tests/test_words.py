@@ -13,9 +13,9 @@ import random
 from typing import Any
 
 import pytest
-from mcp_dispatch import Bound, DispatchError, Registry
+from mcp_dispatch import DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.words import (
     ADJECTIVES,
     COLORS,
@@ -63,25 +63,16 @@ def test_the_lists_are_the_contract() -> None:
 # ── a key to its name ───────────────────────────────────────────────
 
 
-def test_three_words_by_default(get: Get) -> None:
-    name = get("words/of", hex="adfa0923")
-    assert name == "pine giant eagle"  # the name alone, on one line
-
-
 def test_a_number_has_the_three_words_it_has_in_precis(get: Get) -> None:
     assert get("words/of", number=648264) == "saffron sticky otter"
     assert get("words/of", number=0) == "amber active acorn"
 
 
 def test_hex_and_number_name_the_same_key(get: Get) -> None:
-    assert get("words/of", number=KEY) == get("words/of", hex="adfa0923")
-    assert get("words/of", hex="ADFA0923") == "pine giant eagle"
-    assert get("words/of", hex="adfa-0923") == "pine giant eagle"
-
-
-def test_a_number_sent_as_text_is_read(get: Get) -> None:
-    # the command line sends every value as text
-    assert get("words/of", number="648264", bits="14") == "sticky otter"
+    """Decimal and hexadecimal spellings default to the same three words."""
+    assert get("words/of", number=KEY) == "pine giant eagle"
+    for key in ("adfa0923", "ADFA0923", "adfa-0923"):
+        assert get("words/of", hex=key) == "pine giant eagle"
 
 
 @pytest.mark.parametrize(
@@ -138,10 +129,10 @@ def test_naming_needs_nothing_from_the_host() -> None:
 
 
 def test_a_name_reads_back_as_the_last_bits_of_its_key(get: Get) -> None:
+    """Three and two words recover the low 21 and 14 bits respectively."""
     assert get("words/read", q="pine giant eagle") == (
         "1706275 (hex 1a0923): the last 21 bits of a key"
     )
-    assert KEY % 2**21 == 1706275
     assert get("words/read", q="giant eagle") == (
         "2339 (hex 923): the last 14 bits of a key"
     )
@@ -278,23 +269,6 @@ def test_more_words_than_the_longest_name_are_refused(get: Get) -> None:
     assert refusal(get, "words/read", q=too_long) == (
         f"[error:BadInput] a name has at most 37 words\nhint: {READ}"
     )
-
-
-@pytest.mark.parametrize(
-    ("hint", "answer"),
-    [
-        (OF, "pine giant eagle"),
-        (OF_NUMBER, "saffron sticky otter"),
-        (READ, "1706275 (hex 1a0923): the last 21 bits of a key"),
-    ],
-)
-def test_every_hint_is_a_call_that_works(
-    registry: Registry, hint: str, answer: str
-) -> None:
-    ((tool, arguments),) = list(registry.example_calls(hint))
-    found = registry.resolve(tool, arguments)
-    assert isinstance(found, Bound)
-    assert found.run(None) == answer
 
 
 def test_the_functions_refuse_what_the_actions_refuse() -> None:

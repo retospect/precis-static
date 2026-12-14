@@ -18,7 +18,9 @@ from typing import Any
 
 from mcp_dispatch import GET, Plugin, action
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
+
+__all__ = ["Random"]
 
 _CROCKFORD = "abcdefghijkmnpqrstuvwxyz23456789"
 ALPHABETS: dict[str, str] = {

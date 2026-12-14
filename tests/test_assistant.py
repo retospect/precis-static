@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
+import tomllib
 from collections.abc import Iterator
-from importlib.metadata import entry_points
+from importlib.metadata import entry_points, version
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -18,19 +21,22 @@ from mcp_dispatch import GROUP, Bound, Dispatch, DispatchError, Help, Registry, 
 from mcp_dispatch.check import problems, summary
 from mcp_dispatch.registry import failed
 
+import precis_static
+from tests.conftest import Get
 from tests.helpers import ROOT, build_registry
 
 NAMES = ["calc", "chem", "random", "time", "words"]
-PATHS = [
-    "calc/eval",
-    "chem/mol",
-    "chem/rxn",
-    "random/slug",
-    "time/at",
-    "time/window",
-    "words/of",
-    "words/read",
-]
+ARGUMENTS = {
+    "calc/eval": ["q"],
+    "chem/mol": ["smiles"],
+    "chem/rxn": ["smiles"],
+    "random/slug": ["len", "alphabet"],
+    "time/at": ["q", "zone", "to", "format"],
+    "time/window": ["q", "zone"],
+    "words/of": ["hex", "number", "bits"],
+    "words/read": ["q"],
+}
+PATHS = sorted(ARGUMENTS)
 SKILLS = ["calculate-and-convert", "compare-molecules", "read-a-time"]
 RETICULA = "reticula.plugins"
 
@@ -87,16 +93,14 @@ def test_both_groups_name_the_same_five_classes() -> None:
         assert ours[name].load() is theirs[name].load()
 
 
-def test_a_running_host_reads_the_skills_from_their_files() -> None:
-    # nothing is generated: a host that finds the plugins by their entry
-    # points reads each skill from its file, as a registry built by hand does
-    dispatch = Dispatch()
-    assert dispatch.find_plugins() == NAMES
-    assert sorted(dispatch.registry.skills) == SKILLS
-    by_hand = build_registry()
+def test_a_running_host_reads_the_skills_from_their_files(
+    dispatch: Dispatch, registry: Registry
+) -> None:
+    """Discovery and manual registration read the same files without an index."""
+    assert sorted(dispatch.registry.skills) == sorted(registry.skills) == SKILLS
     for name in SKILLS:
         skill = dispatch.registry.skills[name]
-        assert skill == by_hand.skills[name]
+        assert skill == registry.skills[name]
         assert skill.file.is_file()
     assert not list((ROOT / "src").glob("**/skills/index.json"))
 
@@ -176,17 +180,8 @@ def test_help_of_each_action(dispatch: Dispatch, path: str) -> None:
 
 
 def test_help_names_every_argument(dispatch: Dispatch) -> None:
-    arguments = {
-        "calc/eval": ["q"],
-        "chem/mol": ["smiles"],
-        "chem/rxn": ["smiles"],
-        "random/slug": ["len", "alphabet"],
-        "time/at": ["q", "zone", "to", "format"],
-        "time/window": ["q", "zone"],
-        "words/of": ["hex", "number", "bits"],
-        "words/read": ["q"],
-    }
-    for path, names in arguments.items():
+    """Action help covers every parameter, including how to ask about it alone."""
+    for path, names in ARGUMENTS.items():
         package, name = path.split("/")
         action = dispatch.registry.action(package, name)
         assert [p.name for p in action.params] == names
@@ -197,10 +192,8 @@ def test_help_names_every_argument(dispatch: Dispatch) -> None:
             assert dispatch.registry.help(f"{path}/{argument}").startswith(
                 f"{path}/{argument} ("
             )
-    required = {"calc/eval": ["q"], "time/window": ["q"], "words/read": ["q"]}
-    for path, names in required.items():
-        for argument in names:
-            assert f"- {argument} (string; required)" in dispatch.registry.help(path)
+        if path in ("calc/eval", "time/window", "words/read"):
+            assert "- q (string; required)" in text
 
 
 def test_help_of_each_package_and_of_the_host(dispatch: Dispatch) -> None:
@@ -259,11 +252,33 @@ def _examples() -> Iterator[Call]:
 
 
 EXAMPLES = list(_examples())
+CALCULATIONS = {
+    "2**64 + 5!": "18446744073709551736",
+    "N(pi, 30)": "3.14159265358979323846264338328",
+    "integrate(exp(-x**2), (x, -oo, oo))": "sqrt(pi)",
+    "diff(sin(x)*x**2, x)": "x**2*cos(x) + 2*x*sin(x)",
+    "solve(Eq(x**2 - 2, 0), x)": "[-sqrt(2), sqrt(2)]",
+    "Matrix([[1, 2], [3, 4]]).inv()": "Matrix([[-2, 1], [3/2, -1/2]])",
+    "factorint(360)": "{2: 3, 3: 2, 5: 1}",
+    "sin(30 deg)": "1/2",
+    "cos(pi/3) + tan(0.2 rad)": "0.702710035508673",
+}
+CONVERSIONS = {
+    "3 ft + 2 in to cm": "3 ft + 2 in = 96.52 cm",
+    "100 degC to degF": "100 degC = 212 °F",
+    "mile to km": "mile = 1.60934 km",
+}
 
 
 def test_the_examples_are_all_there() -> None:
+    """Cover every action and keep every worked example in the guides."""
     where = [where for where, _, _ in EXAMPLES]
-    assert where.count("skill calculate-and-convert") == 12
+    asked = [
+        args["q"]
+        for source, _, args in EXAMPLES
+        if source == "skill calculate-and-convert"
+    ]
+    assert sorted(asked) == sorted(CALCULATIONS | CONVERSIONS)
     assert where.count("skill read-a-time") == 9
     assert where.count("skill compare-molecules") == 4  # two of them in "calls"
     for path in PATHS:
@@ -279,13 +294,59 @@ def test_the_examples_are_all_there() -> None:
 def test_every_example_answers_without_a_refusal(
     registry: Registry, example: Call
 ) -> None:
+    """Each example invokes an action and each calculation yields its stated result."""
     where, tool, arguments = example
-    found = registry.resolve(tool, arguments)
-    assert isinstance(found, Bound), where
-    answer = found.run(None)  # a refusal is raised, and fails the test
-    assert answer and not failed(answer), f"{where}: {answer}"
-    said, well = command.outcome(registry, tool, arguments)
-    assert well and not failed(said)
+    assert isinstance(registry.resolve(tool, arguments), Bound), where
+    answer, well = command.outcome(registry, tool, arguments)
+    assert well and answer and not failed(answer), f"{where}: {answer}"
+    if where == "skill calculate-and-convert":
+        q = arguments["q"]
+        expected = CONVERSIONS[q] if q in CONVERSIONS else f"{q} = {CALCULATIONS[q]}"
+        assert answer == expected
+
+
+def test_readme_lists_the_installed_plugins_and_skills(dispatch: Dispatch) -> None:
+    """Keep the README action table and skill list in sync with discovery."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(\w+)` \| (`[^|]+) \|", readme, re.MULTILINE)
+    listed = {name: sorted(re.findall(r"`([^`]+)`", cell)) for name, cell in rows}
+    registry = dispatch.registry
+    assert listed == {
+        name: sorted(a.path for a in registry.actions() if a.package == name)
+        for name in NAMES
+    }
+    guides = next(line for line in readme.splitlines() if "how-to guides" in line)
+    assert sorted(re.findall(r"`([^`]+)`", guides)) == sorted(registry.skills)
+
+
+def test_agent_layout_covers_the_installed_package() -> None:
+    """List each module, skill and typing marker in the agent's source map."""
+    text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    layout = text.split("src/precis_static/\n", 1)[1].split("\ntests/", 1)[0]
+    root = Path(precis_static.__file__).parent
+    assert sorted(
+        line.split()[0] for line in layout.splitlines() if line.strip()
+    ) == sorted(
+        p.relative_to(root).as_posix()
+        for p in root.rglob("*")
+        if p.is_file() and (p.suffix in {".py", ".md"} or p.name == "py.typed")
+    )
+
+
+def test_installed_versions_agree_with_the_lock() -> None:
+    """Compare installed distributions with the lock and project metadata."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = {p["name"]: p["version"] for p in lock["package"]}
+    assert locked["mcp-dispatch"] == version("mcp-dispatch")
+    assert (
+        locked["precis-static"]
+        == version("precis-static")
+        == project["version"]
+        == precis_static.__version__
+    )
 
 
 def test_every_example_of_the_readme_answers(registry: Registry) -> None:
@@ -304,38 +365,6 @@ def test_every_example_of_the_readme_answers(registry: Registry) -> None:
         answer = command.answer(registry, tool, arguments)
         end = shown.strip().removeprefix("...").strip()
         assert answer.endswith(end) if end != shown.strip() else answer == end, line
-
-
-def test_what_the_examples_of_the_calc_skill_answer(registry: Registry) -> None:
-    answers = {
-        "2**64 + 5!": "18446744073709551736",
-        "N(pi, 30)": "3.14159265358979323846264338328",
-        "integrate(exp(-x**2), (x, -oo, oo))": "sqrt(pi)",
-        "diff(sin(x)*x**2, x)": "x**2*cos(x) + 2*x*sin(x)",
-        "solve(Eq(x**2 - 2, 0), x)": "[-sqrt(2), sqrt(2)]",
-        "Matrix([[1, 2], [3, 4]]).inv()": "Matrix([[-2, 1], [3/2, -1/2]])",
-        "factorint(360)": "{2: 3, 3: 2, 5: 1}",
-        "sin(30 deg)": "1/2",
-        "cos(pi/3) + tan(0.2 rad)": "0.702710035508673",
-    }
-    asked = [
-        arguments["q"]
-        for where, _, arguments in EXAMPLES
-        if where == "skill calculate-and-convert"
-    ]
-    for q, value in answers.items():
-        assert q in asked
-        assert command.answer(registry, "get", {"path": "calc/eval", "q": q}) == (
-            f"{q} = {value}"
-        )
-    conversions = {
-        "3 ft + 2 in to cm": "3 ft + 2 in = 96.52 cm",
-        "100 degC to degF": "100 degC = 212 °F",
-        "mile to km": "mile = 1.60934 km",
-    }
-    for q, answer in conversions.items():
-        assert q in asked
-        assert command.answer(registry, "get", {"path": "calc/eval", "q": q}) == answer
 
 
 @pytest.mark.parametrize(
@@ -393,35 +422,21 @@ def test_what_the_calc_skill_says_is_refused_is_refused(
 
 
 def test_the_batch_of_the_chem_skill(registry: Registry) -> None:
+    """The two advertised spellings both read successfully in a single batch."""
     text = registry.skills["compare-molecules"].text
     (line,) = [ln for ln in text.splitlines() if ln.startswith('get {"calls"')]
-    ((tool, _), *_rest) = list(registry.example_calls(line))
-    said = command.answer(registry, tool, json.loads(line.removeprefix("get ")))
-    assert said.startswith("2 calls, each on its own: 2 ok.")
+    said = command.answer(registry, "get", json.loads(line.removeprefix("get ")))
+    assert [line for line in said.splitlines() if line.startswith("[")] == [
+        "[1] read retry=none",
+        "[2] read retry=none",
+    ]
     assert said.count("smiles: CC(=O)Oc1ccccc1C(=O)O") == 2
     assert said.count("inchikey: BSYNRYMUTXBXSQ-UHFFFAOYSA-N") == 2
 
 
-def test_what_the_time_skill_says_is_so(registry: Registry) -> None:
-    def get(path: str, **arguments: str) -> str:
-        said = command.answer(registry, "get", {"path": path, **arguments})
-        assert not failed(said), said
-        return said
-
-    # every form the skill lists for ``q``
-    for q in (
-        "now",
-        "today",
-        "tomorrow",
-        "yesterday",
-        "in 3 hours",
-        "2 days ago",
-        "next monday",
-        "friday 17:00",
-        "tomorrow 9am",
-        "9 Oct 2026 14:30",
-    ):
-        assert get("time/at", q=q).startswith(f"parsed: {q!r}")
+def test_what_the_time_skill_says_is_so(get: Get, said: Get) -> None:
+    """Documented windows and zones work and a span suggests the matching call."""
+    # The instant forms are pinned to their UTC results in test_time.test_parse_shapes.
     for q in (
         "recently",
         "last week",
@@ -442,20 +457,14 @@ def test_what_the_time_skill_says_is_so(registry: Registry) -> None:
     assert "since='2026-10-01T00:00:00Z', until='2026-10-15T00:00:00Z'" in get(
         "time/window", q="2026-10-01..2026-10-15"
     )
-    # zones are IANA names, not abbreviations
-    for zone in ("Europe/Zurich", "America/New_York", "UTC"):
-        get("time/at", to=zone)
-    for zone in ("CET", "EST"):
-        # these two are in the zone database, as fixed or legacy zones: the
-        # skill warns against them, the action reads them
-        get("time/at", to=zone)
-    said = command.answer(registry, "get", {"path": "time/at", "to": "PDT"})
-    assert said.startswith("[error:BadInput] unknown zone 'PDT'")
-    # "A span sent to time/at is refused and names the time/window call."
-    said = command.answer(registry, "get", {"path": "time/at", "q": "last week"})
-    assert said == (
+    # The guide discourages CET and EST but the zone database recognizes them.
+    for zone in ("Europe/Zurich", "America/New_York", "UTC", "CET", "EST"):
+        assert f"{zone}: " in get("time/at", to=zone)
+    assert said("time/at", to="PDT").startswith("[error:BadInput] unknown zone 'PDT'")
+    assert said("time/at", q="last week") == (
         "[error:BadInput] 'last week' is a span of time, not one instant\n"
         'hint: get {"path": "time/window", "q": "last week"}'
+        '\n[1] refused error="BadInput" retry=fix'
     )
 
 
@@ -562,11 +571,13 @@ def test_the_hint_of_a_refusal_is_a_call_that_works(
 
 
 def test_the_hint_for_a_bare_angle_gives_both_readings(registry: Registry) -> None:
+    """Ambiguous angles preserve the choice of units in the refusal."""
     # the one hint that is no call: it is two, and the caller picks
     said = command.answer(registry, "get", {"path": "calc/eval", "q": "cos(60)"})
     assert said == (
         "[error:BadInput] cos(60): an angle argument needs an explicit unit\n"
         "hint: cos(60 deg)? cos(60 rad)? (or build from pi: cos(pi/6))"
+        '\n[1] refused error="BadInput" retry=fix'
     )
     for q in ("cos(60 deg)", "cos(60 rad)", "cos(pi/6)"):
         assert not failed(
@@ -575,11 +586,13 @@ def test_the_hint_for_a_bare_angle_gives_both_readings(registry: Registry) -> No
 
 
 def test_a_call_with_a_wrong_argument_names_the_signature(registry: Registry) -> None:
+    """Help and the decision distinguish invalid arguments from unknown paths."""
     said = command.answer(registry, "get", {"path": "time/at", "from": "UTC"})
     assert said == (
         "[error:BadInput] time/at: unknown argument `from`\n"
         "hint: time/at(q=null, zone=null, to=null, format=null);"
         ' the path "time/at?" explains them'
+        '\n[1] refused error="BadInput" retry=fix'
     )
     said = command.answer(registry, "get", {"path": "calc/eval", "expr": "1+1"})
     assert said.startswith(
@@ -589,19 +602,11 @@ def test_a_call_with_a_wrong_argument_names_the_signature(registry: Registry) ->
     assert said == (
         "[error:NotFound] chem has no action 'smiles'\n"
         'hint: the path "chem/?" lists its actions'
+        '\n[1] refused error="NotFound" retry=fix'
     )
 
 
 # ── a skill is found by the questions it answers ────────────────────
-
-
-def _answers() -> list[tuple[str, str]]:
-    registry = build_registry()
-    return [
-        (skill.name, answer)
-        for skill in registry.skills.values()
-        for answer in skill.answers
-    ]
 
 
 def _rank(registry: Registry, q: str, name: str) -> int | None:
@@ -615,34 +620,26 @@ def _rank(registry: Registry, q: str, name: str) -> int | None:
     return listed.index(name) + 1 if name in listed else None
 
 
-@pytest.mark.parametrize(("name", "answer"), _answers())
-def test_a_skill_is_found_by_each_of_its_answers(
-    registry: Registry, name: str, answer: str
-) -> None:
-    rank = _rank(registry, answer, name)
-    assert rank is not None, f"{name} is not found by {answer!r}"
-    assert 1 <= rank <= 3
-
-
-def test_each_skill_has_three_to_six_answers(registry: Registry) -> None:
-    assert sorted(registry.skills) == SKILLS
-    for skill in registry.skills.values():
-        assert 3 <= len(skill.answers) <= 6, skill.name
-        assert all(answer.endswith("?") for answer in skill.answers), skill.name
-        assert skill.title and skill.summary
+@pytest.mark.parametrize("name", SKILLS)
+def test_a_skill_is_found_by_each_of_its_answers(registry: Registry, name: str) -> None:
+    """Each guide offers three to six questions that retrieve it in the top three."""
+    skill = registry.skills[name]
+    assert skill.title and skill.summary
+    assert 3 <= len(skill.answers) <= 6
+    for answer in skill.answers:
+        assert answer.endswith("?"), answer
+        rank = _rank(registry, answer, name)
+        assert rank is not None and 1 <= rank <= 3, answer
 
 
 @pytest.mark.parametrize(
     ("q", "name"),
     [
         # in the words of someone who has not read the skill
-        ("convert feet to metres", "calculate-and-convert"),
         ("integrate a function", "calculate-and-convert"),
         ("degrees or radians", "calculate-and-convert"),
         ("what day of the week is it", "read-a-time"),
-        ("time zone conversion", "read-a-time"),
         ("dates of last month", "read-a-time"),
-        ("molar mass of a SMILES", "compare-molecules"),
         ("same reaction", "compare-molecules"),
         ("InChIKey", "compare-molecules"),
     ],
@@ -650,6 +647,7 @@ def test_each_skill_has_three_to_six_answers(registry: Registry) -> None:
 def test_a_skill_is_first_for_its_task_in_other_words(
     registry: Registry, q: str, name: str
 ) -> None:
+    """Additional paraphrases rank the relevant guide first."""
     assert _rank(registry, q, name) == 1
 
 

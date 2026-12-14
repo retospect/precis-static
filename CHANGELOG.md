@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (14 Dec 2026)
+
+- Group the optional calculator audit by operation. Check why unsupported argument slots and unavailable methods are refused.
+- Update the dispatch dependency. Keep the eight read-only actions, their arguments, three skill names and both plugin registration groups. Dispatch now includes item decisions in refusal and batch output.
+- Add package checks and installed workflow scenarios. Separate the calculator's mathematical names from its interpreter and simplify date parsing and window resolution.
+
 ## 0.1.2 (4 Dec 2026)
 
 - **calc says how it writes a function that was sent as an operator.** `7 mod 3`, `5 choose 2` and `2 pow 10` were refused with "could not parse expression" and `2+3*4` as the call to send. For `mod`, `choose`, `ncr` and `pow` between two values the refusal now reads "calc has no operator 'mod': write Mod(a, b), or a % b." and the call to send is that function's example. No other answer or refusal changes.

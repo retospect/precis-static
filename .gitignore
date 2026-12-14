@@ -16,5 +16,5 @@ htmlcov/
 *.pem
 *.key
 
-# what a trial run leaves behind (trials/README.md)
+# Local assistant trial output
 trials/runs/

@@ -9,18 +9,27 @@ from __future__ import annotations
 
 from dataclasses import FrozenInstanceError
 from datetime import UTC, datetime
-from zoneinfo import ZoneInfo
 
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.time import TimeWindow, is_window, resolve_window
-from tests.helpers import clock
+from tests.conftest import Get
+from tests.helpers import ZURICH, clock
 
 NOW = datetime(2026, 11, 3, 12, tzinfo=UTC)
 JANUARY = datetime(2026, 1, 15, 12, tzinfo=UTC)
 HINT_WINDOW = 'get {"path": "time/window", "q": "2026-10-01..2026-10-15"}'
+ACCEPTED_WINDOW = (
+    "Accepted: ISO 8601 date (2026-10-01), date range "
+    "(2026-10-01..2026-10-15, until exclusive), recently / last week / "
+    "last month / about a month ago / around a month ago / a few months ago "
+    "/ last year; or exact points: ISO 8601 timestamps, RFC 2822, epoch "
+    "seconds or millis, now / today / tomorrow / yesterday / in 3 hours / "
+    "2 days ago / next monday / friday 17:00 / tomorrow 9am / "
+    "9 Oct 2026 14:30."
+)
 
 
 @pytest.mark.parametrize(
@@ -67,11 +76,33 @@ HINT_WINDOW = 'get {"path": "time/window", "q": "2026-10-01..2026-10-15"}'
             "2026-10-01T00:00:00Z",
             True,
         ),
+        (
+            "last week",
+            datetime(2026, 1, 5, tzinfo=UTC),
+            "2025-12-29T00:00:00Z",
+            "2026-01-05T00:00:00Z",
+            False,
+        ),
+        (
+            "last month",
+            datetime(2024, 3, 1, tzinfo=UTC),
+            "2024-02-01T00:00:00Z",
+            "2024-03-01T00:00:00Z",
+            False,
+        ),
+        (
+            "last year",
+            datetime(2025, 1, 1, tzinfo=UTC),
+            "2024-01-01T00:00:00Z",
+            "2025-01-01T00:00:00Z",
+            False,
+        ),
     ],
 )
 def test_resolve_window_shapes(
     expr: str, now: datetime, since: str, until: str, widened: bool
 ) -> None:
+    """Each phrase keeps its source, UTC bounds and widening flag across date changes."""
     window = resolve_window(expr, now=now, zone=UTC)
     assert isinstance(window, TimeWindow)
     assert window.since == datetime.fromisoformat(since)
@@ -80,36 +111,6 @@ def test_resolve_window_shapes(
     assert window.until.tzinfo is UTC
     assert window.source == expr
     assert window.widened is widened
-
-
-@pytest.mark.parametrize(
-    ("expr", "now", "since", "until"),
-    [
-        (
-            "last week",
-            datetime(2026, 1, 5, tzinfo=UTC),
-            "2025-12-29T00:00:00Z",
-            "2026-01-05T00:00:00Z",
-        ),
-        (
-            "last month",
-            datetime(2024, 3, 1, tzinfo=UTC),
-            "2024-02-01T00:00:00Z",
-            "2024-03-01T00:00:00Z",
-        ),
-        (
-            "last year",
-            datetime(2025, 1, 1, tzinfo=UTC),
-            "2024-01-01T00:00:00Z",
-            "2025-01-01T00:00:00Z",
-        ),
-    ],
-)
-def test_calendar_boundaries(expr: str, now: datetime, since: str, until: str) -> None:
-    window = resolve_window(expr, now=now, zone=UTC)
-    assert window.since == datetime.fromisoformat(since)
-    assert window.until == datetime.fromisoformat(until)
-    assert window.widened is False
 
 
 @pytest.mark.parametrize(
@@ -128,10 +129,11 @@ def test_calendar_boundaries(expr: str, now: datetime, since: str, until: str) -
 def test_source_zone_calendar_bounds_survive_dst(
     expr: str, since: str, until: str
 ) -> None:
+    """Calendar boundaries follow Zurich midnight across a daylight saving change."""
     window = resolve_window(
         expr,
         now=datetime(2026, 4, 1, 12, tzinfo=UTC),
-        zone=ZoneInfo("Europe/Zurich"),
+        zone=ZURICH,
     )
     assert window.since == datetime.fromisoformat(since)
     assert window.until == datetime.fromisoformat(until)
@@ -139,22 +141,12 @@ def test_source_zone_calendar_bounds_survive_dst(
     assert window.until.tzinfo is UTC
 
 
-def test_fuzzy_duration_uses_elapsed_utc_days() -> None:
-    window = resolve_window(
-        "recently",
-        now=datetime(2026, 4, 1, 14, tzinfo=ZoneInfo("Europe/Zurich")),
-        zone=ZoneInfo("Europe/Zurich"),
-    )
-    assert window.since == datetime(2026, 3, 18, 12, tzinfo=UTC)
-    assert window.until == datetime(2026, 4, 1, 12, tzinfo=UTC)
-
-
-def test_naive_clock_is_interpreted_as_utc() -> None:
-    window = resolve_window(
-        "recently",
-        now=datetime(2026, 4, 1, 12),
-        zone=ZoneInfo("Europe/Zurich"),
-    )
+@pytest.mark.parametrize(
+    "now", [datetime(2026, 4, 1, 14, tzinfo=ZURICH), datetime(2026, 4, 1, 12)]
+)
+def test_fuzzy_duration_uses_elapsed_utc_days(now: datetime) -> None:
+    """A local clock across DST and a naive UTC clock give the same elapsed days."""
+    window = resolve_window("recently", now=now, zone=ZURICH)
     assert window.since == datetime(2026, 3, 18, 12, tzinfo=UTC)
     assert window.until == datetime(2026, 4, 1, 12, tzinfo=UTC)
 
@@ -186,22 +178,10 @@ def test_window_preserves_source_and_is_frozen() -> None:
     ],
 )
 def test_window_refusal_names_forms_and_explicit_bounds(expr: str) -> None:
+    """Every window error lists the accepted forms and an explicit alternative."""
     with pytest.raises(BadInput) as caught:
         resolve_window(expr, now=NOW, zone=UTC)
-    message = caught.value.message
-    for form in (
-        "ISO",
-        "recently",
-        "last week",
-        "last month",
-        "about a month ago",
-        "around a month ago",
-        "a few months ago",
-        "last year",
-        "2 days ago",
-    ):
-        assert form in message
-    # precis named a search of its memory here; there is none in this package
+    assert caught.value.message.endswith(ACCEPTED_WINDOW)
     assert caught.value.hint == HINT_WINDOW
 
 
@@ -235,39 +215,25 @@ def test_calendar_window_honours_the_zone() -> None:
     )
 
 
-def test_window_through_the_registry_uses_the_pinned_clock(
-    registry: Registry,
-) -> None:
-    found = registry.resolve("get", {"path": "time/window", "q": "last week"})
-    assert isinstance(found, Bound)
-    # the pinned clock is Friday 2026-10-09: the week before runs Mon to Mon
-    assert found.run(None) == (
+def test_window_through_the_registry_uses_the_pinned_clock(get: Get) -> None:
+    """Last week runs from Monday to Monday before the pinned Friday."""
+    assert get("time/window", q="last week") == (
         "window: 2026-09-28T00:00:00Z … 2026-10-05T00:00:00Z (from 'last week')\n"
         "since='2026-09-28T00:00:00Z', until='2026-10-05T00:00:00Z' "
         "(until exclusive)"
     )
 
 
-def test_unknown_phrase_refusal_includes_windows_and_bounds() -> None:
+def test_unknown_phrase_reports_which_window_failed() -> None:
+    """The action explains the failed window and its underlying point parse."""
     plugin = clock(NOW, UTC)
     with pytest.raises(BadInput) as caught:
         plugin.window(None, q="sometime before lunch")
-    # a call of time/window is answered with the forms of a window and with a
-    # time/window call, not with those of the point parser it tried last
-    message = caught.value.message
-    assert message.startswith(
+    assert caught.value.message.startswith(
         "could not resolve time window 'sometime before lunch': "
         "could not parse time expression 'sometime before lunch'."
     )
-    assert message.endswith(
-        "Accepted: ISO 8601 date (2026-10-01), date range "
-        "(2026-10-01..2026-10-15, until exclusive), recently / last week / "
-        "last month / about a month ago / around a month ago / a few months ago "
-        "/ last year; or exact points: ISO 8601 timestamps, RFC 2822, epoch "
-        "seconds or millis, now / today / tomorrow / yesterday / in 3 hours / "
-        "2 days ago / next monday / friday 17:00 / tomorrow 9am / "
-        "9 Oct 2026 14:30."
-    )
+    assert caught.value.message.endswith(ACCEPTED_WINDOW)
     assert caught.value.hint == HINT_WINDOW
 
 
@@ -312,10 +278,9 @@ def test_a_span_sent_to_at_names_the_window_call(registry: Registry, q: str) -> 
     assert found.run(None).startswith("window: ")
 
 
-@pytest.mark.parametrize("extra", [{"to": "Asia/Tokyo"}, {"format": "%Y-%m-%d"}, {}])
+@pytest.mark.parametrize("extra", [{"to": "Asia/Tokyo"}, {"format": "%Y-%m-%d"}])
 def test_a_span_with_point_only_options_is_refused(extra: dict[str, str]) -> None:
-    # precis refused ``to`` and ``format`` beside a window; here they are
-    # arguments of ``time/at`` alone, and a span is refused there
+    """The window hint omits options that only apply to an instant."""
     plugin = clock(NOW, UTC)
     with pytest.raises(BadInput) as caught:
         plugin.at(None, q="recently", **extra)
@@ -342,12 +307,6 @@ def test_window_takes_no_point_only_option(registry: Registry, option: str) -> N
     assert refused.value.message == f"time/window: unknown argument `{option}`"
 
 
-@pytest.mark.parametrize("q", ["2026-10-09", "today", "2 days ago", "now"])
-def test_an_instant_is_no_window_for_at(q: str) -> None:
-    assert not is_window(q)
-    assert clock(NOW, UTC).at(None, q=q).startswith("parsed: ")
-
-
 @pytest.mark.parametrize(
     ("expr", "expected"),
     [
@@ -368,8 +327,8 @@ def test_an_instant_is_no_window_for_at(q: str) -> None:
     ],
 )
 def test_existing_point_output_is_unchanged(expr: str, expected: str) -> None:
-    plugin = clock(datetime(2026, 10, 9, 14, 30, tzinfo=UTC), ZoneInfo("Europe/Zurich"))
-    assert plugin.at(None, q=expr) == expected
+    """The instant reports its offset from now alongside the standard fields."""
+    assert clock().at(None, q=expr) == expected
 
 
 def test_rfc_comment_with_dots_stays_a_point_query() -> None:

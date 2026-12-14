@@ -15,8 +15,8 @@ from typing import Any
 import pytest
 from mcp_dispatch import DispatchError, Registry
 
-from precis_static._refuse import BadInput
-from precis_static.time import Time, parse_instant
+from precis_static import BadInput
+from precis_static.time import Time, is_window, parse_instant
 from tests.conftest import Get
 from tests.helpers import NOW, ZURICH, clock, lines
 
@@ -28,13 +28,12 @@ HINT_FORMAT = 'get {"path": "time/at", "format": "%Y-%m-%d %H:%M"}'
 
 
 def test_no_args_returns_now_utc_local_epoch(get: Get) -> None:
-    answer = get("time/at")
-    assert answer == (
+    """The bare call shows only UTC, local time and epoch seconds."""
+    assert get("time/at") == (
         "utc:   2026-10-09T14:30:00Z (Friday)\n"
         "local: 2026-10-09T16:30:00+02:00 (Europe/Zurich)\n"
         f"epoch: {int(NOW.timestamp())}"
     )
-    assert "parsed" not in lines(answer)
 
 
 def test_clock_is_read_per_call() -> None:
@@ -66,6 +65,8 @@ def test_now_has_no_fraction_of_a_second() -> None:
         ("2026-10-09T12:30:00Z", "2026-10-09T12:30:00Z"),
         ("2026-10-09T14:30:00+02:00", "2026-10-09T12:30:00Z"),
         ("2026-10-09 14:30", "2026-10-09T14:30:00Z"),  # no zone: UTC
+        ("2026-10-09 16:30 Europe/Zurich", "2026-10-09T14:30:00Z"),
+        ("2026-10-09 14:30 UTC", "2026-10-09T14:30:00Z"),
         ("2026-10-09", "2026-10-09T00:00:00Z"),
         ("20261009", "2026-10-09T00:00:00Z"),
         ("Fri, 09 Oct 2026 14:30:00 +0200", "2026-10-09T12:30:00Z"),
@@ -95,16 +96,20 @@ def test_now_has_no_fraction_of_a_second() -> None:
         ("this wed", "2026-10-07T00:00:00Z"),
         ("next friday 17:00", "2026-10-16T17:00:00Z"),
         ("friday 17:00", "2026-10-16T17:00:00Z"),
+        ("friday 17:00 Europe/Zurich", "2026-10-16T15:00:00Z"),
         ("tomorrow 17:00", "2026-10-10T17:00:00Z"),
+        ("tomorrow 9am", "2026-10-10T09:00:00Z"),
         ("tomorrow at 9am", "2026-10-10T09:00:00Z"),
         ("today 08:15:30", "2026-10-09T08:15:30Z"),
         ("last friday 5 pm", "2026-10-02T17:00:00Z"),
     ],
 )
 def test_parse_shapes(get: Get, q: str, expected: str) -> None:
-    out = lines(get("time/at", q=q))
-    assert out["utc"].startswith(expected), out["utc"]
-    assert out["parsed"].startswith(repr(q))
+    """An instant echoes its input and resolves to the stated UTC timestamp."""
+    assert not is_window(q)
+    answer = get("time/at", q=q)
+    assert answer.startswith(f"parsed: {q!r}")
+    assert lines(answer)["utc"].startswith(expected)
 
 
 def test_parsed_line_shows_offset_from_now(get: Get) -> None:
@@ -118,12 +123,6 @@ def test_month_arithmetic_clamps_to_month_end() -> None:
     assert parse_instant("in 1 month", now=jan31, zone=UTC) == datetime(
         2026, 2, 28, 12, tzinfo=UTC
     )
-
-
-def test_trailing_zone_token_sets_the_input_zone(get: Get) -> None:
-    answer = get("time/at", q="2026-10-09 16:30 Europe/Zurich")
-    assert "utc:   2026-10-09T14:30:00Z" in answer
-    assert "utc:   2026-10-09T14:30:00Z" in get("time/at", q="2026-10-09 14:30 UTC")
 
 
 def test_zone_sets_the_input_zone(get: Get) -> None:
@@ -262,11 +261,6 @@ def test_relative_span_with_zone_suffix_is_refused(get: Get) -> None:
     with pytest.raises(BadInput, match="zone suffix") as refused:
         get("time/at", q="in 3 hours Europe/Zurich")
     assert refused.value.hint == HINT_CONVERT
-
-
-def test_weekday_time_honours_trailing_zone(get: Get) -> None:
-    out = lines(get("time/at", q="friday 17:00 Europe/Zurich"))
-    assert out["utc"].startswith("2026-10-16T15:00:00Z"), out["utc"]
 
 
 def test_epoch_out_of_range_is_refused(get: Get) -> None:

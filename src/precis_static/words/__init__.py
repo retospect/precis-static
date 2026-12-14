@@ -21,7 +21,7 @@ from typing import Any
 
 from mcp_dispatch import GET, Plugin, action
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.words.lists import ADJECTIVES, COLORS, NOUNS
 from precis_static.words.spoken import WORD_BITS, to_number, to_words, word_count
 

@@ -2,10 +2,33 @@
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
-from precis_static._refuse import BadInput, format_angle_both, format_number
+from precis_static import BadInput
+
+
+def format_number(x: float) -> str:
+    """A bare number at the precision it needs to be read back exactly,
+    with no trailing ``.0``."""
+    if not math.isfinite(x):
+        raise BadInput(f"cannot format a non-finite number: {x!r}")
+    if x == 0:
+        return "0"
+    if x == int(x) and abs(x) < 1e16:
+        return str(int(x))
+    text = repr(float(x))
+    return text[:-2] if text.endswith(".0") else text
+
+
+def format_angle_both(radians: float) -> str:
+    """An angle in both forms, for a caller who named no unit:
+    ``"90° (1.5708 rad)"``."""
+    if not math.isfinite(radians):
+        raise BadInput(f"cannot format a non-finite angle: {radians!r}")
+    return f"{math.degrees(radians):.3g}° ({radians:.5g} rad)"
+
 
 _ANGLE_LIT_RE = re.compile(
     r"(?<![\w.])(?P<number>(?:\d++(?:\.\d*+)?|\.\d++)(?:[eE][+-]?\d++)?)"
@@ -71,6 +94,26 @@ def _inverse_angle_note(sympy: Any, result: Any, used: dict[str, Any]) -> str:
     return f"\n(angle: {format_angle_both(radians)})"
 
 
+def _forward(sympy: Any, markers: set[Any], name: str, fn: Any) -> Any:
+    def f(a: Any) -> Any:
+        arg = sympy.sympify(a)
+        syms = set(getattr(arg, "free_symbols", set()))
+        if syms - markers:
+            return fn(arg)  # symbolic → sympy-native
+        if syms or arg.has(sympy.pi) or arg == 0:
+            return fn(_strip_angle_units(sympy, arg))
+        shown = str(arg) if not arg.is_finite else format_number(float(arg))
+        raise BadInput(
+            f"{name}({shown}): an angle argument needs an explicit unit",
+            next=(
+                f"{name}({shown} deg)? {name}({shown} rad)? "
+                f"(or build from pi: {name}(pi/6))"
+            ),
+        )
+
+    return f
+
+
 def _angle_locals(sympy: Any, used: dict[str, Any]) -> dict[str, Any]:
     """Trig builtins with explicit angle units on **numeric** arguments.
 
@@ -87,25 +130,6 @@ def _angle_locals(sympy: Any, used: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {_DEG_MARK: deg_sym, _RAD_MARK: rad_sym}
     markers = {deg_sym, rad_sym}
 
-    def fwd(name: str, fn: Any) -> Any:
-        def f(a: Any) -> Any:
-            arg = sympy.sympify(a)
-            syms = set(getattr(arg, "free_symbols", set()))
-            if syms - markers:
-                return fn(arg)  # symbolic → sympy-native
-            if syms or arg.has(sympy.pi) or arg == 0:
-                return fn(_strip_angle_units(sympy, arg))
-            shown = str(arg) if not arg.is_finite else format_number(float(arg))
-            raise BadInput(
-                f"{name}({shown}): an angle argument needs an explicit unit",
-                next=(
-                    f"{name}({shown} deg)? {name}({shown} rad)? "
-                    f"(or build from pi: {name}(pi/6))"
-                ),
-            )
-
-        return f
-
     def inv(fn: Any) -> Any:
         def f(a: Any) -> Any:
             out_val = fn(a)
@@ -116,7 +140,7 @@ def _angle_locals(sympy: Any, used: dict[str, Any]) -> dict[str, Any]:
         return f
 
     for name in ("sin", "cos", "tan", "sec", "csc", "cot"):
-        out[name] = fwd(name, getattr(sympy, name))
+        out[name] = _forward(sympy, markers, name, getattr(sympy, name))
     for name in ("asin", "acos", "atan", "acot", "asec", "acsc"):
         out[name] = inv(getattr(sympy, name))
 

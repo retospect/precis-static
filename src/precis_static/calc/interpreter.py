@@ -20,14 +20,14 @@ from sympy.core.function import AppliedUndef
 from sympy.core.symbol import Str
 from sympy.parsing import sympy_parser
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 
 from ._hints import EVAL
+from ._math_names import _MATH_NAMES
 from ._notation import _TRANSFORMS
 from .angles import _DEG_MARK, _RAD_MARK
 from .guard import _IN_CALC
 from .names import (
-    _MATH_NAMES,
     _METHODS,
     _OPTION_WORDS,
     _OPTIONS,
@@ -105,7 +105,8 @@ def _function_name(name: str) -> bool:
 
 def _number_of(value: Any) -> Any:
     """``S(1)/2``: sympy's ``S`` for a number, which is all it is here."""
-    return sympy.sympify(value)
+    # S accepts a single value. A caller cannot supply SymPy's locals mapping.
+    return sympy.sympify(value, locals=None)
 
 
 @cache
@@ -127,36 +128,32 @@ def _check_expression(root: Any) -> None:
         if id(value) in seen:
             continue
         seen[id(value)] = value
-        if isinstance(value, Str):
-            raise _refuse("a text is not a value calc works with")
-        if isinstance(value, sympy.MatrixBase):
-            pending.extend(value.iter_values())
-        elif isinstance(value, sympy.MatrixSymbol):
-            # The label is metadata in SymPy's representation. Reading .args
-            # separately still subjects the Str itself to the ordinary check.
-            if not _plain_name(value.name):
-                raise _refuse("a matrix symbol needs a plain name")
-            pending.extend(value.shape)
-        elif isinstance(value, sympy.Symbol):
-            # Fixed internal labels used by charpoly, Limit and our angle
-            # markers. The user's symbol constructors still require _plain_name.
-            if value.name not in {
-                "lambda",
-                "+",
-                "-",
-                "+-",
-                _DEG_MARK,
-                _RAD_MARK,
-            } and not _plain_name(value.name):
-                raise _refuse("a symbol has a label that calc cannot use")
-        elif isinstance(value, sympy.Basic):
-            if isinstance(value, AppliedUndef) and not _function_name(
-                value.func.__name__
-            ):
-                raise _refuse("an undefined function needs a one-letter name")
-            pending.extend(value.args)
-        elif type(value) not in (bool, int, float, complex):
-            raise _refuse(f"a {type(value).__name__} is not a value calc works with")
+        _check_part(value, pending)
+
+
+def _check_part(value: Any, pending: list[Any]) -> None:
+    if isinstance(value, Str):
+        raise _refuse("a text is not a value calc works with")
+    if isinstance(value, sympy.MatrixBase):
+        pending.extend(value.iter_values())
+    elif isinstance(value, sympy.MatrixSymbol):
+        # The label is metadata in SymPy's representation. Reading .args
+        # separately still subjects the Str itself to the ordinary check.
+        if not _plain_name(value.name):
+            raise _refuse("a matrix symbol needs a plain name")
+        pending.extend(value.shape)
+    elif isinstance(value, sympy.Symbol):
+        # Internal labels for charpoly, Limit and the angle markers.
+        # User-supplied symbols still require _plain_name.
+        labels = {"lambda", "+", "-", "+-", _DEG_MARK, _RAD_MARK}
+        if value.name not in labels and not _plain_name(value.name):
+            raise _refuse("a symbol has a label that calc cannot use")
+    elif isinstance(value, sympy.Basic):
+        if isinstance(value, AppliedUndef) and not _function_name(value.func.__name__):
+            raise _refuse("an undefined function needs a one-letter name")
+        pending.extend(value.args)
+    elif type(value) not in (bool, int, float, complex):
+        raise _refuse(f"a {type(value).__name__} is not a value calc works with")
 
 
 def _data(value: Any, depth: int = 0) -> Any:
@@ -171,13 +168,11 @@ def _data(value: Any, depth: int = 0) -> Any:
         return sympy.sympify(value)
     if depth > 20:
         raise _refuse("the value is nested too deeply")
-    if isinstance(value, dict):
+    if isinstance(value, (dict, list, tuple, set, frozenset)):
         if len(value) > _MAX_ITEMS:
             raise _refuse("the value has too many entries")
-        return {_data(k, depth + 1): _data(v, depth + 1) for k, v in value.items()}
-    if isinstance(value, (list, tuple, set, frozenset)):
-        if len(value) > _MAX_ITEMS:
-            raise _refuse("the value has too many entries")
+        if isinstance(value, dict):
+            return {_data(k, depth + 1): _data(v, depth + 1) for k, v in value.items()}
         return type(value)(_data(v, depth + 1) for v in value)
     if isinstance(value, (types.GeneratorType, range)) or (
         hasattr(value, "__next__") and hasattr(value, "__iter__")
@@ -206,6 +201,34 @@ class _Run:
 
     def value(self, node: ast.AST) -> Any:
         """The value of a node, which is always mathematics."""
+        if isinstance(node, (ast.Constant, ast.Name, ast.Attribute)):
+            return self._atom(node)
+        if isinstance(node, ast.Call):
+            return self.call(node)
+        if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
+            return _data(
+                _BINARY[type(node.op)](self.value(node.left), self.value(node.right))
+            )
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
+            return _data(_UNARY[type(node.op)](self.value(node.operand)))
+        if isinstance(node, ast.Compare):
+            return self._compare(node)
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
+            kind = {ast.List: list, ast.Tuple: tuple, ast.Set: set}[type(node)]
+            return kind(self.value(item) for item in node.elts)
+        if isinstance(node, ast.Dict):
+            if any(key is None for key in node.keys):
+                raise _refuse("`**` is not part of an expression")
+            return {
+                self.value(k): self.value(v)
+                for k, v in zip(node.keys, node.values, strict=True)
+                if k is not None
+            }
+        if isinstance(node, ast.Subscript):
+            return self._subscript(node)
+        raise _refuse(f"{type(node).__name__.lower()} is not part of an expression")
+
+    def _atom(self, node: ast.Constant | ast.Name | ast.Attribute) -> Any:
         if isinstance(node, ast.Constant):
             if isinstance(node.value, str):
                 raise _refuse(
@@ -220,53 +243,34 @@ class _Run:
             if isinstance(found, type) or callable(found):
                 raise _refuse(f"{node.id!r} names a function or a class, not a value")
             return _data(found)
-        if isinstance(node, ast.Call):
-            return self.call(node)
-        if isinstance(node, ast.Attribute):
-            found = self.attribute(node)
-            if inspect.isroutine(found):
-                raise _refuse(f"`.{node.attr}` is a method: call it")
-            return _data(found)
-        if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
-            return _data(
-                _BINARY[type(node.op)](self.value(node.left), self.value(node.right))
+        found = self.attribute(node)
+        if inspect.isroutine(found):
+            raise _refuse(f"`.{node.attr}` is a method: call it")
+        return _data(found)
+
+    def _compare(self, node: ast.Compare) -> Any:
+        if len(node.ops) != 1 or type(node.ops[0]) not in _COMPARE:
+            raise _refuse(
+                "`is`, `in` and a chain of comparisons are words of Python,"
+                " not part of an expression; a comparison is one of"
+                " == != < <= > >= between two values"
             )
-        if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY:
-            return _data(_UNARY[type(node.op)](self.value(node.operand)))
-        if isinstance(node, ast.Compare):
-            if len(node.ops) != 1 or type(node.ops[0]) not in _COMPARE:
-                raise _refuse(
-                    "`is`, `in` and a chain of comparisons are words of Python,"
-                    " not part of an expression; a comparison is one of"
-                    " == != < <= > >= between two values"
-                )
-            left, right = self.value(node.left), self.value(node.comparators[0])
-            # between expressions `==` is an equation, not "the same object"
-            if isinstance(left, sympy.Expr) or isinstance(right, sympy.Expr):
-                if isinstance(node.ops[0], ast.Eq):
-                    return _data(sympy.Eq(left, right))
-                if isinstance(node.ops[0], ast.NotEq):
-                    return _data(sympy.Ne(left, right))
-            return _data(_COMPARE[type(node.ops[0])](left, right))
-        if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
-            kind = {ast.List: list, ast.Tuple: tuple, ast.Set: set}[type(node)]
-            return kind(self.value(item) for item in node.elts)
-        if isinstance(node, ast.Dict):
-            if any(key is None for key in node.keys):
-                raise _refuse("`**` is not part of an expression")
-            return {
-                self.value(k): self.value(v)
-                for k, v in zip(node.keys, node.values, strict=True)
-                if k is not None
-            }
-        if isinstance(node, ast.Subscript):
-            base = self.value(node.value)
-            if isinstance(base, (set, frozenset)) or not isinstance(
-                base, (list, tuple, dict, sympy.Basic, sympy.MatrixBase)
-            ):
-                raise _refuse("only a list, a matrix or a dict has entries")
-            return _data(base[self.index(node.slice)])
-        raise _refuse(f"{type(node).__name__.lower()} is not part of an expression")
+        left, right = self.value(node.left), self.value(node.comparators[0])
+        # between expressions `==` is an equation, not "the same object"
+        if isinstance(left, sympy.Expr) or isinstance(right, sympy.Expr):
+            if isinstance(node.ops[0], ast.Eq):
+                return _data(sympy.Eq(left, right))
+            if isinstance(node.ops[0], ast.NotEq):
+                return _data(sympy.Ne(left, right))
+        return _data(_COMPARE[type(node.ops[0])](left, right))
+
+    def _subscript(self, node: ast.Subscript) -> Any:
+        base = self.value(node.value)
+        if isinstance(base, (set, frozenset)) or not isinstance(
+            base, (list, tuple, dict, sympy.Basic, sympy.MatrixBase)
+        ):
+            raise _refuse("only a list, a matrix or a dict has entries")
+        return _data(base[self.index(node.slice)])
 
     def index(self, node: ast.AST) -> Any:
         if isinstance(node, ast.Slice):
@@ -308,46 +312,9 @@ class _Run:
         if named in ("Symbol", "Dummy", "Wild", "symbols", "MatrixSymbol"):
             return self.symbol(named, node)
         if named in ("Integer", "Float", "RealNumber", "Rational"):
-            # SymPy also accepts private constructor forms used for pickling.
-            # Expose the numeric argument(s) and optional precision only.
-            if len(node.args) > (1 if named == "Integer" else 2):
-                raise _refuse(f"{named} takes numeric arguments")
-            numbers: list[Any] = []
-            for index, arg in enumerate(node.args):
-                text = _text(arg)
-                if (
-                    text is not None
-                    and (index == 0 or named == "Rational")
-                    and _DIGITS_RE.fullmatch(text)
-                ):
-                    numbers.append(text)
-                    continue
-                value = self.value(arg)
-                if not isinstance(value, (int, float, complex, sympy.Expr)):
-                    raise _refuse(f"{named} takes numeric arguments")
-                numbers.append(value)
-            return _data(getattr(sympy, named)(*numbers, **self.options(node, named)))
-        classes = False
-        if named == "Function":
-            raise _refuse("a function of your own is written f(x), with one letter")
-        if named is not None:
-            fn = self.named(named)
-        elif isinstance(func, ast.Attribute):
-            fn = self.attribute(func, method=True)
-            classes = func.attr in _TAKE_CLASSES
-        elif (
-            isinstance(func, ast.Call)
-            and isinstance(func.func, ast.Name)
-            and func.func.id == "Function"
-        ):
-            fn = self.unknown_function(func)
-        elif isinstance(func, ast.Call):
-            # Lambda(x, x**2)(3): a function made in the expression
-            fn = self.value(func)
-            if not isinstance(fn, sympy.Lambda):
-                raise _refuse("only a function or a method is called")
-        else:
-            raise _refuse("only a function or a method is called")
+            return self._number(named, node)
+        fn = self._callee(func)
+        classes = isinstance(func, ast.Attribute) and func.attr in _TAKE_CLASSES
         if not callable(fn):
             raise _refuse("only a function or a method is called")
         operation = "." + func.attr if isinstance(func, ast.Attribute) else named or ""
@@ -358,6 +325,43 @@ class _Run:
         if operation == ".charpoly" and args and not isinstance(args[0], sympy.Symbol):
             raise _refuse("charpoly takes a symbol for its variable")
         return _data(fn(*args, **options))
+
+    def _number(self, named: str, node: ast.Call) -> Any:
+        # SymPy also accepts private constructor forms used for pickling.
+        # Expose the numeric argument(s) and optional precision only.
+        if len(node.args) > (1 if named == "Integer" else 2):
+            raise _refuse(f"{named} takes numeric arguments")
+        numbers: list[Any] = []
+        for index, arg in enumerate(node.args):
+            text = _text(arg)
+            if (
+                text is not None
+                and (index == 0 or named == "Rational")
+                and _DIGITS_RE.fullmatch(text)
+            ):
+                numbers.append(text)
+                continue
+            value = self.value(arg)
+            if not isinstance(value, (int, float, complex, sympy.Expr)):
+                raise _refuse(f"{named} takes numeric arguments")
+            numbers.append(value)
+        return _data(getattr(sympy, named)(*numbers, **self.options(node, named)))
+
+    def _callee(self, func: ast.expr) -> Any:
+        if isinstance(func, ast.Name):
+            if func.id == "Function":
+                raise _refuse("a function of your own is written f(x), with one letter")
+            return self.named(func.id)
+        if isinstance(func, ast.Attribute):
+            return self.attribute(func, method=True)
+        if isinstance(func, ast.Call):
+            if isinstance(func.func, ast.Name) and func.func.id == "Function":
+                return self.unknown_function(func)
+            # Lambda(x, x**2)(3): a function made in the expression
+            fn = self.value(func)
+            if isinstance(fn, sympy.Lambda):
+                return fn
+        raise _refuse("only a function or a method is called")
 
     def unknown_function(self, node: ast.Call) -> Any:
         """``f`` in ``f(x)``: the tokenizer writes a name sympy does not

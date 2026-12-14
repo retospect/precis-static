@@ -6,18 +6,21 @@ unimportable and expect the plugin to load and to say so.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from dataclasses import FrozenInstanceError
 
 import pytest
-from mcp_dispatch import Bound, DispatchError, Registry, command
+from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput, Unavailable
+from precis_static import BadInput, Unavailable
 from precis_static.chem import Chem, RxnIdentity, canonical, parse_reaction
 from tests.conftest import Get
 from tests.helpers import lines
 
-pytest.importorskip("rdkit")
+# Import the chemistry backend required by this suite at collection time.
+# The separate interpreter below exercises the actual lazy import boundary.
+pytest.importorskip("rdkit.Chem.Descriptors")
 
 HINT_MOL = 'get {"path": "chem/mol", "smiles": "CC(=O)Oc1ccccc1C(=O)O"}'
 HINT_RXN = 'get {"path": "chem/rxn", "smiles": "CCO.CC(=O)O>>CC(=O)OCC.O"}'
@@ -25,6 +28,24 @@ ASPIRIN = "CC(=O)Oc1ccccc1C(=O)O"
 ESTER = "CCO.CC(=O)O>>CC(=O)OCC.O"
 
 # ── a molecule ──────────────────────────────────────────────────────
+
+
+@pytest.mark.contract
+def test_cold_registration_defers_rdkit_until_the_first_call() -> None:
+    """A fresh interpreter can register Chem without loading its native backend."""
+    code = """
+import sys
+from mcp_dispatch import Registry
+from precis_static.chem import Chem
+
+registry = Registry()
+registry.register("chem", Chem)
+assert "rdkit" not in sys.modules
+print(registry.resolve("get", {"path": "chem/mol", "smiles": "O"}).run(None))
+assert "rdkit.Chem.Descriptors" in sys.modules
+"""
+    answer = subprocess.check_output([sys.executable, "-I", "-c", code], text=True)
+    assert "formula: H2O" in answer.splitlines()
 
 
 def test_aspirin_as_the_help_writes_it(get: Get) -> None:
@@ -226,59 +247,53 @@ def test_parse_reaction_gives_the_parts() -> None:
         found.__setattr__("desired_product", "O")
 
 
-def test_strict_is_equal_under_reordering_of_reactants() -> None:
-    one = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
-    other = parse_reaction("CC(=O)O.CCO>>CC(=O)OCC.O")
-    assert one == other
-
-
-def test_strict_is_equal_under_another_spelling_of_the_parts() -> None:
-    one = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
-    other = parse_reaction("OCC.OC(C)=O>>CCOC(C)=O.O")
-    assert one.uid_strict == other.uid_strict
-    assert one.uid_transform == other.uid_transform
-    assert one.canonical_smiles == other.canonical_smiles
+@pytest.mark.parametrize(
+    "reaction", ["CC(=O)O.CCO>>CC(=O)OCC.O", "OCC.OC(C)=O>>CCOC(C)=O.O"]
+)
+def test_equivalent_reactions_have_the_same_identity(reaction: str) -> None:
+    """Reactant order and equivalent spellings preserve all canonical fields."""
+    assert parse_reaction(reaction) == parse_reaction(ESTER)
 
 
 def test_strict_is_equal_under_reordering_of_products() -> None:
-    one = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
+    """Reordering products leaves the strict key intact and changes the target."""
+    one = parse_reaction(ESTER)
     other = parse_reaction("CCO.CC(=O)O>>O.CC(=O)OCC")
     assert one.uid_strict == other.uid_strict
-    # but the first product is the desired one, so the transformation differs
     assert other.desired_product == "O"
     assert one.uid_transform != other.uid_transform
     assert other.products == ("O", "CCOC(C)=O")
 
 
 def test_transform_is_equal_with_other_by_products() -> None:
-    with_water = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
+    """Only the strict key includes by-products."""
+    with_water = parse_reaction(ESTER)
     without = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC")
     other = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.[OH-].[H+]")
     assert with_water.uid_transform == without.uid_transform == other.uid_transform
     assert len({with_water.uid_strict, without.uid_strict, other.uid_strict}) == 3
 
 
-def test_transform_differs_under_another_first_product() -> None:
-    ester = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
-    ether = parse_reaction("CCO.CC(=O)O>>CCOCC.O")
-    assert ester.uid_transform != ether.uid_transform
-    assert ester.uid_strict != ether.uid_strict
-
-
-def test_other_reactants_are_another_reaction() -> None:
-    ethanol = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
-    methanol = parse_reaction("CO.CC(=O)O>>CC(=O)OCC.O")
-    assert ethanol.uid_strict != methanol.uid_strict
-    assert ethanol.uid_transform != methanol.uid_transform
+@pytest.mark.parametrize(
+    "reaction", ["CCO.CC(=O)O>>CCOCC.O", "CO.CC(=O)O>>CC(=O)OCC.O"]
+)
+def test_replacing_a_reactant_or_the_first_product_changes_both_keys(
+    reaction: str,
+) -> None:
+    """Changing either side of the transformation changes both reaction keys."""
+    ester = parse_reaction(ESTER)
+    other = parse_reaction(reaction)
+    assert ester.uid_strict != other.uid_strict
+    assert ester.uid_transform != other.uid_transform
 
 
 def test_agents_are_in_neither_key() -> None:
-    plain = parse_reaction("CCO.CC(=O)O>>CC(=O)OCC.O")
+    """Agents appear in canonical form without contributing to either key."""
+    plain = parse_reaction(ESTER)
     acid = parse_reaction("CCO.CC(=O)O>OS(=O)(=O)O>CC(=O)OCC.O")
     proton = parse_reaction("CCO.CC(=O)O>[H+]>CC(=O)OCC.O")
     assert plain.uid_strict == acid.uid_strict == proton.uid_strict
     assert plain.uid_transform == acid.uid_transform == proton.uid_transform
-    # they are kept, in canonical form, and shown
     assert acid.agents == ("O=S(=O)(O)O",)
     assert acid.canonical_smiles == "CC(=O)O.CCO>O=S(=O)(O)O>CCOC(C)=O.O"
     assert proton.canonical_smiles == "CC(=O)O.CCO>[H+]>CCOC(C)=O.O"
@@ -337,10 +352,11 @@ def test_a_reaction_needs_both_sides(get: Get, malformed: str) -> None:
 def test_an_unreadable_part_of_a_reaction_is_named(
     get: Get, reaction: str, part: str
 ) -> None:
+    """A bad component is named and recovery still suggests a reaction."""
     with pytest.raises(BadInput) as refused:
         get("chem/rxn", smiles=reaction)
     assert refused.value.message == f"cannot read {part!r} as a SMILES"
-    assert refused.value.hint is not None and refused.value.hint.startswith("get {")
+    assert refused.value.hint == HINT_RXN
 
 
 # ── without rdkit ───────────────────────────────────────────────────
@@ -382,12 +398,13 @@ def test_without_rdkit_the_plugin_still_registers(no_rdkit: None) -> None:
     ],
 )
 def test_without_rdkit_each_call_says_so(
-    no_rdkit: None, path: str, smiles: str
+    no_rdkit: None, said: Get, path: str, smiles: str
 ) -> None:
-    registry = Registry()
-    registry.register("chem", Chem)
-    answer = command.answer(registry, "get", {"path": path, "smiles": smiles})
-    assert answer == UNAVAILABLE
+    """The missing optional backend is reported for every valid action path."""
+    assert (
+        said(path, smiles=smiles)
+        == UNAVAILABLE + '\n[1] refused error="Unavailable" retry=fix'
+    )
 
 
 def test_without_rdkit_the_functions_raise_unavailable(no_rdkit: None) -> None:
@@ -407,7 +424,3 @@ def test_a_form_that_is_no_reaction_is_refused_before_rdkit_is_asked(
     # what is wrong with the call is said, whether or not rdkit is there
     with pytest.raises(BadInput):
         parse_reaction("CCO")
-
-
-def test_rdkit_is_back_after_the_fixture(get: Get) -> None:
-    assert lines(get("chem/mol", smiles="O"))["formula"] == "H2O"

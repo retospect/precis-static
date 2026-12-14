@@ -1,10 +1,12 @@
 """Stateless tools for an assistant, as plugins of mcp-dispatch.
 
-Each sub-package is one plugin and wraps a Python library, with no database,
-no network and nothing kept between calls: ``calc`` (sympy, pint), ``time``
-(the standard library), ``random`` (``secrets``) and ``chem`` (rdkit, an
-optional extra). They were distilled from the kinds of the same names in
-precis-mcp; what stayed there, and why, is in the README.
+Each sub-package provides a read-only plugin. The tools use local libraries,
+packaged data, the clock, the server's zone or system randomness. They store
+no user data. The README describes which parts stayed in precis-mcp.
 """
 
-__version__ = "0.1.2"
+from ._refuse import BadInput, Unavailable
+
+__all__ = ["BadInput", "Unavailable"]
+
+__version__ = "0.2.0"

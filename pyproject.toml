@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "precis-static"
-version = "0.1.2"
+version = "0.2.0"
 description = "Stateless tools for an assistant, as plugins of mcp-dispatch: a calculator (sympy, pint), a clock, a slug minter, names of words for ids and chemical identities (rdkit). Distilled from precis-mcp."
 readme = "README.md"
 requires-python = ">=3.12"
@@ -21,7 +21,7 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-    "mcp-dispatch>=0.3.0,<0.4",
+    "mcp-dispatch>=1.1,<2",
     # calc: a computer-algebra system and a curated unit registry
     "sympy>=1.14.0",
     "pint>=0.23",
@@ -52,9 +52,9 @@ words = "precis_static.words:Words"
 
 [dependency-groups]
 dev = [
-    "pytest>=8",
+    "hatchling==1.33.0",
+    "mcp-dispatch[dev]>=1.1,<2",
     "pytest-timeout>=2.3",
-    "ruff>=0.8",
     "mypy>=1.13",
     "rdkit>=2023.9",
 ]
@@ -94,5 +94,61 @@ disallow_incomplete_defs = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 timeout = 60
-markers = ["calc_enumeration: full calculator argument and receiver contract matrix"]
+markers = [
+    "calc_enumeration: full calculator argument and receiver contract matrix",
+    "contract: uses a real service, process or network",
+]
 addopts = "-m 'not calc_enumeration'"
+
+[tool.mcp-dispatch]
+scenarios = "tests.test_workflows:provider"
+
+[tool.mcp-dispatch.standard]
+layers = [
+    ["calc", "chem", "random", "time", "words"],
+    ["calc._evaluate", "time.render", "words.spoken"],
+    ["calc.interpreter", "time.window", "words.lists"],
+    ["calc.angles", "calc.guard", "calc.units", "calc._notation", "time.instant"],
+    ["calc.names", "calc._hints", "time.zones"],
+    ["calc._math_names", "time._hints", "_refuse"],
+]
+integration = [
+    "tests/__init__.py", "tests/conftest.py", "tests/helpers.py",
+    "tests/test_assistant.py", "tests/test_cli.py", "tests/test_workflows.py",
+]
+
+[tool.mcp-dispatch.standard.units.shared]
+sources = ["src/precis_static/__init__.py", "src/precis_static/_refuse.py"]
+tests = ["tests/test_refuse.py", "tests/test_standard.py"]
+exports = ["precis_static"]
+requires = []
+
+[tool.mcp-dispatch.standard.units.calc]
+sources = ["src/precis_static/calc"]
+tests = ["tests/test_calc.py", "tests/test_calc_audit.py", "tests/test_calc_guard.py"]
+exports = ["precis_static.calc"]
+requires = ["shared"]
+
+[tool.mcp-dispatch.standard.units.time]
+sources = ["src/precis_static/time"]
+tests = ["tests/test_time.py", "tests/test_time_window.py"]
+exports = ["precis_static.time"]
+requires = ["shared"]
+
+[tool.mcp-dispatch.standard.units.random]
+sources = ["src/precis_static/random"]
+tests = ["tests/test_random.py"]
+exports = ["precis_static.random"]
+requires = ["shared"]
+
+[tool.mcp-dispatch.standard.units.chem]
+sources = ["src/precis_static/chem"]
+tests = ["tests/test_chem.py"]
+exports = ["precis_static.chem"]
+requires = ["shared"]
+
+[tool.mcp-dispatch.standard.units.words]
+sources = ["src/precis_static/words"]
+tests = ["tests/test_words.py"]
+exports = ["precis_static.words"]
+requires = ["shared"]

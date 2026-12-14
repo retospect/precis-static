@@ -24,7 +24,9 @@ from typing import Any
 
 from mcp_dispatch import GET, Plugin, action
 
-from precis_static._refuse import BadInput, Unavailable
+from precis_static import BadInput, Unavailable
+
+__all__ = ["Chem", "RxnIdentity", "canonical", "parse_reaction"]
 
 #: 16 hex characters of a SHA-256: enough that two reactions do not share a key
 _DIGEST_LEN = 16

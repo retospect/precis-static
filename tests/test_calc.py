@@ -12,7 +12,7 @@ from collections.abc import Callable
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.calc import Calc, evaluate
 from precis_static.calc.names import _OTHER_NAMES
 
@@ -25,18 +25,25 @@ HINT_SOLVE = 'get {"path": "calc/eval", "q": "solve(Eq(x+1, 3), x)"}'
 HINT_INTEGRATE = 'get {"path": "calc/eval", "q": "integrate(sin(x), x)"}'
 
 
-def test_basic_arithmetic(calc: Eval) -> None:
-    assert calc("2+3*4") == "2+3*4 = 14"
-
-
-def test_the_answer_is_the_expression_and_its_value(calc: Eval) -> None:
-    assert calc("1+1") == "1+1 = 2"
-    assert calc("  1/3 + 1/6  ") == "1/3 + 1/6 = 1/2"
-
-
-def test_a_number_alone_is_its_own_value(calc: Eval) -> None:
-    # precis took ``id=255`` as an integer; here ``q`` is text
-    assert calc("255") == "255 = 255"
+@pytest.mark.parametrize(
+    ("q", "expected"),
+    [
+        ("255", "255"),
+        ("2+3*4", "14"),
+        ("  1/3 + 1/6  ", "1/2"),
+        ("sqrt(4)", "2"),
+        ("2**10", "1024"),
+        ("Matrix([[1,2],[3,4]]).det()", "-2"),
+        # The letters "in" inside function names never trigger a conversion.
+        ("sin(30 deg)", "1/2"),
+        ("integrate(sin(x), x)", "-cos(x)"),
+    ],
+)
+def test_the_answer_is_the_expression_and_its_value(
+    calc: Eval, q: str, expected: str
+) -> None:
+    """Ordinary math echoes the trimmed input and result without extra notes."""
+    assert calc(q) == f"{q.strip()} = {expected}"
 
 
 def test_q_is_the_one_argument(registry: Registry) -> None:
@@ -47,14 +54,6 @@ def test_q_is_the_one_argument(registry: Registry) -> None:
     assert refused.value.message == "calc/eval: unknown argument `id`; `q` is missing"
     with pytest.raises(DispatchError, match="Input should be a valid string"):
         registry.resolve("get", {"path": "calc/eval", "q": 255})
-
-
-def test_integration(calc: Eval) -> None:
-    assert calc("integrate(sin(x), x)") == "integrate(sin(x), x) = -cos(x)"
-
-
-def test_matrix_determinant(calc: Eval) -> None:
-    assert calc("Matrix([[1,2],[3,4]]).det()").endswith("= -2")
 
 
 def test_unparseable(calc: Eval) -> None:
@@ -91,9 +90,6 @@ class TestTrig:
     readings; symbolic arguments stay sympy's own; inverse functions answer
     in both forms."""
 
-    def test_deg_literal(self, calc: Eval) -> None:
-        assert calc("sin(30 deg)") == "sin(30 deg) = 1/2"
-
     @pytest.mark.parametrize("spelling", ["30°", "30 °", "30\\circ", "30 degrees"])
     def test_deg_spellings(self, calc: Eval, spelling: str) -> None:
         assert "= 1/2" in calc(f"sin({spelling})")
@@ -107,12 +103,16 @@ class TestTrig:
     def test_pi_argument_is_unambiguous(self, calc: Eval) -> None:
         assert "= 1/2" in calc("sin(pi/6)")
 
-    def test_bare_numeric_rejected_with_two_readings(self, calc: Eval) -> None:
+    @pytest.mark.parametrize(("q", "shown"), [("30", "30"), ("10**16", "1e+16")])
+    def test_bare_numeric_rejected_with_two_readings(
+        self, calc: Eval, q: str, shown: str
+    ) -> None:
+        """Both unit suggestions use the displayed magnitude, even at 10¹⁶."""
         with pytest.raises(BadInput) as refused:
-            calc("sin(30)")
+            calc(f"sin({q})")
         assert refused.value.render() == (
-            "[error:BadInput] sin(30): an angle argument needs an explicit unit\n"
-            "hint: sin(30 deg)? sin(30 rad)? (or build from pi: sin(pi/6))"
+            f"[error:BadInput] sin({shown}): an angle argument needs an explicit unit\n"
+            f"hint: sin({shown} deg)? sin({shown} rad)? (or build from pi: sin(pi/6))"
         )
 
     @pytest.mark.parametrize("fn", ["sin", "cos", "tan", "sec", "csc", "cot"])
@@ -128,9 +128,6 @@ class TestTrig:
     def test_atan2_both_forms(self, calc: Eval) -> None:
         answer = calc("atan2(1, 1)")
         assert "45°" in answer and "0.7854 rad" in answer
-
-    def test_no_angle_note_without_inverse_trig(self, calc: Eval) -> None:
-        assert "angle:" not in calc("2+3*4")
 
     def test_symbolic_calculus_clean(self, calc: Eval) -> None:
         answer = calc("integrate(sin(x)**2, x)")
@@ -158,10 +155,6 @@ class TestTrig:
         with pytest.raises(BadInput) as refused:
             calc("sin(oo)")
         assert "non-finite" not in refused.value.render()
-
-    def test_sqrt_and_power(self, calc: Eval) -> None:
-        assert calc("sqrt(4)") == "sqrt(4) = 2"
-        assert calc("2**10") == "2**10 = 1024"
 
 
 # ── solve / factor_list (plain containers of Python) ───────────────
@@ -369,14 +362,11 @@ class TestUnitNearMissNudge:
             f"hint: {HINT_CONVERT}"
         )
 
-    def test_feet_raises_with_nudge(self, calc: Eval) -> None:
+    @pytest.mark.parametrize("q", ["3 feet", "2 kg"])
+    def test_unit_without_destination_gets_hint(self, calc: Eval, q: str) -> None:
+        """Spelled and abbreviated units both prompt for a conversion."""
         with pytest.raises(BadInput) as refused:
-            calc("3 feet")
-        assert refused.value.hint == HINT_CONVERT
-
-    def test_abbrev_unit_raises_with_nudge(self, calc: Eval) -> None:
-        with pytest.raises(BadInput) as refused:
-            calc("2 kg")
+            calc(q)
         assert refused.value.hint == HINT_CONVERT
 
     def test_bare_unit_word_raises_with_conversion_next(self, calc: Eval) -> None:
@@ -393,21 +383,6 @@ class TestUnitNearMissNudge:
             "gallon*2 + 3 = 2*gallon + 3\n"
             "(names a unit: for a conversion use 'to', e.g. \"3 ft to m\")"
         )
-
-    def test_valid_math_is_never_nudged(self, calc: Eval) -> None:
-        answer = calc("2+3*4")
-        assert "14" in answer
-        assert "unit" not in answer.lower()
-
-    def test_trig_is_never_nudged(self, calc: Eval) -> None:
-        answer = calc("sin(30 deg)")
-        assert "1/2" in answer
-        assert "names a unit" not in answer
-
-    def test_symbolic_calculus_not_nudged(self, calc: Eval) -> None:
-        answer = calc("integrate(sin(x), x)")
-        assert "cos" in answer
-        assert "names a unit" not in answer
 
 
 # ── unit conversion (pint) ─────────────────────────────────────────
@@ -497,42 +472,25 @@ class TestConversionErrors:
         assert refused.value.hint == HINT_CONVERT
 
 
-class TestConversionDetectorDoesNotStealMath:
-    """Only a real ``to`` / ``in`` / ``->`` clause is a conversion."""
-
-    def test_plain_arithmetic_still_sympy(self, calc: Eval) -> None:
-        assert "14" in calc("2+3*4")
-
-    def test_trig_still_sympy(self, calc: Eval) -> None:
-        # the "in" of "sin" has no spaces around it
-        assert "1/2" in calc("sin(30 deg)")
-
-    def test_integrate_still_sympy(self, calc: Eval) -> None:
-        assert "cos" in calc("integrate(sin(x), x)")
-
-
-# ── what read wrong to the pass that wrote these tests ────────────────
+# ── evaluation, simplification and equations ────────────────────────────
 
 
 def test_a_sum_of_numbers_is_worked_out_and_not_echoed() -> None:
-    from precis_static.calc import evaluate
-
+    """Finite sums and products render their evaluated result."""
     assert evaluate("Sum(n, (n, 1, 10))") == "Sum(n, (n, 1, 10)) = 55"
     assert evaluate("Product(n, (n, 1, 5))") == "Product(n, (n, 1, 5)) = 120"
 
 
 def test_an_identity_shows_what_it_simplifies_to() -> None:
-    from precis_static.calc import evaluate
-
+    """Show reductions while preserving an already exact radical."""
     assert evaluate("sin(x)**2 + cos(x)**2") == "sin(x)**2 + cos(x)**2 = 1"
     # what is already as simple as it gets stays as written
     assert evaluate("sqrt(2)") == "sqrt(2) = sqrt(2)"
 
 
 def test_equals_between_expressions_is_an_equation() -> None:
-    from precis_static.calc import evaluate
-
     # Python's `==` asks whether two objects are the same and said False
+    """Equality constructs a relation that the solver can consume."""
     assert evaluate("x == 3") == "x == 3 = Eq(x, 3)"
     assert evaluate("x != 3") == "x != 3 = Ne(x, 3)"
     assert evaluate("2 == 2") == "2 == 2 = True"
@@ -541,8 +499,6 @@ def test_equals_between_expressions_is_an_equation() -> None:
 
 @pytest.mark.parametrize("q", ["x is y", "x is not y", "this is not math", "x in [x]"])
 def test_words_of_python_are_refused_and_say_so(q: str) -> None:
-    from precis_static._refuse import BadInput
-    from precis_static.calc import evaluate
-
+    """The calculator explains why Python comparison words are invalid."""
     with pytest.raises(BadInput, match="words of Python"):
         evaluate(q)
