@@ -119,7 +119,7 @@ integration = [
 
 [tool.mcp-dispatch.standard.units.shared]
 sources = ["src/precis_static/__init__.py", "src/precis_static/_refuse.py"]
-tests = ["tests/test_standard.py"]
+tests = ["tests/test_refuse.py", "tests/test_standard.py"]
 exports = ["precis_static"]
 requires = []
 
