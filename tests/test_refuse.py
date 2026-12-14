@@ -6,6 +6,7 @@ from precis_static import BadInput, Unavailable
 
 
 def test_dispatch_distinguishes_invalid_input_from_an_unavailable_tool() -> None:
+    """Keep the caller's retry hint on bad input and omit it when none is supplied."""
     retry = 'get {"path": "calc/eval", "q": "2+2"}'
     invalid = BadInput("Missing expression", next=retry)
     missing = Unavailable("Library missing")
