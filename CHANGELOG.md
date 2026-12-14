@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (14 Dec 2026)
 
 - Group the optional calculator audit by operation. Check why unsupported argument slots and unavailable methods are refused.
 - Update the dispatch dependency. Keep the eight read-only actions, their arguments, three skill names and both plugin registration groups. Dispatch now includes item decisions in refusal and batch output.

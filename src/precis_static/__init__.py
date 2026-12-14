@@ -9,4 +9,4 @@ from ._refuse import BadInput, Unavailable
 
 __all__ = ["BadInput", "Unavailable"]
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
