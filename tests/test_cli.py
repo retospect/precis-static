@@ -22,17 +22,28 @@ def test_a_call_prints_the_answer(capsys: pytest.CaptureFixture[str]) -> None:
     assert printed.err == ""
 
 
+def test_numerical_series_preserves_precision_on_the_command_line(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Keep the full numerical sum and check its exact rendering through the CLI."""
+    q = "N(Sum(1/n**2, (n, 1, oo)))"
+    assert cli.main(["call", "get", "calc/eval", f"q={q}"]) == 0
+    assert capsys.readouterr().out == f"{q} = 1.64493406684823\n"
+
+
 def test_a_call_as_its_json(capsys: pytest.CaptureFixture[str]) -> None:
     assert cli.main(["call", "get", '{"path": "calc/eval", "q": "2+3*4"}']) == 0
     assert capsys.readouterr().out == "2+3*4 = 14\n"
 
 
 def test_a_refusal_returns_one(capsys: pytest.CaptureFixture[str]) -> None:
+    """The CLI prints a refusal, recovery choices and the item decision."""
     assert cli.main(["call", "get", "calc/eval", "q=sin(30)"]) == 1
     printed = capsys.readouterr()
     assert printed.out == (
         "[error:BadInput] sin(30): an angle argument needs an explicit unit\n"
         "hint: sin(30 deg)? sin(30 rad)? (or build from pi: sin(pi/6))\n"
+        '[1] refused error="BadInput" retry=fix\n'
     )
 
 
@@ -69,10 +80,12 @@ def test_each_refusal_returns_one(
 def test_a_call_through_the_wrong_tool_returns_one(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    """A wrong tool suggests the read operation and exits unsuccessfully."""
     assert cli.main(["call", "create", "calc/eval", "q=1+1"]) == 1
     assert capsys.readouterr().out == (
         "[error:BadInput] calc/eval goes through the `get` tool, not `create`\n"
         "hint: nothing was done; send the same call with `get`\n"
+        '[1] refused error="BadInput" retry=fix\n'
     )
 
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 
 from ._hints import _NEXT_CONVERT
 

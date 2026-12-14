@@ -6,18 +6,21 @@ unimportable and expect the plugin to load and to say so.
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from dataclasses import FrozenInstanceError
 
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry, command
 
-from precis_static._refuse import BadInput, Unavailable
+from precis_static import BadInput, Unavailable
 from precis_static.chem import Chem, RxnIdentity, canonical, parse_reaction
 from tests.conftest import Get
 from tests.helpers import lines
 
-pytest.importorskip("rdkit")
+# Import the chemistry backend required by this suite at collection time.
+# The separate interpreter below exercises the actual lazy import boundary.
+pytest.importorskip("rdkit.Chem.Descriptors")
 
 HINT_MOL = 'get {"path": "chem/mol", "smiles": "CC(=O)Oc1ccccc1C(=O)O"}'
 HINT_RXN = 'get {"path": "chem/rxn", "smiles": "CCO.CC(=O)O>>CC(=O)OCC.O"}'
@@ -25,6 +28,24 @@ ASPIRIN = "CC(=O)Oc1ccccc1C(=O)O"
 ESTER = "CCO.CC(=O)O>>CC(=O)OCC.O"
 
 # ── a molecule ──────────────────────────────────────────────────────
+
+
+@pytest.mark.contract
+def test_cold_registration_defers_rdkit_until_the_first_call() -> None:
+    """A fresh interpreter can register Chem without loading its native backend."""
+    code = """
+import sys
+from mcp_dispatch import Registry
+from precis_static.chem import Chem
+
+registry = Registry()
+registry.register("chem", Chem)
+assert "rdkit" not in sys.modules
+print(registry.resolve("get", {"path": "chem/mol", "smiles": "O"}).run(None))
+assert "rdkit.Chem.Descriptors" in sys.modules
+"""
+    answer = subprocess.check_output([sys.executable, "-I", "-c", code], text=True)
+    assert "formula: H2O" in answer.splitlines()
 
 
 def test_aspirin_as_the_help_writes_it(get: Get) -> None:
@@ -384,10 +405,11 @@ def test_without_rdkit_the_plugin_still_registers(no_rdkit: None) -> None:
 def test_without_rdkit_each_call_says_so(
     no_rdkit: None, path: str, smiles: str
 ) -> None:
+    """The missing optional backend is reported for every valid action path."""
     registry = Registry()
     registry.register("chem", Chem)
     answer = command.answer(registry, "get", {"path": path, "smiles": smiles})
-    assert answer == UNAVAILABLE
+    assert answer == UNAVAILABLE + '\n[1] refused error="Unavailable" retry=fix'
 
 
 def test_without_rdkit_the_functions_raise_unavailable(no_rdkit: None) -> None:

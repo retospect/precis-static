@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.words import (
     ADJECTIVES,
     COLORS,

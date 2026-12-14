@@ -8,14 +8,13 @@ import inspect
 import keyword
 import types
 from collections.abc import Iterator
-from functools import cache
 from typing import Any
 
 import pytest
 import sympy
 
 import precis_static.calc as calc
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.calc.names import _OPTION_WORDS, _OPTIONS
 
 
@@ -210,34 +209,40 @@ _OPERANDS = {
 }
 
 
-_RECEIVERS = [
-    "True",
-    "3",
-    "3.25",
-    "I",
-    "x",
-    "sin(x)",
-    "x+1",
-    "[1]",
-    "(1,)",
-    "{1}",
-    "{1:2}",
-    "Matrix([2])",
-    "ImmutableMatrix([2])",
-    "MatrixSymbol('A',2,2)",
-    "Array([2])",
-    "FiniteSet(2)",
-    "Interval(0,1)",
-    "Eq(x,2)",
-    "Poly(x+1)",
-    "Lambda(x,x+1)",
-    "Quaternion(1,2,3,4)",
-]
+# Collect the same method signatures even when the interpreter is broken.
+# Building these through calc.run() would let a regression remove test cases.
+_x = sympy.Symbol("x")
+_RECEIVERS: dict[str, Any] = {
+    "True": True,
+    "3": sympy.Integer(3),
+    "3.25": sympy.Float("3.25"),
+    "I": sympy.I,
+    "x": _x,
+    "sin(x)": sympy.sin(_x),
+    "x+1": _x + 1,
+    "[1]": [sympy.Integer(1)],
+    "(1,)": (sympy.Integer(1),),
+    "{1}": {sympy.Integer(1)},
+    "{1:2}": {sympy.Integer(1): sympy.Integer(2)},
+    "Matrix([2])": sympy.Matrix([2]),
+    "ImmutableMatrix([2])": sympy.ImmutableMatrix([2]),
+    "MatrixSymbol('A',2,2)": sympy.MatrixSymbol("A", 2, 2),
+    "Array([2])": sympy.Array([2]),
+    "FiniteSet(2)": sympy.FiniteSet(2),
+    "Interval(0,1)": sympy.Interval(0, 1),
+    "Eq(x,2)": sympy.Eq(_x, 2),
+    "Poly(x+1)": sympy.Poly(_x + 1),
+    "Lambda(x,x+1)": sympy.Lambda(_x, _x + 1),
+    "Quaternion(1,2,3,4)": sympy.Quaternion(1, 2, 3, 4),
+}
 
 
-@cache
-def _receiver(query: str) -> Any:
-    return calc.run(query)
+@pytest.mark.parametrize("query", _RECEIVERS)
+def test_audit_receiver_matches_its_expression(query: str) -> None:
+    """Each independent method fixture represents the advertised expression."""
+    actual = calc.run(query)
+    assert type(actual) is type(_RECEIVERS[query])
+    assert actual == _RECEIVERS[query]
 
 
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
@@ -252,8 +257,7 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
     cases: list[tuple[Any, ...]] = []
     if metafunc.config.getoption("markexpr") != "not calc_enumeration":
         if methods:
-            for query in _RECEIVERS:
-                value = _receiver(query)
+            for query, value in _RECEIVERS.items():
                 for method in sorted(calc._METHODS):
                     if inspect.isfunction(
                         inspect.getattr_static(type(value), method, None)
@@ -318,7 +322,8 @@ class _ObserveMethod(calc._Run):
 def test_method_argument_boundary(
     receiver: str, method_slot: str, slot: int | str, kind: str
 ) -> None:
-    runner = _ObserveMethod({**_LOCALS, "fixture": lambda: _receiver(receiver)})
+    """Reject every nonmathematical operand before the method is invoked."""
+    runner = _ObserveMethod({**_LOCALS, "fixture": lambda: _RECEIVERS[receiver]})
     base = ast.Call(func=ast.Name(id="fixture"), args=[], keywords=[])
     func = ast.Attribute(value=base, attr=method_slot)
     with pytest.raises(BadInput):

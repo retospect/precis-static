@@ -29,7 +29,7 @@ from mcp_dispatch import DispatchError, Registry, command
 from sympy.parsing import sympy_parser
 
 import precis_static.calc as calc_module
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 
 ENV = "PRECIS_STATIC_PWNED"
 
@@ -1506,7 +1506,7 @@ MATHEMATICS = [
     ("Sum(k, (k, 1, 10)).doit()", "55"),
     ("Sum(1/n**2, (n, 1, oo)).doit()", "pi**2/6"),
     ("summation(1/2**k, (k, 0, oo))", "2"),
-    ("N(Sum(1/n**2, (n, 1, oo)))", "1.64493406684823"),
+    # The numerical infinite sum is checked end to end in test_cli.py.
     ("Product(k, (k, 1, 5)).doit()", "120"),
     # solving
     ("solve(Eq(x**2, 4), x)", "[-2, 2]"),

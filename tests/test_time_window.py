@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.time import TimeWindow, is_window, resolve_window
 from tests.helpers import clock
 

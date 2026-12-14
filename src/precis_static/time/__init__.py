@@ -47,7 +47,7 @@ from mcp_dispatch import GET as GET
 from mcp_dispatch import Plugin as Plugin
 from mcp_dispatch import action as action
 
-from precis_static._refuse import BadInput as BadInput
+from precis_static import BadInput as BadInput
 
 # Re-export the names previously defined or imported in this module.
 from ._hints import _NEXT_CONVERT as _NEXT_CONVERT
@@ -99,7 +99,21 @@ from .zones import _try_zone as _try_zone
 from .zones import _zone_arg as _zone_arg
 from .zones import _zone_label as _zone_label
 
+__all__ = ["Time", "TimeWindow", "is_window", "parse_instant", "resolve_window"]
+
 Clock = Callable[[], datetime]
+
+
+def _format_instant(shown: datetime, fmt: str) -> str:
+    if not isinstance(fmt, str) or not fmt:
+        raise BadInput(
+            "`format` is a strftime string, e.g. %Y-%m-%d",
+            next=_NEXT_FORMAT,
+        )
+    try:
+        return shown.strftime(fmt)
+    except ValueError as e:
+        raise BadInput(f"bad strftime format {fmt!r}: {e}", next=_NEXT_FORMAT) from e
 
 
 class Time(Plugin):
@@ -177,23 +191,12 @@ class Time(Plugin):
         if expr is not None:
             lines.insert(0, f"parsed: {expr!r} → {_relative(instant, now)}")
         target = _zone_arg(to, "to")
+        shown = instant
         if target is not None:
-            converted = instant.astimezone(target)
-            lines.append(f"{_zone_label(target, converted)}: {converted.isoformat()}")
+            shown = instant.astimezone(target)
+            lines.append(f"{_zone_label(target, shown)}: {shown.isoformat()}")
         if format is not None:
-            if not isinstance(format, str) or not format:
-                raise BadInput(
-                    "`format` is a strftime string, e.g. %Y-%m-%d",
-                    next=_NEXT_FORMAT,
-                )
-            shown = instant.astimezone(target) if target is not None else instant
-            try:
-                rendered = shown.strftime(format)
-            except ValueError as e:
-                raise BadInput(
-                    f"bad strftime format {format!r}: {e}", next=_NEXT_FORMAT
-                ) from e
-            lines.append(f"format: {rendered}")
+            lines.append(f"format: {_format_instant(shown, format)}")
         return "\n".join(lines)
 
     @action(GET)

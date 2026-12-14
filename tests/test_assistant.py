@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import inspect
 import json
+import re
+import tomllib
 from collections.abc import Iterator
-from importlib.metadata import entry_points
+from importlib.metadata import entry_points, version
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -18,6 +21,7 @@ from mcp_dispatch import GROUP, Bound, Dispatch, DispatchError, Help, Registry, 
 from mcp_dispatch.check import problems, summary
 from mcp_dispatch.registry import failed
 
+import precis_static
 from tests.helpers import ROOT, build_registry
 
 NAMES = ["calc", "chem", "random", "time", "words"]
@@ -288,6 +292,54 @@ def test_every_example_answers_without_a_refusal(
     assert well and not failed(said)
 
 
+def test_readme_lists_the_installed_plugins_and_skills(dispatch: Dispatch) -> None:
+    """Keep the README action table and skill list in sync with discovery."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `(\w+)` \| (`[^|]+) \|", readme, re.MULTILINE)
+    listed = {name: sorted(re.findall(r"`([^`]+)`", cell)) for name, cell in rows}
+    registry = dispatch.registry
+    assert listed == {
+        name: sorted(a.path for a in registry.actions() if a.package == name)
+        for name in NAMES
+    }
+    guides = next(line for line in readme.splitlines() if "how-to guides" in line)
+    assert sorted(re.findall(r"`([^`]+)`", guides)) == sorted(registry.skills)
+
+
+def test_agent_layout_covers_the_installed_package() -> None:
+    """List each module, skill and typing marker in the agent's source map."""
+    text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    layout = text.split("src/precis_static/\n", 1)[1].split("\ntests/", 1)[0]
+    root = Path(precis_static.__file__).parent
+    assert sorted(
+        line.split()[0] for line in layout.splitlines() if line.strip()
+    ) == sorted(
+        p.relative_to(root).as_posix()
+        for p in root.rglob("*")
+        if p.is_file() and (p.suffix in {".py", ".md"} or p.name == "py.typed")
+    )
+
+
+def test_documented_dependency_and_versions_agree() -> None:
+    """Check the development requirement and both versions against the lock."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]
+    lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+    locked = {p["name"]: p["version"] for p in lock["package"]}
+    (requirement,) = [
+        d for d in project["dependencies"] if d.startswith("mcp-dispatch")
+    ]
+    assert f"`{requirement}`" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert locked["mcp-dispatch"] == version("mcp-dispatch")
+    assert (
+        locked["precis-static"]
+        == version("precis-static")
+        == project["version"]
+        == precis_static.__version__
+    )
+
+
 def test_every_example_of_the_readme_answers(registry: Registry) -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     calls = list(registry.example_calls(readme))
@@ -393,16 +445,22 @@ def test_what_the_calc_skill_says_is_refused_is_refused(
 
 
 def test_the_batch_of_the_chem_skill(registry: Registry) -> None:
+    """The two advertised spellings both read successfully in a single batch."""
     text = registry.skills["compare-molecules"].text
     (line,) = [ln for ln in text.splitlines() if ln.startswith('get {"calls"')]
     ((tool, _), *_rest) = list(registry.example_calls(line))
     said = command.answer(registry, tool, json.loads(line.removeprefix("get ")))
-    assert said.startswith("2 calls, each on its own: 2 ok.")
+    assert [line for line in said.splitlines() if line.startswith("[")] == [
+        "[1] read retry=none",
+        "[2] read retry=none",
+    ]
     assert said.count("smiles: CC(=O)Oc1ccccc1C(=O)O") == 2
     assert said.count("inchikey: BSYNRYMUTXBXSQ-UHFFFAOYSA-N") == 2
 
 
 def test_what_the_time_skill_says_is_so(registry: Registry) -> None:
+    """The documented forms work and a span points at the matching window call."""
+
     def get(path: str, **arguments: str) -> str:
         said = command.answer(registry, "get", {"path": path, **arguments})
         assert not failed(said), said
@@ -456,6 +514,7 @@ def test_what_the_time_skill_says_is_so(registry: Registry) -> None:
     assert said == (
         "[error:BadInput] 'last week' is a span of time, not one instant\n"
         'hint: get {"path": "time/window", "q": "last week"}'
+        '\n[1] refused error="BadInput" retry=fix'
     )
 
 
@@ -562,11 +621,13 @@ def test_the_hint_of_a_refusal_is_a_call_that_works(
 
 
 def test_the_hint_for_a_bare_angle_gives_both_readings(registry: Registry) -> None:
+    """Ambiguous angles preserve the choice of units in the refusal."""
     # the one hint that is no call: it is two, and the caller picks
     said = command.answer(registry, "get", {"path": "calc/eval", "q": "cos(60)"})
     assert said == (
         "[error:BadInput] cos(60): an angle argument needs an explicit unit\n"
         "hint: cos(60 deg)? cos(60 rad)? (or build from pi: cos(pi/6))"
+        '\n[1] refused error="BadInput" retry=fix'
     )
     for q in ("cos(60 deg)", "cos(60 rad)", "cos(pi/6)"):
         assert not failed(
@@ -575,11 +636,13 @@ def test_the_hint_for_a_bare_angle_gives_both_readings(registry: Registry) -> No
 
 
 def test_a_call_with_a_wrong_argument_names_the_signature(registry: Registry) -> None:
+    """Help and the decision distinguish invalid arguments from unknown paths."""
     said = command.answer(registry, "get", {"path": "time/at", "from": "UTC"})
     assert said == (
         "[error:BadInput] time/at: unknown argument `from`\n"
         "hint: time/at(q=null, zone=null, to=null, format=null);"
         ' the path "time/at?" explains them'
+        '\n[1] refused error="BadInput" retry=fix'
     )
     said = command.answer(registry, "get", {"path": "calc/eval", "expr": "1+1"})
     assert said.startswith(
@@ -589,6 +652,7 @@ def test_a_call_with_a_wrong_argument_names_the_signature(registry: Registry) ->
     assert said == (
         "[error:NotFound] chem has no action 'smiles'\n"
         'hint: the path "chem/?" lists its actions'
+        '\n[1] refused error="NotFound" retry=fix'
     )
 
 

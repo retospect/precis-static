@@ -7,7 +7,7 @@ import re
 from datetime import UTC, date, datetime, time, timedelta, tzinfo
 from email.utils import parsedate_to_datetime
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 
 from ._hints import _NEXT_CONVERT, _NEXT_NOW, _NEXT_PARSE
 from .zones import _try_zone
@@ -131,6 +131,11 @@ def parse_instant(expr: str, *, now: datetime, zone: tzinfo) -> datetime:
             )
         sign, span = rel
         return _shift(now, span, sign)
+    return _absolute_instant(text, zone)
+
+
+def _absolute_instant(text: str, zone: tzinfo) -> datetime:
+    """Read an epoch or dated timestamp, applying the zone only to naive dates."""
     m = _EPOCH_RE.match(text)
     if m is not None:
         digits, frac = m.group(1), m.group(2)

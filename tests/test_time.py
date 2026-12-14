@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from mcp_dispatch import DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.time import Time, parse_instant
 from tests.conftest import Get
 from tests.helpers import NOW, ZURICH, clock, lines

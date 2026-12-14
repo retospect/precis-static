@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.random import ALPHABETS, MAX_LEN, MIN_LEN, Random
 from tests.conftest import Get
 

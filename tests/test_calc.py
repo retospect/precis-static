@@ -12,7 +12,7 @@ from collections.abc import Callable
 import pytest
 from mcp_dispatch import Bound, DispatchError, Registry
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 from precis_static.calc import Calc, evaluate
 from precis_static.calc.names import _OTHER_NAMES
 
@@ -541,8 +541,6 @@ def test_equals_between_expressions_is_an_equation() -> None:
 
 @pytest.mark.parametrize("q", ["x is y", "x is not y", "this is not math", "x in [x]"])
 def test_words_of_python_are_refused_and_say_so(q: str) -> None:
-    from precis_static._refuse import BadInput
-    from precis_static.calc import evaluate
-
+    """The calculator explains why Python comparison words are invalid."""
     with pytest.raises(BadInput, match="words of Python"):
         evaluate(q)

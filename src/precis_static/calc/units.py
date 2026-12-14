@@ -8,7 +8,7 @@ from typing import Any
 
 import pint
 
-from precis_static._refuse import BadInput
+from precis_static import BadInput
 
 from ._hints import EVAL
 

@@ -1,6 +1,6 @@
 # precis-static
 
-Stateless tools for an assistant, as plugins of [mcp-dispatch](https://github.com/retospect/mcp-dispatch). Each wraps a Python library. There is no database, no network and nothing kept between calls, so any host can install them: the answer depends on the call alone.
+Five read-only plugins for [mcp-dispatch](https://github.com/retospect/mcp-dispatch) work without a database, network access or stored user data. The time tools can use the clock and the server's zone. The slug generator uses system randomness.
 
 They were distilled from the kinds of the same names in precis-mcp.
 
@@ -26,12 +26,14 @@ Three how-to guides ship with it and are found by the host's search for skills: 
 
 ## Use
 
+This development branch requires `mcp-dispatch>=1,<2`. For the port, use the locked checkout described under [Development](#development). The commands below install the published package. Hosts pinned to dispatch 0.3 can keep using precis-static 0.1.2 until their own migration.
+
 ```
 pip install precis-static            # calc, time, random, words
 pip install "precis-static[chem]"    # and chem, with rdkit
 ```
 
-A host of mcp-dispatch finds the five plugins by itself (`Dispatch().find_plugins()`); they are listed under the entry point group `mcp_dispatch.plugins`, and under `reticula.plugins` for Reticula. Without rdkit the `chem` plugin still loads and answers each call with "not installed here".
+`Dispatch().find_plugins()` discovers all five plugins under `mcp_dispatch.plugins`. The same classes are also registered under `reticula.plugins`. A host must support the installed dispatch version. Without rdkit the `chem` plugin still loads and reports the missing extra on use.
 
 From a shell, with the same calls:
 
@@ -52,7 +54,7 @@ Here an expression is never given to `eval`. sympy's tokenizer makes a syntax tr
 - a quoted string stands only as a symbol's name, a number's digits, or one of five option words; a symbol cannot be named after a builtin or keyword of Python, and a function of your own is one letter;
 - as a second line, sympy's own parser refuses text that names anything of Python for the length of a call.
 
-A first version checked the source and then evaluated it; a red-team pass of 865 expressions found ways to run code through it (functions named `exec` that sympy compiled, strings sympy hands out). Those expressions are in the test suite and are refused by the interpreter. The interpreter itself has had no red-team pass of its own yet.
+A first version checked the source and then evaluated it. Tests retain the expressions that exposed problems in that design. The [interpreter audit](docs/calc-audit/README.md) records later findings, fixes and remaining limitations, including SymPy's process-wide caches.
 
 Not bounded: time and memory. `9**9**9` is mathematics and keeps a process busy. A host that takes expressions from strangers runs calls under a deadline of its own.
 
@@ -95,13 +97,15 @@ Candidates that would fit here and are not built: the reaction classifier (rdkit
 ## Development
 
 ```
-uv sync
+uv sync --locked
 uv run pytest
+uv run pytest -o addopts= -q
 uv run ruff check . && uv run ruff format --check . && uv run mypy
-uv run mcp-dispatch check        # what an assistant reads is in order
+uv run mcp-dispatch check
+uv run mcp-dispatch check --group reticula.plugins
 ```
 
-mcp-dispatch comes from PyPI (`mcp-dispatch>=0.3.0,<0.4`).
+The lock includes the dispatch development tools and rdkit. Clearing pytest's `addopts` runs the full calculator enumeration. For the measured package check, run `uv run mcp-dispatch check package --base REV` with the revision you started from. Keep its JSON output outside the checkout. See [AGENTS.md](AGENTS.md) for the installed guides and [RELEASING.md](RELEASING.md) for release evidence.
 
 ## Licence
 
